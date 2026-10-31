@@ -12,7 +12,7 @@ function LoyaltyMock() {
   return (
     <div className="flex h-full flex-col gap-2.5 text-[10px] text-muted">
       <div className="flex items-center gap-2">
-        <span className="size-7 rounded-full bg-linear-to-br from-accent/60 to-cyan/50" />
+        <span className="size-7 rounded-full bg-accent/40" />
         <div className="space-y-1">
           <div className="h-1.5 w-14 rounded-full bg-fg/30" />
           <div className="h-1 w-10 rounded-full bg-subtle/50" />
@@ -70,7 +70,7 @@ function DashboardMock() {
           <defs>
             <linearGradient id={`${id}-l`} x1="0" x2="1">
               <stop offset="0" stopColor="var(--color-accent-fg)" />
-              <stop offset="1" stopColor="var(--color-cyan)" />
+              <stop offset="1" stopColor="var(--color-teal)" />
             </linearGradient>
             <linearGradient id={`${id}-a`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="var(--color-accent)" stopOpacity="0.25" />
@@ -87,7 +87,7 @@ function DashboardMock() {
 
 function SecurityMock() {
   // Floor plan: rooms tinted by security zone (Z0 public → Z4 restricted), camera dots on top
-  const zones = ['bg-success/15', 'bg-cyan/15', 'bg-accent/15', 'bg-warning/20', 'bg-danger/20']
+  const zones = ['bg-success/15', 'bg-teal/15', 'bg-accent/15', 'bg-warning/20', 'bg-danger/20']
   const rooms = [
     { z: 0, cls: 'col-span-2' },
     { z: 1, cls: '' },
@@ -200,16 +200,15 @@ export default function ProjectVisual({ project, alt }) {
           src={project.image}
           alt={alt}
           loading="lazy"
-          className="size-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.02]"
+          className="size-full object-cover"
         />
       ) : (
         <>
           <div className="bg-dot-grid absolute inset-0 opacity-60" />
-          <div className="absolute -top-20 -end-20 size-56 rounded-full bg-accent/15 blur-3xl" />
           <div
             dir="ltr"
             aria-hidden="true"
-            className="absolute inset-y-5 left-1/2 w-[min(78%,340px)] -translate-x-1/2 rounded-[22px] border border-line bg-surface p-3.5 shadow-[0_24px_60px_-24px_var(--shadow-strong)] transition-transform duration-700 ease-out-expo group-hover:scale-[1.02] sm:inset-y-7"
+            className="absolute inset-y-5 left-1/2 w-[min(78%,340px)] -translate-x-1/2 rounded-[22px] border border-line bg-surface p-3.5 shadow-[0_24px_60px_-24px_var(--shadow-strong)] sm:inset-y-7"
           >
             <Mock />
           </div>

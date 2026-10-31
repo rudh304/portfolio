@@ -212,3 +212,92 @@ export const GitHubIcon = ({ className = 'size-4' }) => (
     <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57l-.02-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3" />
   </svg>
 )
+
+// The RN mouse-cable mark from the LinkedIn identity
+export const RnMark = ({ className = 'size-6' }) => (
+  <svg viewBox="85 60 272 290" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <path strokeWidth="15" d="M118 225V95h48c38 0 38 65 0 65h-20l61 65q21 5 21-20V95l62 130V95c0-29 44-19 36 55-6 60-71 88-71 128" />
+    <rect strokeWidth="11" x="232" y="278" width="46" height="66" rx="23" />
+    <path strokeWidth="8" d="M255 292v12" />
+  </svg>
+)
+
+export const UserIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Icon>
+)
+
+export const ToolsIcon = (p) => (
+  <Icon {...p}>
+    <path d="M14.7 6.3a4 4 0 0 0 5 5L12 19a2.8 2.8 0 1 1-4-4l7.7-7.7" transform="translate(-3 -1)" />
+    <path d="M14 3.5a4 4 0 0 1 5 1l-2.5 2.5 1 1L20 5.5a4 4 0 0 1-1 5" />
+  </Icon>
+)
+
+export const FolderIcon = (p) => (
+  <Icon {...p}>
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  </Icon>
+)
+
+export const DatabaseIcon = (p) => (
+  <Icon {...p}>
+    <ellipse cx="12" cy="5" rx="8" ry="3" />
+    <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+    <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+  </Icon>
+)
+
+export const BriefcaseIcon = (p) => (
+  <Icon {...p}>
+    <rect x="3" y="7" width="18" height="13" rx="2" />
+    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    <path d="M3 13h18" />
+  </Icon>
+)
+
+export const ListCheckIcon = (p) => (
+  <Icon {...p}>
+    <path d="m3 6 2 2 3-3" />
+    <path d="m3 16 2 2 3-3" />
+    <path d="M12 7h9M12 17h9" />
+  </Icon>
+)
+
+export const ShieldIcon = (p) => (
+  <Icon {...p}>
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+  </Icon>
+)
+
+export const HeadsetIcon = (p) => (
+  <Icon {...p}>
+    <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+    <path d="M4 14h3v5H5a1 1 0 0 1-1-1zM20 14h-3v5h2a1 1 0 0 0 1-1z" />
+  </Icon>
+)
+
+export const GiftIcon = (p) => (
+  <Icon {...p}>
+    <rect x="3" y="8" width="18" height="4" rx="1" />
+    <path d="M12 8v13M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    <path d="M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5zM12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5z" />
+  </Icon>
+)
+
+export const LightbulbIcon = (p) => (
+  <Icon {...p}>
+    <path d="M9 18h6M10 22h4" />
+    <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" />
+  </Icon>
+)
+
+export const UsersIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8" r="4" />
+    <path d="M2 21a7 7 0 0 1 14 0" />
+    <path d="M16 4.2a4 4 0 0 1 0 7.6M22 21a7 7 0 0 0-4-6.3" />
+  </Icon>
+)

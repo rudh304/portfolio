@@ -13,7 +13,7 @@ export const SOCIALS = [
 export const externalProps = (href) => (href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noreferrer' })
 
 const iconBtn =
-  'group/s relative grid size-10 place-items-center rounded-[10px] border border-line text-muted transition-all duration-200 ease-out-expo hover:-translate-y-0.5 hover:border-accent/60 hover:text-fg'
+  'group/s relative grid size-10 place-items-center rounded-[10px] border border-line text-muted transition-all duration-200 ease-out-expo hover:border-accent/60 hover:text-fg'
 
 export default function SocialLinks({ className = '' }) {
   const { t } = useLang()

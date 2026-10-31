@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useLang } from '../i18n/LanguageContext'
 import { useTheme } from '../hooks/useTheme'
-import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './Icons'
+import { AwardIcon, CloseIcon, FolderIcon, MailIcon, MenuIcon, MoonIcon, RnMark, SunIcon, ToolsIcon, UserIcon } from './Icons'
 
 const SECTION_IDS = ['home', 'about', 'skills', 'projects', 'certificates', 'contact']
+
+const NAV_ICONS = { about: UserIcon, skills: ToolsIcon, projects: FolderIcon, certificates: AwardIcon, contact: MailIcon }
 
 const iconButton =
   'grid size-9 place-items-center rounded-lg border border-line text-muted transition-colors hover:border-accent/60 hover:text-fg'
@@ -47,7 +49,7 @@ function ThemeToggle() {
   return (
     <button type="button" onClick={toggle} aria-label={label} title={label} className={`${iconButton} overflow-hidden`}>
       {/* Shows the mode you'll switch to: sun in dark mode, moon in light mode */}
-      <span key={theme} className="grid place-items-center motion-safe:animate-[pop-in_0.4s_var(--ease-out-expo)]">
+      <span className="grid place-items-center">
         {theme === 'light' ? <MoonIcon className="size-4" /> : <SunIcon className="size-4" />}
       </span>
     </button>
@@ -88,23 +90,25 @@ export default function Navbar() {
         }`}
       >
         <nav aria-label={t.nav.primary} className="container-page flex h-16 items-center justify-between gap-6">
-          <a href="#home" className="font-display text-lg font-semibold text-fg" onClick={() => setOpen(false)}>
+          <a href="#home" className="flex items-center gap-2 font-display text-lg font-semibold text-heading" onClick={() => setOpen(false)}>
+            <RnMark className="size-7 text-accent-fg" />
             {t.nav.logo}
-            <span className="text-accent">.</span>
           </a>
 
           <ul className="hidden items-center gap-1 lg:flex">
             {t.nav.links.map((l) => {
               const isActive = active === l.id
+              const Icon = NAV_ICONS[l.id]
               return (
                 <li key={l.id}>
                   <a
                     href={`#${l.id}`}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`relative block rounded-lg px-3 py-2 text-sm transition-colors ${
+                    className={`relative flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm transition-colors ${
                       isActive ? 'text-fg' : 'text-muted hover:text-fg'
                     }`}
                   >
+                    <Icon className="size-4" />
                     {l.label}
                     <span
                       className={`absolute inset-x-3 -bottom-px h-px origin-center bg-accent transition-transform duration-300 ease-out-expo ${
@@ -142,20 +146,21 @@ export default function Navbar() {
       >
         <div className="container-page py-8">
           <ul className="space-y-1">
-            {t.nav.links.map((l, i) => (
+            {t.nav.links.map((l) => {
+              const Icon = NAV_ICONS[l.id]
+              return (
               <li key={l.id}>
                 <a
                   href={`#${l.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline gap-4 border-b border-line py-4 font-display text-3xl text-fg"
+                  className="flex items-center gap-4 border-b border-line py-4 font-display text-2xl text-heading"
                 >
-                  <span dir="ltr" className="font-mono text-xs text-subtle">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
+                  <Icon className="size-5 text-teal" />
                   {l.label}
                 </a>
               </li>
-            ))}
+              )
+            })}
           </ul>
         </div>
       </div>

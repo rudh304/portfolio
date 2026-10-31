@@ -15,7 +15,7 @@ export default function Footer() {
         <a href="#home" className="group inline-flex items-center gap-2 transition-colors hover:text-fg">
           {f.top}
           <span className="grid size-8 place-items-center rounded-lg border border-line transition-colors group-hover:border-accent/60">
-            <ArrowUpIcon className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
+            <ArrowUpIcon className="size-4" />
           </span>
         </a>
       </div>

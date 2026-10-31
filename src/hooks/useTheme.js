@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-// index.html sets <html data-theme> before first paint (saved choice, then system preference)
+// index.html sets <html data-theme> before first paint (saved choice, otherwise light)
 const current = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
 export function useTheme() {
@@ -13,7 +13,7 @@ export function useTheme() {
 
     if (!reduceMotion) root.classList.add('theme-transition')
     root.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#FAFAF9' : '#0A0A0B')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#F6F2E9' : '#0C1524')
     try {
       localStorage.setItem('theme', next)
     } catch {

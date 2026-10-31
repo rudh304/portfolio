@@ -1,7 +1,9 @@
 import { useLang } from '../i18n/LanguageContext'
-import { SparkIcon } from './Icons'
-import Reveal from './Reveal'
+import { BriefcaseIcon, ChartIcon, CodeIcon, DatabaseIcon, ListCheckIcon, SparkIcon, ToolsIcon, UsersIcon, WorkflowIcon } from './Icons'
 import SectionHeading from './SectionHeading'
+
+// Same order as content[lang].skills.groups
+const GROUP_ICONS = [ChartIcon, WorkflowIcon, DatabaseIcon, BriefcaseIcon, CodeIcon, ListCheckIcon, SparkIcon]
 
 export default function Skills() {
   const { t } = useLang()
@@ -10,36 +12,43 @@ export default function Skills() {
   return (
     <section id="skills" className="scroll-mt-16 border-y border-line/60 bg-surface/40 py-24 lg:py-36">
       <div className="container-page">
-        <SectionHeading index={2} label={s.label} title={s.heading} intro={s.intro} />
+        <SectionHeading Icon={ToolsIcon} index={2} label={s.label} title={s.heading} intro={s.intro} />
 
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {s.groups.map((g, i) => (
-            <Reveal
+          {s.groups.map((g, i) => {
+            const Icon = GROUP_ICONS[i]
+            return (
+            <div
               key={g.title}
-              delay={(i % 3) * 80}
-              className="card group relative overflow-hidden p-6 transition-colors duration-300 hover:border-accent/40"
+              className="card p-6"
             >
-              <div className="absolute -top-16 -end-16 size-40 rounded-full bg-accent/0 blur-3xl transition-colors duration-500 group-hover:bg-accent/15" />
-              <div className="relative flex items-center justify-between">
-                <h3 className="font-display text-lg font-semibold text-fg">{g.title}</h3>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2.5 font-display text-lg font-semibold text-accent-fg">
+                  <Icon className="size-5 shrink-0 text-teal" />
+                  {g.title}
+                </h3>
                 <span dir="ltr" className="font-mono text-xs text-subtle">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>
-              <ul className="relative mt-5 flex flex-wrap gap-2">
+              <ul className="mt-5 flex flex-wrap gap-2">
                 {g.items.map((item) => (
-                  <li key={item} className="chip transition-colors group-hover:border-line group-hover:text-fg/90">
+                  <li key={item} className="chip">
                     {item}
                   </li>
                 ))}
               </ul>
-            </Reveal>
-          ))}
+            </div>
+          )
+          })}
         </div>
 
-        <Reveal className="mt-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="me-2 text-sm text-subtle">{s.softTitle}</span>
+            <span className="me-2 inline-flex items-center gap-1.5 text-sm text-teal">
+              <UsersIcon className="size-4" />
+              {s.softTitle}
+            </span>
             {s.soft.map((item) => (
               <span key={item} className="chip">
                 {item}
@@ -57,7 +66,7 @@ export default function Skills() {
               </span>
             ))}
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   )

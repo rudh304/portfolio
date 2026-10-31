@@ -2,72 +2,67 @@
 
 /* ── Design tokens ─────────────────────────────────────────── */
 @theme {
-  --color-base: #0a0a0b;
-  --color-surface: #111113;
-  --color-surface-2: #18181b;
-  --color-line: #26262b;
-  --color-fg: #ededef;
-  --color-muted: #a1a1aa;
-  --color-subtle: #63636b;
-  --color-accent: #7c5cff;
-  --color-accent-strong: #6d4aff; /* button fill: keeps white text above 4.5:1 */
-  --color-accent-fg: #a08cff; /* accent used as text on dark backgrounds */
-  --color-cyan: #22d3ee;
-  --color-success: #3dd68c;
-  --color-warning: #ffb224;
-  --color-danger: #ff6369;
-
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Geist", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
-
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Non-color effect tokens (dark defaults) */
-:root {
-  --dot-color: rgb(237 237 239 / 0.09);
-  --shadow-strong: rgb(0 0 0 / 0.8);
-  --shadow-soft: rgb(0 0 0 / 0.45);
-  --net-line: 161, 161, 170;
-  --net-line-alpha: 0.14;
-  --net-node: rgba(237, 237, 239, 0.22);
-  --net-accent: rgba(160, 140, 255, 0.7);
-  --mock-stroke: #3a3a42;
-}
-
-/* Light theme: same token names, so every utility switches automatically */
-:root[data-theme="light"] {
-  --color-base: #fafaf9;
-  --color-surface: #ffffff;
-  --color-surface-2: #f4f4f5;
-  --color-line: #e4e4e7;
-  --color-fg: #0c0a09;
-  --color-muted: #52525b;
-  --color-subtle: #71717a;
-  --color-accent: #6d4aff;
-  --color-accent-strong: #6340f0;
-  --color-accent-fg: #5534e0;
-  --color-cyan: #0891b2;
+  /* Light is the default: cream ground, navy ink, teal as the second colour */
+  --color-base: #f6f2e9;
+  --color-surface: #fcfaf4;
+  --color-surface-2: #f1ecdf;
+  --color-line: #ddd6c6;
+  --color-fg: #1c2733;
+  --color-heading: #0a2342;
+  --color-muted: #4a5563;
+  --color-subtle: #5f6b7a;
+  --color-accent: #0b3d91;
+  --color-accent-strong: #0b3d91; /* button fill: keeps white text above 4.5:1 */
+  --color-accent-hover: #082c6b;
+  --color-accent-fg: #0b3d91; /* accent used as text */
+  --color-teal: #0f766e;
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #dc2626;
 
-  --dot-color: rgb(12 10 9 / 0.07);
-  --shadow-strong: rgb(24 24 27 / 0.16);
-  --shadow-soft: rgb(24 24 27 / 0.1);
-  --net-line: 82, 82, 91;
-  --net-line-alpha: 0.12;
-  --net-node: rgba(12, 10, 9, 0.18);
-  --net-accent: rgba(99, 64, 240, 0.6);
-  --mock-stroke: #d4d4d8;
-  color-scheme: light;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Non-color effect tokens */
+:root {
+  --dot-color: rgb(10 35 66 / 0.08);
+  --shadow-strong: rgb(10 35 66 / 0.16);
+  --shadow-soft: rgb(10 35 66 / 0.1);
+}
+
+/* Dark theme: same token names, so every utility switches automatically */
+:root[data-theme="dark"] {
+  --color-base: #0c1524;
+  --color-surface: #121d30;
+  --color-surface-2: #18263c;
+  --color-line: #2a3a52;
+  --color-fg: #e8edf4;
+  --color-heading: #dce7f7;
+  --color-muted: #a7b3c4;
+  --color-subtle: #8693a6;
+  --color-accent: #5b8def;
+  --color-accent-strong: #1e56b8;
+  --color-accent-hover: #2a66cf;
+  --color-accent-fg: #8fb4f5;
+  --color-teal: #2dd4bf;
+  --color-success: #3dd68c;
+  --color-warning: #ffb224;
+  --color-danger: #ff6369;
+
+  --dot-color: rgb(232 237 244 / 0.08);
+  --shadow-strong: rgb(0 0 0 / 0.7);
+  --shadow-soft: rgb(0 0 0 / 0.4);
+  color-scheme: dark;
 }
 
 /* Arabic swaps the type families; mono stays Latin for code-style labels */
 :root:lang(ar) {
   --font-sans: "IBM Plex Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Readex Pro", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Kufi Arabic", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   font-size: 106.25%; /* Arabic reads smaller at the same size */
 }
 
@@ -75,11 +70,8 @@
 @layer base {
   html {
     background-color: var(--color-base);
-    color-scheme: dark;
-    -webkit-text-size-adjust: 100%;
-  }
-  :root[data-theme="light"] {
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
   }
 
   /* Smooth color change when toggling the theme (class added only during the switch) */
@@ -102,8 +94,7 @@
   }
 
   ::selection {
-    background-color: rgb(124 92 255 / 0.35);
-    color: #fff;
+    background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
   }
 
   :focus-visible {
@@ -136,7 +127,14 @@
     line-height: 1.08;
   }
   :root:lang(ar) .leading-display {
-    line-height: 1.35;
+    line-height: 1.5; /* Kufi needs room for its tall forms */
+  }
+
+  .leading-heading {
+    line-height: 1.2;
+  }
+  :root:lang(ar) .leading-heading {
+    line-height: 1.55;
   }
 
   .text-body {
@@ -160,19 +158,13 @@
     transition:
       background-color 200ms var(--ease-out-expo),
       border-color 200ms var(--ease-out-expo),
-      box-shadow 300ms var(--ease-out-expo),
-      transform 150ms var(--ease-out-expo);
-  }
-  .btn:active {
-    transform: scale(0.98);
+      color 200ms var(--ease-out-expo);
   }
   .btn-primary {
     @apply bg-accent-strong text-white;
-    box-shadow: 0 8px 30px -10px rgb(124 92 255 / 0.65);
   }
   .btn-primary:hover {
-    background-color: #5f3bf5;
-    box-shadow: 0 12px 40px -8px rgb(124 92 255 / 0.8);
+    background-color: var(--color-accent-hover);
   }
   .btn-secondary {
     @apply border border-line text-fg;
@@ -197,13 +189,6 @@
 }
 
 /* ── Utilities ─────────────────────────────────────────────── */
-@utility text-gradient {
-  background-image: linear-gradient(90deg, var(--color-accent-fg), var(--color-cyan));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 @utility bg-dot-grid {
   background-image: radial-gradient(circle at 1px 1px, var(--dot-color) 1px, transparent 0);
   background-size: 24px 24px;
@@ -211,108 +196,4 @@
 
 @utility fade-mask {
   mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000 25%, transparent 100%);
-}
-
-@utility bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* ── Motion ────────────────────────────────────────────────── */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes float {
-  50% {
-    translate: 0 -6px;
-  }
-}
-@keyframes grow-bar {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes nudge {
-  50% {
-    translate: 0 4px;
-  }
-}
-
-/* Hero intro: plays once on first load */
-.intro {
-  opacity: 0;
-  animation: fade-up 0.8s var(--ease-out-expo) forwards;
-}
-.intro-pop {
-  opacity: 0;
-  animation: pop-in 0.9s var(--ease-out-expo) forwards;
-}
-.intro-done .intro,
-.intro-done .intro-pop {
-  animation: none;
-  opacity: 1;
-}
-
-.float-a {
-  animation: float 5s ease-in-out infinite;
-}
-.float-b {
-  animation: float 6s ease-in-out -2s infinite;
-}
-.float-c {
-  animation: float 4.5s ease-in-out -1s infinite;
-}
-.bar {
-  transform-origin: bottom;
-  animation: grow-bar 1s var(--ease-out-expo) both;
-}
-.nudge {
-  animation: nudge 1.8s ease-in-out infinite;
-}
-
-/* Scroll reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity 0.7s var(--ease-out-expo),
-    transform 0.7s var(--ease-out-expo);
-}
-.reveal[data-visible="true"] {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .intro,
-  .intro-pop,
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
-    transition: none !important;
-  }
-  .float-a,
-  .float-b,
-  .float-c,
-  .bar,
-  .nudge {
-    animation: none !important;
-  }
 }
