@@ -26,6 +26,13 @@ export const projectList = [
     tags: ['Physical Security', 'Risk Management', 'CIA Triad', 'ECC-2:2024', 'ISO/IEC 27001', 'NIST SP 800-53'],
     links: [{ type: 'site', href: 'https://rasin-presentation.vercel.app/' }],
   },
+  {
+    id: 'sanadak',
+    visual: 'support',
+    image: '',
+    tags: ['Project Management', 'PMI', 'Project Charter', 'WBS', 'Critical Path', 'Risk Management', 'UI/UX'],
+    links: [{ type: 'site', href: 'https://sanadak-tau.vercel.app/' }],
+  },
 ]
 
 // Text lives under content[lang].certificates.items[id]. `file` is optional (button hidden when empty).
@@ -176,6 +183,19 @@ export const content = {
           result:
             'A complete design covering 54 rooms with 144 security devices, interactive floor plans, a permission matrix for 9 roles, and guided scenarios such as a night intrusion attempt.',
           highlights: ['3 floors · 54 rooms', '144 security devices', '5 security zones', '46 cameras', '3 security standards'],
+        },
+        sanadak: {
+          meta: 'Taif University · MIS · Information Systems Project Management · Team of 5 · My role: UI/UX Designer',
+          title: 'Sanadak Tech',
+          summary:
+            'A project plan, following the PMI methodology, for a technical support platform that connects startups and small businesses with the right technician.',
+          challenge:
+            'Startups and sole establishments often have no IT department of their own, so a network, software, or hardware problem can bring their work to a stop.',
+          solution:
+            'Planned a platform where customers report a problem and the system routes it by specialty, location, and availability, with a customer portal, a technician app, and an admin dashboard.',
+          result:
+            'A complete project plan covering the charter, scope and WBS, schedule and critical path, budget, quality, risks, and communications, for a 32-week project budgeted at SAR 500,000.',
+          highlights: ['7 plan areas', '32 weeks', 'SAR 500,000 budget', '8 managed risks', '10 stakeholders'],
         },
       },
     },
@@ -365,6 +385,19 @@ export const content = {
           result:
             'تصميم متكامل يغطي 54 غرفة بـ144 جهازاً أمنياً، مع مخططات طوابق تفاعلية، ومصفوفة صلاحيات لـ9 أدوار وظيفية، وسيناريوهات مثل محاولة اقتحام ليلية.',
           highlights: ['3 طوابق · 54 غرفة', '144 جهازاً أمنياً', '5 مناطق أمنية', '46 كاميرا', '3 معايير أمنية'],
+        },
+        sanadak: {
+          meta: 'جامعة الطائف · نظم المعلومات الإدارية · إدارة مشروع نظم المعلومات · فريق من 5 طالبات · دوري: مصممة واجهات وتجربة المستخدم',
+          title: 'سندك التقني',
+          summary:
+            'خطة مشروع وفق منهجية PMI لمنصة دعم فني تربط الشركات الناشئة والمؤسسات الصغيرة بالفني المختص.',
+          challenge:
+            'كثير من الشركات الناشئة والمؤسسات الفردية ليس لديها قسم تقنية خاص بها، فقد تتوقف أعمالها عند أي مشكلة في الشبكات أو البرامج أو الأجهزة.',
+          solution:
+            'خططنا لمنصة يرفع فيها العميل مشكلته ويوجّهها النظام حسب التخصص والموقع وتوفر الفني، وتضم بوابة للعملاء وتطبيقاً للفنيين ولوحة تحكم للإدارة.',
+          result:
+            'خطة مشروع متكاملة تشمل الميثاق والنطاق وهيكل تجزئة العمل والجدول والمسار الحرج والميزانية والجودة والمخاطر والاتصالات، لمشروع مدته 32 أسبوعاً بتكلفة 500,000 ريال.',
+          highlights: ['7 بنود للخطة', '32 أسبوعاً', 'ميزانية 500,000 ريال', '8 مخاطر مُدارة', '10 معنيين بالمشروع'],
         },
       },
     },

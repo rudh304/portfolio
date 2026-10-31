@@ -134,7 +134,62 @@ function SecurityMock() {
   )
 }
 
-const MOCKS = { loyalty: LoyaltyMock, dashboard: DashboardMock, security: SecurityMock }
+function SupportMock() {
+  // A support ticket moving through the five stages of the request journey
+  const categories = ['Networks', 'Software', 'Hardware']
+  const steps = ['Submit', 'Route', 'Accept', 'Resolve', 'Rate']
+  const current = 2
+  return (
+    <div className="flex h-full flex-col gap-2.5 text-[10px] text-muted">
+      <div className="flex items-center gap-2">
+        <span className="grid size-7 place-items-center rounded-lg bg-accent/15 text-accent-fg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4">
+            <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+            <path d="M4 14h3v5H5a1 1 0 0 1-1-1v-4ZM20 14h-3v5h2a1 1 0 0 0 1-1v-4Z" />
+          </svg>
+        </span>
+        <div className="space-y-1">
+          <div className="h-1.5 w-14 rounded-full bg-fg/30" />
+          <div className="h-1 w-10 rounded-full bg-subtle/50" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-1.5">
+        {categories.map((name, i) => (
+          <span
+            key={name}
+            className={`rounded-md border px-1 py-1 text-center ${i === 0 ? 'border-accent/40 bg-accent/10 font-medium text-fg' : 'border-line bg-surface-2'}`}
+          >
+            {name}
+          </span>
+        ))}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-center rounded-lg border border-line bg-surface-2 p-2.5">
+        <div className="flex items-start justify-between">
+          {steps.map((step, i) => (
+            <div key={step} className="flex flex-1 flex-col items-center gap-1">
+              <span
+                className={`grid size-6 place-items-center rounded-full border-2 ${
+                  i < current
+                    ? 'border-success bg-success/15 text-fg'
+                    : i === current
+                      ? 'border-accent bg-accent/15'
+                      : 'border-line border-dashed'
+                }`}
+              >
+                {i < current && <span className="text-[9px]">✓</span>}
+              </span>
+              <span className={i === current ? 'font-medium text-fg' : ''}>{step}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const MOCKS = { loyalty: LoyaltyMock, dashboard: DashboardMock, security: SecurityMock, support: SupportMock }
 
 export default function ProjectVisual({ project, alt }) {
   const Mock = MOCKS[project.visual] ?? DashboardMock
