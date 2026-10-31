@@ -13,13 +13,6 @@ export const links = {
 // Shared, language-independent project data. Text lives under content[lang].projects.items[id].
 export const projectList = [
   {
-    id: 'jarir',
-    visual: 'loyalty', // loyalty | dashboard | inventory | process
-    image: '', // optional screenshot path, e.g. '/projects/jarir.png'
-    tags: ['Requirements Analysis', 'Use Case', 'Class Diagram', 'BPMN', 'Database Design', 'UI Design'],
-    links: [{ type: 'report', href: '/projects/jarir-loyalty-system.pdf' }],
-  },
-  {
     id: 'rasin',
     visual: 'security',
     image: '',
@@ -32,6 +25,13 @@ export const projectList = [
     image: '',
     tags: ['Project Management', 'PMI', 'Project Charter', 'WBS', 'Critical Path', 'Risk Management', 'UI/UX'],
     links: [{ type: 'site', href: 'https://sanadak-tau.vercel.app/' }],
+  },
+  {
+    id: 'jarir',
+    visual: 'loyalty', // loyalty | dashboard | inventory | process
+    image: '', // optional screenshot path, e.g. '/projects/jarir.png'
+    tags: ['Requirements Analysis', 'Use Case', 'Class Diagram', 'BPMN', 'Database Design', 'UI Design'],
+    links: [{ type: 'report', href: '/projects/jarir-loyalty-system.pdf' }],
   },
 ]
 
