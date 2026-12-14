@@ -5,6 +5,7 @@ import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
 import { DataSection, GoldenPoints } from "./components/Story";
 import { TopBar } from "./components/TopBar";
+import { SkillsOrbit } from "./components/SkillsOrbit";
 import { WorkGallery } from "./components/WorkGallery";
 import { WorkModal } from "./components/WorkModal";
 import { useLang } from "./lib/i18n";
@@ -27,6 +28,7 @@ export default function App() {
         <GoldenPoints />
         <DataSection />
         <WorkGallery />
+        <SkillsOrbit />
         <Contact />
       </main>
       <Footer />

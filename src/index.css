@@ -1590,3 +1590,94 @@ body:not(.ready) .ask {
   color: var(--paper);
   background: var(--ink2);
 }
+
+/* ── Skills orbit (src/components/SkillsOrbit.tsx) ── */
+.sec-skills {
+  align-items: center;
+  text-align: center;
+  overflow: clip;
+}
+.orb {
+  position: relative;
+  width: min(92vw, 640px);
+  aspect-ratio: 1;
+  margin-top: 20px;
+}
+.orb .core {
+  position: absolute;
+  inset: 40%;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  font-weight: 900;
+  font-size: clamp(18px, 3vw, 26px);
+  background: radial-gradient(circle, #d9578a55, transparent 70%);
+}
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed #ffffff22;
+  animation: spin var(--t) linear infinite;
+}
+.ring:hover,
+.ring.held,
+.ring:hover .chip,
+.ring.held .chip {
+  animation-play-state: paused;
+}
+.chip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: clamp(12px, 1.6vw, 14px);
+  font-weight: 600;
+  background: var(--ink2);
+  border: 1px solid var(--hue);
+  color: var(--paper);
+  animation: spin var(--t) linear infinite reverse;
+  transition:
+    background 0.3s,
+    scale 0.3s;
+  cursor: default;
+}
+.chip:hover,
+.chip:active,
+.ring.held .chip {
+  background: var(--hue);
+  color: var(--ink);
+}
+.chip:hover,
+.chip:active {
+  scale: 1.15;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  color: var(--mut);
+  font-size: 14px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hue);
+  margin-inline-end: 6px;
+}
+@media (max-width: 480px) {
+  .chip {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+}
