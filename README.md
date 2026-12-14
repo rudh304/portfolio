@@ -1,33 +1,102 @@
-# Raghd Al-Marshidi — Portfolio
+# بورتفوليو رغد المرشدي: «الموقع اللي يحلل نفسه»
 
-Bilingual (Arabic / English) portfolio with light and dark modes, built with React, Vite and Tailwind CSS v4.
+موقع شخصي ثنائي اللغة (عربي افتراضي + إنجليزي)، بوضع داكن افتراضي ووضع فاتح. الصفحة تكتب نفسها كأنها كود، ثم تحلل زيارة الزائر كأنها داشبورد.
 
-## Run locally
+**التقنيات:** Vite + React 19 + TypeScript + Tailwind CSS v4. بلا أي API أو مفاتيح أو أدوات تتبع، وبلا طلبات لأي جهة خارجية (حتى الخطوط مستضافة داخل الموقع).
+
+## التشغيل
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
-npm run preview  # preview the build
+npm run dev            # http://localhost:5173
+npm run build          # فحص الأنواع ثم بناء نسخة النشر في dist/
+npm run preview        # معاينة نسخة النشر
+npm run test:agent     # تجربة «اسأل ملفي» على مجموعة أسئلة
+npm run images         # تحويل صور public/work إلى WebP
+npm run screenshots    # التقاط صور المواقع الأربعة من روابطها
+node scripts/privacy-scan.mjs   # فحص الخصوصية (انظري الأسفل)
 ```
 
-## Edit content
+## أين المحتوى؟
 
-All text in both languages lives in `src/i18n/content.js`:
+كل المحتوى في ملفات بيانات، والمكونات لا تحتوي نصوصًا عن رغد:
 
-- `links`: LinkedIn, X, an optional GitHub link (hidden while empty) and the photo path.
-- `projectList`: tags, links and an optional screenshot (`image`) for each project.
-- `certificateList`: icon and an optional PDF (`file`) for each certificate.
-- `content.en` / `content.ar`: every heading, paragraph and button label.
-
-## Files
-
-| File | Purpose |
+| الملف | ماذا فيه |
 |---|---|
-| `public/raghd.jpg` | Portrait for the About section (a monogram shows until it exists) |
-| `public/projects/jarir-loyalty-system.pdf` | Jarir loyalty project report |
-| `public/certificates/*.pdf` | Certificates linked from the Certificates section |
+| `src/agent/knowledge.ts` | **المصدر الأساسي**: الأعمال (`PROJECTS`)، والمهارات، و«القيم الخارجة» (`BEYOND`)، والملف الشخصي (`PROFILE`: الاسم، العبارة الافتتاحية، المعدل…)، والتواصل. الوكيل يجيب منه فقط. |
+| `src/data/projects.ts` | ما تحتاجه الصفحة لعرض كل عمل: النوع، المقرر، الأدوات، أسلوب البناء، الأرقام، الألوان، الصور ونصها البديل، الروابط. |
+| `src/data/skills.ts` | جدول المهارات وربط كل مهارة بالدليل عليها. |
+| `src/data/certificates.ts` | الشهادات. |
+| `src/data/profile.ts` | نبذة «عنّي»، وأرقام الافتتاحية، والكلمة الذهبية في العبارة الافتتاحية. |
+| `src/data/risks.ts` | سجل مخاطر رصين (الخريطة الحرارية). |
+| `src/data/commands.ts` | أوامر شريط الاستعلام السريعة. |
+| `src/data/ui.ts` | نصوص الواجهة (الأزرار والعناوين). |
 
-## Deploy
+كل نص بحقلين `ar` و`en`.
 
-Import the repo into Vercel or Netlify. The defaults work: build command `npm run build`, output folder `dist`.
+## إضافة عمل جديد
+
+1. **في `src/agent/knowledge.ts`:** أضيفي العمل إلى `PROJECTS` بمعرّف جديد (مثل `"my-work"`)، مع الاسم والملخص والمجالات (`categories`) والمهارات (`skills`) والفريق ودورك، و`aliases` بالعربي والإنجليزي حتى يتعرف عليه الوكيل.
+2. **في `src/data/projects.ts`:** أضيفي عنصرًا بنفس المعرّف داخل `META`. إن نسيتِ هذه الخطوة يتوقف البناء برسالة واضحة.
+   ```ts
+   "my-work": {
+     kind: "dashboard",            // platform | agent | dashboard | systems | plan | security
+     course: "bi",                 // أو null
+     tools: ["Power BI"],
+     build: [{ ar: "…", en: "…" }],          // أسلوب البناء (عرض Source)
+     metrics: [{ value: "120", label: { ar: "…", en: "…" } }],  // أرقام حقيقية فقط (عرض Data)
+     colors: ["#1B2A4A", "#00B3A4"],         // [لون غامق, لون مميز]
+     links: [{ href: "https://…", label: { ar: "افتح", en: "Open" } }],
+     media: [pending("my-work", { ar: "…", en: "…" })],  // عنصر نائب حتى تضعي الصورة
+   },
+   ```
+3. **الصور:** ضعي الأصل في `public/work/` وشغّلي `npm run images`. عندها استبدلي `pending(...)` بعنصر صورة كامل (انظري أمثلة `taif-rose` في الملف)، أو أضيفي `true` وسيطًا ثالثًا لـ`pending`. قائمة الصور ومقاساتها في `public/work/README.md`.
+4. شغّلي `npm run test:agent` ثم `npm run build`.
+
+## الخصوصية
+
+- لا يظهر أي اسم أو رقم جامعي لزميلاتك. الأعمال الجماعية تُكتب «مشروع جماعي، فريق من N طالبات» مع دورك فقط.
+- لا تُستخدم صفحات الغلاف أو ضبط النسخ أبدًا.
+- قبل أي نشر شغّلي:
+  ```bash
+  node scripts/privacy-scan.mjs
+  ```
+  يبحث في النصوص وأسماء الملفات وبيانات الصور الوصفية، **وداخل الصور نفسها (OCR عربي وإنجليزي)**، عن أرقام جامعية من 8 خانات تبدأ بـ 44، وعن «إعداد الطالبات» و«فريق العمل». إن وجد شيئًا ينتهي بخطأ ويذكر الملف.
+- «لوحة زيارتك» تحفظ في `sessionStorage` على جهاز الزائر فقط (عدد الأسئلة بدون نصها)، والموقع يعمل كاملًا حتى لو كان التخزين مرفوضًا.
+
+## النشر على مشروع Vercel الحالي
+
+المشروع الحالي (`portfolio-9km2-rudh1.vercel.app`) مربوط بمستودع GitHub `rudh304/portfolio`، والإعدادات الافتراضية تكفي:
+
+- **Framework:** Vite
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- لا توجد متغيرات بيئة.
+
+**الخطوات:**
+
+1. ارفعي الفرع للمعاينة:
+   ```bash
+   git push -u origin v2
+   ```
+   سيبني Vercel نسخة **معاينة** تلقائيًا، وتجدين رابطها في لوحة Vercel (Deployments) أو في صفحة الفرع على GitHub. الموقع الرسمي لا يتغير.
+2. بعد مراجعة المعاينة، انشري على الموقع الرسمي بدمج الفرع في `main`:
+   ```bash
+   git checkout main
+   git merge v2
+   git push origin main
+   ```
+   أو افتحي Pull Request من `v2` إلى `main` على GitHub وادمجيه.
+
+## هيكل المجلدات
+
+```
+src/agent/        الوكيل المحلي «اسأل ملفي» (knowledge.ts = المعرفة)
+src/data/         ملفات المحتوى
+src/components/   مكونات الواجهة
+src/lib/          الحالة والمنطق (اللغة، الألوان، الزيارة، الأوامر، التخزين الآمن)
+src/lib/heroShell.ts   الافتتاحية: HTML ثابت يُولَّد من ملفات البيانات وقت البناء، والحركة بالـ CSS فقط
+public/brand/     الشعار والأيقونات وصورة المعاينة
+public/work/      صور الأعمال (الأصل) و webp/ (نسخ الويب)
+scripts/          تحويل الصور، والتقاط المواقع، واختبار الوكيل، وفحص الخصوصية
+```
