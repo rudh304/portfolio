@@ -1,25 +1,19 @@
-// «لوحة زيارتك»: a small collapsible dashboard pinned to a corner. Data lives on this device only (src/lib/visit.ts).
+// «لوحة زيارتك»: a small collapsible dashboard in a corner, opened from the top bar or the section strip.
+// Data lives on this device only (src/lib/visit.ts).
 
 import { useEffect, useState } from "react";
 import { CATEGORIES, SECTIONS, type Category } from "../agent/knowledge";
 import { WORKS } from "../data/projects";
 import { UI } from "../data/ui";
 import { useLang } from "../lib/i18n";
-import { fmtDuration, useVisit, type Visit } from "../lib/visit";
+import { fmtDuration, setPanelOpen, usePanelOpen, useVisit, type Visit } from "../lib/visit";
 import { Icon } from "./icons/Icon";
-
-const OPEN_KEY = "visit-panel-open";
 
 export function VisitPanel() {
   const { t } = useLang();
   const v = useVisit();
-  const [open, setOpen] = useState(() => {
-    try {
-      return sessionStorage.getItem(OPEN_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const open = usePanelOpen();
+  const setOpen = setPanelOpen;
 
   // The report at the end shows the same numbers: step aside while it is on screen.
   const [reportVisible, setReportVisible] = useState(false);
@@ -31,21 +25,14 @@ export function VisitPanel() {
     return () => io.disconnect();
   }, []);
 
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(OPEN_KEY, open ? "1" : "0");
-    } catch {
-      /* ignore */
-    }
-  }, [open]);
-
   return (
     <aside
       aria-label={t(UI.visitTitle)}
       inert={reportVisible}
       className={`fixed start-2 bottom-[4.25rem] z-30 transition duration-300 md:start-4 xl:bottom-4 ${reportVisible ? "pointer-events-none translate-y-4 opacity-0" : ""}`}
     >
-      {open ? (
+      {/* Collapsed = nothing on screen. It opens from the top bar (wide screens) or the section strip (smaller ones). */}
+      {open && (
         <div id="visit-panel" className="intro-in w-[min(18rem,calc(100vw-1rem))] rounded-xl border border-line bg-surface/95 p-4 shadow-2xl backdrop-blur-md">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold">
@@ -66,20 +53,6 @@ export function VisitPanel() {
             <Icon name="shield" size={13} className="text-data" /> {t(UI.localOnly)}
           </p>
         </div>
-      ) : (
-        <button
-          onClick={() => setOpen(true)}
-          aria-expanded="false"
-          className="flex items-center gap-2 rounded-full border border-line bg-surface/95 py-1.5 ps-3 pe-2 text-xs shadow-lg backdrop-blur-md transition hover:border-data"
-          title={t(UI.visitExpand)}
-        >
-          <Icon name="spark" size={14} className="text-data" />
-          <span className="font-medium">{t(UI.visitTitle)}</span>
-          <Sparkline values={v.pulse} className="h-4 w-12" />
-          <span className="num text-muted">
-            {v.seen.length}/{SECTIONS.length}
-          </span>
-        </button>
       )}
     </aside>
   );

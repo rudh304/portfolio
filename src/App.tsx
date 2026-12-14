@@ -4,7 +4,6 @@ import { Certificates } from "./components/Certificates";
 import { ChartNav } from "./components/ChartNav";
 import { Contact } from "./components/Contact";
 import { InspectLayer } from "./components/InspectLayer";
-import { Intro } from "./components/Intro";
 import { Outliers } from "./components/Outliers";
 import { QueryBar } from "./components/QueryBar";
 import { SkillsTable } from "./components/SkillsTable";
@@ -51,8 +50,8 @@ export default function App() {
       <QueryBar inspect={inspect} toggleInspect={toggleInspect} theme={theme} toggleTheme={toggleTheme} />
       <ChartNav />
 
-      <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 md:px-8 xl:pb-0">
-        <Intro />
+      {/* The opening (#top) is static HTML in index.html, generated from src/data by src/lib/heroShell.ts. */}
+      <div className="mx-auto max-w-6xl px-4 pb-16 md:px-8 xl:pb-0">
         <main id="main">
           <About />
           <WorkDataset />

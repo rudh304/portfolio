@@ -103,6 +103,120 @@
     linear-gradient(160deg, var(--ph-deep, var(--surface-2)), var(--surface));
 }
 
+/* ── Opening (static HTML from src/lib/heroShell.ts, animated in CSS only) ─────
+   Timeline: the <h1> code types (0–0.55 s), the <p> code types (0.55–1 s), both turn into the real title
+   (1.1 s), the numbers count up (1.2–2.1 s). html.intro-done = final state right away (seen this session,
+   reduced motion, or "Skip"). */
+@property --n {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --f {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+.intro-stack {
+  display: grid;
+}
+.intro-stack > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+  align-self: center;
+}
+.intro-code,
+.intro-skip {
+  display: none;
+}
+.count {
+  --n: var(--to);
+  --f: var(--to-f);
+}
+.count::after {
+  counter-reset: n var(--n) f var(--f);
+  content: counter(n);
+}
+.count.dec::after {
+  content: counter(n) "." counter(f, decimal-leading-zero);
+}
+
+html:not(.intro-done) .intro .intro-code {
+  display: inline-block;
+  animation:
+    intro-type 0.55s steps(18) both,
+    intro-out 0.2s 1.05s forwards;
+}
+html:not(.intro-done) .intro .intro-code-2 {
+  animation:
+    intro-type 0.45s 0.55s steps(24) both,
+    intro-out 0.2s 1.05s forwards;
+}
+html:not(.intro-done) .intro .intro-final {
+  animation: intro-in 0.45s 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html:not(.intro-done) .intro .intro-late {
+  animation: intro-fade 0.5s 1.2s both;
+}
+html:not(.intro-done) .intro .intro-rendering {
+  animation: intro-zero 0s 1.1s forwards;
+}
+html:not(.intro-done) .intro .intro-rendered {
+  animation: intro-zero 0s 1.1s backwards;
+}
+html.intro-done .intro .intro-rendering {
+  display: none;
+}
+html:not(.intro-done) .intro .count {
+  animation: intro-count 0.9s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html:not(.intro-done) .intro .intro-skip {
+  display: inline-flex;
+  animation: intro-hide 0s 2.2s forwards;
+}
+@keyframes intro-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-zero {
+  from,
+  to {
+    font-size: 0;
+  }
+}
+@keyframes intro-count {
+  from {
+    --n: 0;
+    --f: 0;
+  }
+}
+@keyframes intro-hide {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Off-screen sections skip layout and paint until they come near the viewport. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* ── Motion ─────────────────────────────────────────────── */
 .intro-in {
   animation: intro-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;

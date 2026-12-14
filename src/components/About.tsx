@@ -6,7 +6,7 @@ import { Section } from "./Section";
 export function About() {
   const { t } = useLang();
   const facts = [
-    { k: UI.facts.university, v: t(PROFILE.university) },
+    { k: UI.facts.major, v: t(PROFILE.major) },
     { k: UI.facts.gpa, v: PROFILE.gpa, num: true },
     { k: UI.facts.graduation, v: PROFILE.graduation, num: true },
     { k: UI.facts.languages, v: t(PROFILE.languages) },

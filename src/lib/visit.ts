@@ -2,6 +2,7 @@
 // No cookies, nothing is sent anywhere, and the text of questions is never stored — only how many were asked.
 
 import { useSyncExternalStore } from "react";
+import { readStore, writeStore } from "./storage";
 
 export interface Visit {
   questions: number;
@@ -14,18 +15,31 @@ export interface Visit {
 }
 
 const KEY = "visit";
-const EMPTY: Visit = { questions: 0, opened: [], seen: [], sectionMs: {}, catMs: {}, totalMs: 0, pulse: [] };
 export const PULSE_BUCKET_S = 10;
 const PULSE_KEEP = 24;
 
+const isNumRecord = (x: unknown): x is Record<string, number> =>
+  !!x && typeof x === "object" && !Array.isArray(x) && Object.values(x).every((n) => typeof n === "number");
+const isStrArray = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === "string");
+
+/** Restores the visit from sessionStorage; anything missing, blocked, or malformed falls back to empty. */
 function load(): Visit {
+  let v: Partial<Visit> = {};
   try {
-    const raw = sessionStorage.getItem(KEY);
-    if (raw) return { ...EMPTY, ...JSON.parse(raw) };
+    const parsed: unknown = JSON.parse(readStore("session", KEY) ?? "{}");
+    if (parsed && typeof parsed === "object") v = parsed;
   } catch {
-    /* storage blocked or corrupt: start fresh in memory */
+    /* corrupt JSON: start fresh */
   }
-  return EMPTY;
+  return {
+    questions: typeof v.questions === "number" ? v.questions : 0,
+    opened: isStrArray(v.opened) ? v.opened : [],
+    seen: isStrArray(v.seen) ? v.seen : [],
+    sectionMs: isNumRecord(v.sectionMs) ? v.sectionMs : {},
+    catMs: isNumRecord(v.catMs) ? v.catMs : {},
+    totalMs: typeof v.totalMs === "number" ? v.totalMs : 0,
+    pulse: Array.isArray(v.pulse) && v.pulse.every((n) => typeof n === "number") ? v.pulse : [],
+  };
 }
 
 let state: Visit = load();
@@ -35,11 +49,7 @@ const listeners = new Set<() => void>();
 
 function set(next: Visit) {
   state = next;
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
-    /* memory only */
-  }
+  writeStore("session", KEY, JSON.stringify(state));
   listeners.forEach((l) => l());
 }
 
@@ -80,3 +90,23 @@ export const fmtDuration = (ms: number) => {
   const s = Math.floor(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
+// Whether the visit dashboard is expanded. Shared so the mobile section strip can open it too.
+const PANEL_KEY = "visit-panel-open";
+let panelOpen = readStore("session", PANEL_KEY) === "1";
+const panelListeners = new Set<() => void>();
+
+export function setPanelOpen(open: boolean) {
+  panelOpen = open;
+  writeStore("session", PANEL_KEY, open ? "1" : "0");
+  panelListeners.forEach((l) => l());
+}
+
+export const usePanelOpen = () =>
+  useSyncExternalStore(
+    (l) => {
+      panelListeners.add(l);
+      return () => panelListeners.delete(l);
+    },
+    () => panelOpen,
+  );

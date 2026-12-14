@@ -4,9 +4,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0E1116" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <title>رغد المرشدي | نظم المعلومات الإدارية</title>
-    <meta name="description" content="رغد المرشدي، طالبة نظم المعلومات الإدارية في جامعة الطائف: لوحات Power BI، ومنصات تفاعلية، ووكيل ذكاء اصطناعي، وتحليل وتصميم نظم." />
+    <meta name="description" content="في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها. رغد المرشدي، نظم المعلومات الإدارية: لوحات Power BI، ومنصات تفاعلية، ووكيل ذكاء اصطناعي، وتحليل وتصميم نظم." />
+    <meta name="author" content="رغد المرشدي" />
+    <link rel="canonical" href="https://portfolio-9km2-rudh1.vercel.app/" />
+
+    <!-- Share preview (Arabic) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="رغد المرشدي" />
+    <meta property="og:title" content="رغد المرشدي | نظم المعلومات الإدارية" />
+    <meta property="og:description" content="في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها. أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة." />
+    <meta property="og:url" content="https://portfolio-9km2-rudh1.vercel.app/" />
+    <meta property="og:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="رغد المرشدي: في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها. أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rudhalmrshdi" />
+    <meta name="twitter:title" content="رغد المرشدي | نظم المعلومات الإدارية" />
+    <meta name="twitter:description" content="في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها." />
+    <meta name="twitter:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
 
     <script>
       // Language + theme before first paint (per-device preference only, nothing is sent anywhere).
@@ -18,15 +40,23 @@
         d.lang = lang;
         d.dir = lang === "ar" ? "rtl" : "ltr";
         d.dataset.theme = theme;
+        // The opening plays once per session, and never with reduced motion.
+        var seen; try { seen = sessionStorage.getItem("intro-seen"); } catch (e) {}
+        if (seen || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("intro-done");
         document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#F6F2E9" : "#0E1116";
       })();
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   </head>
   <body>
+    <!--hero-shell-->
+    <script>
+      // Static opening: show it in the visitor's language and remember that it played.
+      (function () {
+        if (document.documentElement.lang === "en")
+          document.querySelectorAll("#top [data-en]").forEach(function (el) { el.textContent = el.getAttribute("data-en"); });
+        setTimeout(function () { try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {} }, 2300);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

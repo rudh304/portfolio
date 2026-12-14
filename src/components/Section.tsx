@@ -15,7 +15,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} tabIndex={-1} aria-labelledby={`${id}-h`} data-inspect={`section:${id}`} className="scroll-mt-16 py-16 outline-none md:py-24">
+    <section id={id} tabIndex={-1} aria-labelledby={`${id}-h`} data-inspect={`section:${id}`} className="cv-auto scroll-mt-16 py-16 outline-none md:py-24">
       <header className="mb-8 md:mb-12">
         <p className="mono mb-2 text-xs tracking-wide text-data" dir="ltr">
           <span className="text-muted">{index} /</span> #{id}

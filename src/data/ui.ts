@@ -42,6 +42,7 @@ export const UI = {
 
   // Visit dashboard + report
   visitTitle: { ar: "لوحة زيارتك", en: "Your visit" },
+  visitShort: { ar: "زيارتك", en: "Visit" },
   visitExpand: { ar: "افتح لوحة زيارتك", en: "Open your visit dashboard" },
   visitCollapse: { ar: "اطوِ اللوحة", en: "Collapse" },
   kpiSections: { ar: "أقسام شاهدتها", en: "Sections seen" },
@@ -72,7 +73,7 @@ export const UI = {
   // About
   aboutLead: { ar: "أفهم لغة الإدارة، وأتكلم لغة التقنية.", en: "Fluent in business, built for technology." },
   facts: {
-    university: { ar: "الجامعة", en: "University" },
+    major: { ar: "التخصص", en: "Major" },
     gpa: { ar: "المعدل", en: "GPA" },
     graduation: { ar: "التخرج المتوقع", en: "Expected graduation" },
     languages: { ar: "اللغات", en: "Languages" },
@@ -167,7 +168,7 @@ export const UI = {
   viewCertificate: { ar: "عرض الشهادة", en: "View certificate" },
 
   // Contact
-  contactTitle: { ar: "لنحوّل البيانات إلى قرارات معًا.", en: "Let's turn data into decisions together." },
+  contactTitle: { ar: "عندك بيانات تبحث عن نقطتها المختلفة؟ لنتحدث.", en: "Got data looking for its point unlike the rest? Let's talk." },
   coop: {
     ar: "أبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر.",
     en: "I'm looking for a 4–6 month COOP placement starting January 2027.",

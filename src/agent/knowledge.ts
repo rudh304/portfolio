@@ -289,10 +289,16 @@ export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
 export const PROFILE = {
   name: { ar: "رغد المرشدي", en: "Raghd Almrshdi" },
   major: { ar: "نظم المعلومات الإدارية", en: "Management Information Systems" },
-  university: { ar: "جامعة الطائف، كلية إدارة الأعمال", en: "Taif University, College of Business" },
   gpa: "3.82/4.00",
   graduation: "2027",
-  tagline: { ar: "أحوّل البيانات إلى قرارات، والعمليات إلى أنظمة.", en: "I turn data into decisions and processes into systems." },
+  tagline: {
+    ar: "في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها.",
+    en: "In every dataset there's a point unlike the rest. I look for it, and sometimes I am it.",
+  },
+  subtagline: {
+    ar: "أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة.",
+    en: "I analyze like an analyst, build like a developer, and tell it like a storyteller.",
+  },
   coop: {
     ar: "تبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر، والتدريب متطلب تخرج.",
     en: "She is looking for a 4–6 month COOP placement starting January 2027, as a graduation requirement.",

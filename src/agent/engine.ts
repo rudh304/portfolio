@@ -116,8 +116,8 @@ const INTENTS: Intent[] = [
     keywords: ["مين", "من هي", "عرفني", "نبذه", "تعريف", "who", "about", "introduce", "رغد"],
     answer: ({ lang }) => ({
       text: lang === "ar"
-        ? `${PROFILE.name.ar}، طالبة ${PROFILE.major.ar} في ${PROFILE.university.ar}، بمعدل ${PROFILE.gpa} وتتخرج ${PROFILE.graduation}. شعارها: «${PROFILE.tagline.ar}»`
-        : `${PROFILE.name.en} is a ${PROFILE.major.en} student at ${PROFILE.university.en} (GPA ${PROFILE.gpa}, graduating ${PROFILE.graduation}). Her motto: “${PROFILE.tagline.en}”`,
+        ? `${PROFILE.name.ar}، طالبة ${PROFILE.major.ar} بمعدل ${PROFILE.gpa}، وتتخرج ${PROFILE.graduation}.\n«${PROFILE.tagline.ar}»\n${PROFILE.subtagline.ar}`
+        : `${PROFILE.name.en} is a ${PROFILE.major.en} student (GPA ${PROFILE.gpa}, graduating ${PROFILE.graduation}).\n“${PROFILE.tagline.en}”\n${PROFILE.subtagline.en}`,
       projectIds: [], actions: [{ type: "scroll", target: "about" }],
     }),
   },
@@ -132,11 +132,11 @@ const INTENTS: Intent[] = [
   },
   {
     id: "education",
-    keywords: ["معدل", "gpa", "جامعه", "university", "تخصص", "major", "دراسه", "تخرج", "graduat", "education", "كليه", "مقررات", "courses"],
+    keywords: ["معدل", "gpa", "تخصص", "major", "دراسه", "تخرج", "graduat", "education", "كليه", "مقررات", "courses"],
     answer: ({ lang }) => ({
       text: lang === "ar"
-        ? `تدرس ${PROFILE.major.ar} في ${PROFILE.university.ar}، ومعدلها ${PROFILE.gpa}، والتخرج المتوقع ${PROFILE.graduation}.`
-        : `She studies ${PROFILE.major.en} at ${PROFILE.university.en}, GPA ${PROFILE.gpa}, expected graduation ${PROFILE.graduation}.`,
+        ? `تدرس ${PROFILE.major.ar}، ومعدلها ${PROFILE.gpa}، والتخرج المتوقع ${PROFILE.graduation}.`
+        : `She studies ${PROFILE.major.en}, GPA ${PROFILE.gpa}, expected graduation ${PROFILE.graduation}.`,
       projectIds: [], actions: [{ type: "scroll", target: "about" }],
     }),
   },

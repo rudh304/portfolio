@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Bi, Lang } from "../agent/knowledge";
+import { writeStore } from "./storage";
 
 interface LangCtx {
   lang: Lang;
@@ -19,11 +20,11 @@ export function LangProvider({ children }: { children: ReactNode }) {
     const d = document.documentElement;
     d.lang = lang;
     d.dir = lang === "ar" ? "rtl" : "ltr";
-    try {
-      localStorage.setItem("lang", lang);
-    } catch {
-      /* storage unavailable: preference just isn't remembered */
-    }
+    writeStore("local", "lang", lang);
+    // Static HTML outside React (the opening) carries both languages in data-ar / data-en.
+    document.querySelectorAll<HTMLElement>("[data-ar][data-en]").forEach((el) => {
+      el.textContent = el.dataset[lang] ?? el.textContent;
+    });
   }, [lang]);
 
   const toggleLang = useCallback(() => setLang((l) => (l === "ar" ? "en" : "ar")), []);

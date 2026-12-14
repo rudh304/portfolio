@@ -164,7 +164,7 @@ function Score({ lw: [l, i], dim }: { lw: [number, number]; dim: boolean }) {
   const s = l * i;
   const lv = levelOf(s);
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap transition-opacity ${dim ? "opacity-50" : ""}`} dir="ltr">
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap transition-opacity ${dim ? "opacity-80" : ""}`} dir="ltr">
       <span className="num text-xs text-muted">{l}×{i} =</span>
       <span className="num rounded px-1.5 text-xs font-semibold" style={{ background: LEVELS[lv].color, color: LEVELS[lv].text }}>
         {s}

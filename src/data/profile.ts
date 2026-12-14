@@ -12,14 +12,17 @@ export const LINKS = {
 
 export const ABOUT: Bi[] = [
   {
-    ar: "أدرس نظم المعلومات الإدارية في جامعة الطائف، وأجمع بين تحليل البيانات وبناء الويب: أحلل الأرقام في Power BI، ثم أبني المنصات التي تشرحها.",
-    en: "I study Management Information Systems at Taif University and work where data analysis meets web building: I analyze numbers in Power BI, then build the platforms that explain them.",
+    ar: "أدرس نظم المعلومات الإدارية، وأجمع بين تحليل البيانات وبناء الويب: أحلل الأرقام في Power BI، ثم أبني المنصات التي تشرحها.",
+    en: "I study Management Information Systems and work where data analysis meets web building: I analyze numbers in Power BI, then build the platforms that explain them.",
   },
   {
     ar: "أبدأ دائمًا بفهم المشكلة: أحلل العمليات وأجمع المتطلبات وأنمذجها، ثم أختار الأداة المناسبة.",
     en: "I always start with the problem: I analyze processes, gather and model requirements, then choose the right tool.",
   },
 ];
+
+/** The part of PROFILE.tagline shown in gold in the opening. Must appear in the tagline text exactly. */
+export const TAGLINE_HIGHLIGHT: Bi = { ar: "أكونها", en: "I am it" };
 
 /** Numbers counted up in the intro. Only real numbers from the brief. */
 export const INTRO_STATS: { value: number; decimals?: number; label: Bi }[] = [

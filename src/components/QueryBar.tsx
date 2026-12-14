@@ -12,7 +12,7 @@ import { looksLikeCommand, parseCommand } from "../lib/commands";
 import { useLang } from "../lib/i18n";
 import { filterLabel, usePage } from "../lib/page";
 import type { Theme } from "../lib/theme";
-import { visit } from "../lib/visit";
+import { setPanelOpen, usePanelOpen, useVisit, visit } from "../lib/visit";
 import { Icon } from "./icons/Icon";
 
 type Exchange = { id: number; q: string } & ({ kind: "agent"; reply: AgentReply } | { kind: "command"; label: string; ok: boolean });
@@ -208,6 +208,8 @@ export function QueryBar({
             onFocus={() => setOpen(true)}
             onKeyDown={(e) => e.key === "Escape" && (close(), inputRef.current?.blur())}
             placeholder={t(UI.queryLabel)}
+            role="combobox"
+            aria-autocomplete="none"
             aria-expanded={open}
             aria-controls="q-panel"
             className="h-10 w-full rounded-lg border border-line bg-surface ps-10 pe-16 text-sm placeholder:text-muted focus:border-data focus:outline-none"
@@ -217,6 +219,7 @@ export function QueryBar({
           </kbd>
         </form>
 
+        <VisitButton />
         <button
           onClick={toggleInspect}
           aria-pressed={inspect}
@@ -284,6 +287,28 @@ export function QueryBar({
         </div>
       )}
     </div>
+  );
+}
+
+/** Opens «لوحة زيارتك» on wide screens (smaller screens have it in the section strip). Shows sections seen. */
+function VisitButton() {
+  const { t } = useLang();
+  const open = usePanelOpen();
+  const v = useVisit();
+  return (
+    <button
+      onClick={() => setPanelOpen(!open)}
+      aria-expanded={open}
+      aria-controls="visit-panel"
+      title={t(UI.visitExpand)}
+      className={`hidden shrink-0 items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs transition xl:inline-flex ${open ? "border-data bg-data/15 text-data" : "border-line text-muted hover:text-text"}`}
+    >
+      <Icon name="spark" size={18} />
+      <span className="num">
+        {v.seen.length}/{SECTIONS.length}
+      </span>
+      <span className="sr-only">{t(UI.visitTitle)}</span>
+    </button>
   );
 }
 
