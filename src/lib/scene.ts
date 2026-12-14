@@ -5,7 +5,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-export type Scene = "hero" | "gold" | "data" | "work" | "skills" | "contact";
+export type Scene = "hero" | "gold" | "data" | "work" | "skills" | "certs" | "contact";
 
 let scene: Scene = "hero";
 let ready = false;

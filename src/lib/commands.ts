@@ -1,10 +1,10 @@
-// Turns query-bar text into a local Command, or null (→ the agent answers it).
+// Turns Ctrl/⌘ K bar text into a local Command, or null (→ Sana answers it).
 
 import { normalize } from "../agent/normalize";
 import { CATEGORIES, PROJECTS, SKILLS, type Category } from "../agent/knowledge";
-import { COMMANDS, GROUP_WORDS, type Command } from "../data/commands";
+import { COMMANDS, type Command } from "../data/commands";
 
-const PREFIX = /^\s*(filter|فلتر|فلترة|فلترة|group|تجميع|جمع|جمّع|open|افتح|go|انتقل)\s*[:：]\s*(.+)$/i;
+const PREFIX = /^\s*(filter|فلتر|فلترة|open|افتح|go|انتقل)\s*[:：]\s*(.+)$/i;
 
 /** Category or skill id for free text like "Power BI", "باور بي اي", "dashboards". */
 export function resolveFilter(text: string): string | null {
@@ -18,7 +18,7 @@ export function resolveFilter(text: string): string | null {
   return null;
 }
 
-/** True for "verb: something" input, so an unknown command gets a hint instead of an agent answer. */
+/** True for "verb: something" input, so an unknown command gets a hint instead of an answer. */
 export const looksLikeCommand = (input: string) => PREFIX.test(input);
 
 export function parseCommand(input: string): Command | null {
@@ -31,10 +31,6 @@ export function parseCommand(input: string): Command | null {
       if (["all", "الكل", "none"].includes(q)) return { type: "filter", value: null };
       const f = resolveFilter(arg);
       return f ? { type: "filter", value: f } : null;
-    }
-    if (["group", "تجميع", "جمع"].includes(verb)) {
-      for (const [g, words] of Object.entries(GROUP_WORDS)) if (words.some((w) => normalize(w) === q)) return { type: "group", value: g as keyof typeof GROUP_WORDS };
-      return null;
     }
     if (["open", "افتح"].includes(verb)) {
       const p = PROJECTS.find((x) => [x.name.ar, x.name.en, ...x.aliases].some((a) => normalize(a) === q || q.includes(normalize(a))));

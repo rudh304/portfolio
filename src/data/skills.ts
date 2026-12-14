@@ -1,52 +1,66 @@
-// «مهارة بدون دليل ما تنحط»: every skill is linked to the works that prove it.
-// `proof` is a skill id from SKILLS in src/agent/knowledge.ts; the proving works are the projects listing that id.
-// A skill with no proof (or no proving work) is shown as "learning" instead of being hidden.
+// Skills orbit: three rings. Only skills that exist in src/agent/knowledge.ts (SKILLS or BEYOND) — every chip
+// names its source id, and a check below fails the build if one doesn't exist. Labels in src/i18n (skills.chips).
 
-import { PROJECTS, type Bi } from "../agent/knowledge";
+import { BEYOND, SKILLS } from "../agent/knowledge";
 
-export interface SkillRow {
-  name: string;
-  group: SkillGroup;
-  proof: string | null;
+export type ChipKey =
+  | "powerbi" | "excel" | "powerquery" | "dax" | "dataviz"
+  | "requirements" | "uml" | "bpmn" | "database" | "risk" | "security"
+  | "html" | "css" | "javascript" | "ui" | "ux" | "writing" | "prompting";
+
+export interface Ring {
+  group: "analysis" | "systems" | "web";
+  r: number; // radius as a share of the orbit
+  t: number; // seconds per turn
+  hue: string;
+  chips: { key: ChipKey; source: string }[]; // source = SKILLS id or BEYOND id
 }
 
-export type SkillGroup = "data" | "systems" | "db" | "business" | "pm" | "web" | "ai";
-
-export const SKILL_GROUPS: Record<SkillGroup, Bi> = {
-  data: { ar: "تحليل البيانات", en: "Data analysis" },
-  systems: { ar: "تحليل وتصميم النظم", en: "Systems analysis" },
-  db: { ar: "قواعد البيانات", en: "Databases" },
-  business: { ar: "أنظمة الأعمال", en: "Business systems" },
-  pm: { ar: "إدارة المشاريع", en: "Project management" },
-  web: { ar: "تطوير الويب", en: "Web development" },
-  ai: { ar: "الذكاء الاصطناعي", en: "AI" },
-};
-
-export const SKILL_ROWS: SkillRow[] = [
-  { name: "Power BI", group: "data", proof: "powerbi" },
-  { name: "Excel", group: "data", proof: "excel" },
-  { name: "SQL", group: "data", proof: "sql" },
-  { name: "Python (Pandas)", group: "data", proof: null },
-  { name: "Tableau", group: "data", proof: null },
-  { name: "BPMN", group: "systems", proof: "bpmn" },
-  { name: "UML", group: "systems", proof: "uml" },
-  { name: "ERD", group: "systems", proof: "database" },
-  { name: "جمع المتطلبات / Requirements", group: "systems", proof: "requirements" },
-  { name: "MySQL", group: "db", proof: null },
-  { name: "SQL Server", group: "db", proof: null },
-  { name: "ERP (SAP / Odoo)", group: "business", proof: null },
-  { name: "CRM", group: "business", proof: null },
-  { name: "PMI", group: "pm", proof: "pm" },
-  { name: "Agile / Scrum", group: "pm", proof: null },
-  { name: "Jira", group: "pm", proof: null },
-  { name: "Trello", group: "pm", proof: null },
-  { name: "HTML", group: "web", proof: "web" },
-  { name: "CSS", group: "web", proof: "web" },
-  { name: "JavaScript", group: "web", proof: "web" },
-  { name: "React", group: "web", proof: null },
-  { name: "هندسة الأوامر / AI Prompting", group: "ai", proof: "ai" },
+export const RINGS: Ring[] = [
+  {
+    group: "analysis",
+    r: 0.36,
+    t: 60,
+    hue: "#E2B04A",
+    chips: [
+      { key: "powerbi", source: "powerbi" },
+      { key: "excel", source: "excel" },
+      { key: "powerquery", source: "powerquery" },
+      { key: "dax", source: "dax" },
+      { key: "dataviz", source: "dataviz" },
+    ],
+  },
+  {
+    group: "systems",
+    r: 0.6,
+    t: 90,
+    hue: "#D9578A",
+    chips: [
+      { key: "requirements", source: "requirements" },
+      { key: "uml", source: "uml" },
+      { key: "bpmn", source: "bpmn" },
+      { key: "database", source: "database" },
+      { key: "risk", source: "risk" },
+      { key: "security", source: "security" },
+    ],
+  },
+  {
+    group: "web",
+    r: 0.86,
+    t: 130,
+    hue: "#00B3A4",
+    chips: [
+      { key: "html", source: "web" },
+      { key: "css", source: "web" },
+      { key: "javascript", source: "web" },
+      { key: "ui", source: "uiux" },
+      { key: "ux", source: "uiux" },
+      { key: "writing", source: "writing" },
+      { key: "prompting", source: "prompting" },
+    ],
+  },
 ];
 
-/** Ids of the works that prove a skill row (empty → "learning"). */
-export const proofOf = (row: SkillRow): string[] =>
-  row.proof ? PROJECTS.filter((p) => p.skills.includes(row.proof!)).map((p) => p.id) : [];
+// Every chip must point at a real skill.
+const known = new Set([...SKILLS.map((s) => s.id), ...BEYOND.map((b) => b.id)]);
+for (const ring of RINGS) for (const c of ring.chips) if (!known.has(c.source)) throw new Error(`Skill "${c.source}" is not in knowledge.ts`);

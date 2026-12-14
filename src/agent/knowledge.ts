@@ -1,6 +1,12 @@
 // Everything the agent knows about Raghd. The agent answers ONLY from this file.
 // Keep project ids in sync with src/data/projects.ts.
 
+import { ar, type Dict } from "../i18n/ar";
+import { en } from "../i18n/en";
+
+/** A bilingual value read from the site copy (src/i18n), so the agent and the page never disagree. */
+const fromCopy = (pick: (d: Dict) => string): Bi => ({ ar: pick(ar), en: pick(en) });
+
 export type Lang = "ar" | "en";
 export type Bi = { ar: string; en: string };
 
@@ -266,7 +272,7 @@ export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
 /** The agent introduces herself as Sana (first person) and speaks of Raghd in the third person. */
 export const SANA = {
   name: { ar: "سَنا", en: "Sana" },
-  line: { ar: "أنا «سَنا»؛ ومضةٌ صغيرة تُريك ما تبحث عنه.", en: "I'm Sana, a small flash that shows you what you're looking for." },
+  line: fromCopy((d) => d.sana.line),
   aliases: ["سنا", "sana", "من انتي", "من انت", "مين انتي", "مين انت", "who are you", "your name", "اسمك"],
 };
 
@@ -276,46 +282,26 @@ export const SANA = {
  */
 export interface CaseStudy { projectId: string; title: Bi; steps: { head: Bi; text: Bi }[] }
 
-export const CASE_STUDIES: CaseStudy[] = [
-  {
-    projectId: "taif-rose",
-    title: { ar: "لماذا يزدهر الورد الطائفي ثلاثة أشهر فقط؟", en: "Why do Taif roses sell for only three months a year?" },
-    steps: [
-      { head: { ar: "السؤال", en: "The question" }, text: { ar: "متى تُباع منتجات الورد؟ وما المنتجات والقنوات والمزارع والمدن التي تحقق أعلى إيراد ورضا للعملاء؟", en: "When do rose products sell, and which products, channels, farms, and cities bring the most revenue and the happiest customers?" } },
-      { head: { ar: "البيانات", en: "The data" }, text: { ar: "828 سجل مبيعات و9 منتجات و5 مزارع. نظّفتها في Power Query: حذف 8 طلبات مكررة (فأصبحت 820)، وتوحيد أسماء المدن، ووسم التقييمات الناقصة دون تعويضها حتى لا يتأثر المتوسط.", en: "828 sales records, 9 products, and 5 farms, cleaned in Power Query: 8 duplicate orders removed (leaving 820), city names standardized, and missing ratings flagged rather than imputed so the average stays honest." } },
-      { head: { ar: "الاكتشاف", en: "The finding" }, text: { ar: "موسم القطف من مارس إلى مايو جلب **43% من إيرادات السنة** في ثلاثة أشهر، وأبريل وحده يقارب خمسة أضعاف فبراير. ومحلات الجملة وحدها جلبت **52% من الإيرادات**، أي اعتماد كبير على عدد محدود من المشترين.", en: "The March–May harvest season brought in **43% of the year's revenue** in three months, with April alone close to five times February. Wholesale shops accounted for **52% of revenue**, a heavy dependence on a small group of buyers." } },
-      { head: { ar: "التوصية", en: "The recommendation" }, text: { ar: "رفع المخزون والتسويق قبل مارس، وعروض في أشهر الركود (سبتمبر إلى نوفمبر)، وتقوية المتجر الإلكتروني صاحب أقل تقييم (3.9 من 5) لتنويع مصادر الدخل.", en: "Build stock and marketing ahead of March, run offers in the slow months (September to November), and strengthen the online store, the lowest-rated channel (3.9 / 5), to diversify income." } },
-    ],
-  },
-  {
-    projectId: "rasin-center",
-    title: { ar: "من أين يبدأ الخطر في مبنى أمني؟", en: "Where does risk begin in a security building?" },
-    steps: [
-      { head: { ar: "السؤال", en: "The question" }, text: { ar: "ما أخطر التهديدات على مركز أمني افتراضي من 3 طوابق و54 غرفة، وكيف تُخفَّض إلى مستوى مقبول؟", en: "What are the most serious threats to a virtual three-floor, 54-room security center, and how can they be brought down to an acceptable level?" } },
-      { head: { ar: "المنهج", en: "The method" }, text: { ar: "سجل مخاطر على نموذج الهيئة الوطنية للأمن السيبراني: الاحتمالية × الأثر على مصفوفة 5×5، وربط كل ضابط بـ ECC-2:2024 وISO/IEC 27001 وNIST SP 800-53.", en: "A risk register on the National Cybersecurity Authority template: likelihood × impact on a 5×5 matrix, with every control mapped to ECC-2:2024, ISO/IEC 27001, and NIST SP 800-53." } },
-      { head: { ar: "الاكتشاف", en: "The finding" }, text: { ar: "أخطر المخاطر كان **الوصول غير المصرح به لغياب إدارة الهويات (20 من 25، حرج)**، وكان متوسط درجة المخاطر 14.6.", en: "The most serious risk was **unauthorized access due to missing identity management (20 of 25, critical)**, and the average risk score stood at 14.6." } },
-      { head: { ar: "النتيجة", en: "The result" }, text: { ar: "بعد المعالجة انخفض المتوسط إلى **6.0 (−59%)**، ونزل خطر الوصول غير المصرح به من 20 إلى 8، وعولج خطر الحريق والسيول بنقله إلى طرف آخر.", en: "After treatment the average fell to **6.0 (−59%)**, unauthorized access dropped from 20 to 8, and the fire and flood risk was transferred to a third party." } },
-    ],
-  },
-];
+export const CASE_STUDIES: CaseStudy[] = (["taif-rose", "rasin-center"] as const).map((id) => ({
+  projectId: id,
+  title: fromCopy((d) => d.cases[id].title),
+  steps: ar.cases[id].steps.map((_, i) => ({
+    head: fromCopy((d) => d.cases[id].steps[i].head),
+    text: fromCopy((d) => d.cases[id].steps[i].text),
+  })),
+}));
 
 export const PROFILE = {
   name: { ar: "رغد المرشدي", en: "Raghd Almrshdi" },
   major: { ar: "نظم المعلومات الإدارية", en: "Management Information Systems" },
   gpa: "3.82/4.00",
   graduation: "2027",
-  tagline: {
-    ar: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",
-    en: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",
-  },
+  tagline: fromCopy((d) => d.hero.tagline),
   logoStory: {
     ar: "شعارها وردة طائفية، مستوحاة من ورد الطائف، ومرسومة على شكل «مخطط الوردة» لفلورنس نايتنجيل، أحد أشهر الرسوم البيانية في تاريخ تحليل البيانات. كل بتلة مجال من مجالات عملها، ولون البتلة يتدرّج بحسب طولها كما في أي رسم بياني حقيقي، والبتلة الذهبية الأطول هي نقطتها الذهبية: المهارات التي تجعل عملها مختلفًا.",
     en: "Her logo is a Taif rose, inspired by the famous roses of Taif and drawn as Florence Nightingale's “rose diagram”, one of the best-known charts in the history of data analysis. Each petal is an area of her work, its shade follows its length like a real chart, and the long golden petal is her golden point: the skills that make her work different.",
   },
-  subtagline: {
-    ar: "من الرقم إلى المعنى، ومن المعنى إلى منصة تعمل.",
-    en: "From numbers to meaning, and from meaning to platforms that work.",
-  },
+  subtagline: fromCopy((d) => d.hero.sub),
   coop: {
     ar: "تبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر، والتدريب متطلب تخرج.",
     en: "She is looking for a 4–6 month COOP placement starting January 2027, as a graduation requirement.",

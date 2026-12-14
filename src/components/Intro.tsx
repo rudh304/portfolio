@@ -4,7 +4,7 @@
 // with prefers-reduced-motion only the welcome lines show, for 2 s, without typing.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { UI } from "../data/ui";
+
 import { useLang } from "../lib/i18n";
 import { setReady } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
@@ -25,7 +25,7 @@ type Phase = "typing" | "fading" | "hello" | "out" | "gone";
 const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Intro() {
-  const { t } = useLang();
+  const { s } = useLang();
   const [seen] = useState(() => readStore("session", SEEN_KEY) === "1");
   const [rm] = useState(reducedMotion);
   const [phase, setPhase] = useState<Phase>(seen ? "gone" : rm ? "hello" : "typing");
@@ -118,15 +118,15 @@ export function Intro() {
         </div>
       )}
       <div id="hello" className={helloOn ? "on" : ""} aria-hidden={!helloOn}>
-        <b>{t(UI.helloTitle)}</b>
-        <span className="l1">{t(UI.helloLine1)}</span>
+        <b>{s.intro.title}</b>
+        <span className="l1">{s.intro.line1}</span>
         <span className="l2">
-          {t(UI.helloLine2)}
-          <em>{t(UI.helloLine2Gold)}</em>.
+          {s.intro.line2}
+          <em>{s.intro.line2Gold}</em>.
         </span>
       </div>
       <button id="skip" type="button" onClick={finish}>
-        {t(UI.skipIntro)}
+        {s.intro.skip}
       </button>
     </div>
   );

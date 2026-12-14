@@ -1,38 +1,31 @@
-import { Certificates } from "./components/Certificates";
-import { ChartNav } from "./components/ChartNav";
-import { Intro } from "./components/Intro";
 import { Contact, Footer } from "./components/Contact";
-import { QueryBar } from "./components/QueryBar";
-import { Viewer } from "./components/Viewer";
-import { WorkDataset } from "./components/WorkDataset";
-import { UI } from "./data/ui";
+import { Hero } from "./components/Hero";
+import { Intro } from "./components/Intro";
+import { ParticleField } from "./components/ParticleField";
+import { DataSection, GoldenPoints } from "./components/Story";
+import { TopBar } from "./components/TopBar";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
 import { useSceneObserver } from "./lib/scene";
 
 export default function App() {
-  const { t } = useLang();
+  const { s } = useLang();
   useSceneObserver();
 
   return (
     <PageProvider>
-      <a href="#main" className="sr-only z-50 rounded-md bg-gold px-3 py-2 text-ink focus:not-sr-only focus:fixed focus:start-3 focus:top-3">
-        {t(UI.skipToContent)}
+      <a href="#main" className="skip-link">
+        {s.nav.skipToContent}
       </a>
-
-      <QueryBar />
-      <ChartNav />
-
+      <ParticleField />
+      <TopBar />
       <main id="main">
-        <div className="mx-auto max-w-6xl px-4 md:px-8">
-          <WorkDataset />
-          <Certificates />
-        </div>
+        <Hero />
+        <GoldenPoints />
+        <DataSection />
         <Contact />
       </main>
       <Footer />
-
-      <Viewer />
       <Intro />
     </PageProvider>
   );

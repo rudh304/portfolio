@@ -1,35 +1,29 @@
-// Rasin risk register (NCA template). Likelihood × impact, before and after treatment.
-
-import type { Bi } from "../agent/knowledge";
+// Rasin risk register (NCA template): likelihood × impact, before and after treatment.
+// Names, treatments and level labels are in src/i18n (heat.risks, heat.levels).
 
 export interface Risk {
-  id: string;
-  name: Bi;
+  id: "R-01" | "R-02" | "R-03" | "R-04" | "R-05";
   before: [likelihood: number, impact: number];
   after: [likelihood: number, impact: number];
-  treatment: Bi;
 }
 
-const REDUCE: Bi = { ar: "تقليل", en: "Reduce" };
-const TRANSFER: Bi = { ar: "نقل", en: "Transfer" };
-
 export const RISKS: Risk[] = [
-  { id: "R-01", name: { ar: "الوصول غير المصرح به (غياب IAM)", en: "Unauthorized access (no IAM)" }, before: [4, 5], after: [2, 4], treatment: REDUCE },
-  { id: "R-02", name: { ar: "اختراق أجهزة إنترنت الأشياء", en: "IoT device compromise" }, before: [3, 5], after: [2, 3], treatment: REDUCE },
-  { id: "R-03", name: { ar: "الهندسة الاجتماعية والتسلل", en: "Social engineering and tailgating" }, before: [3, 4], after: [2, 3], treatment: REDUCE },
-  { id: "R-04", name: { ar: "تسرب البيانات بلا تشفير", en: "Unencrypted data leakage" }, before: [4, 4], after: [2, 3], treatment: REDUCE },
-  { id: "R-05", name: { ar: "فقدان الاستمرارية (حريق/سيل)", en: "Loss of continuity (fire/flood)" }, before: [2, 5], after: [1, 4], treatment: TRANSFER },
+  { id: "R-01", before: [4, 5], after: [2, 4] },
+  { id: "R-02", before: [3, 5], after: [2, 3] },
+  { id: "R-03", before: [3, 4], after: [2, 3] },
+  { id: "R-04", before: [4, 4], after: [2, 3] },
+  { id: "R-05", before: [2, 5], after: [1, 4] },
 ];
 
 export type Level = "vlow" | "low" | "medium" | "high" | "critical";
 
 // `text` is the label colour that keeps AA contrast on that level colour.
-export const LEVELS: Record<Level, { name: Bi; range: string; color: string; text: string }> = {
-  vlow: { name: { ar: "منخفض جدًا", en: "Very low" }, range: "1–3", color: "#2F7D5B", text: "#FFFFFF" },
-  low: { name: { ar: "منخفض", en: "Low" }, range: "4–6", color: "#6E9E3E", text: "#0E1116" },
-  medium: { name: { ar: "متوسط", en: "Medium" }, range: "7–10", color: "#C9A227", text: "#0E1116" },
-  high: { name: { ar: "مرتفع", en: "High" }, range: "11–16", color: "#D9702B", text: "#0E1116" },
-  critical: { name: { ar: "حرج", en: "Critical" }, range: "17–25", color: "#B3362B", text: "#FFFFFF" },
+export const LEVELS: Record<Level, { range: string; color: string; text: string }> = {
+  vlow: { range: "1–3", color: "#2F7D5B", text: "#FFFFFF" },
+  low: { range: "4–6", color: "#6E9E3E", text: "#0E1116" },
+  medium: { range: "7–10", color: "#C9A227", text: "#0E1116" },
+  high: { range: "11–16", color: "#D9702B", text: "#0E1116" },
+  critical: { range: "17–25", color: "#B3362B", text: "#FFFFFF" },
 };
 
 export const levelOf = (score: number): Level =>

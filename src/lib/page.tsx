@@ -1,31 +1,32 @@
-// Page-level state shared by the works grid, the skills table, the viewer, and the query bar and agent.
+// Page-level state shared by the works gallery, the viewer, the case-study dialog, and Sana (both entry points).
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { CATEGORIES, SKILLS, type Bi, type Category } from "../agent/knowledge";
+import { CATEGORIES, SKILLS, type Category } from "../agent/knowledge";
 import type { Work } from "../data/projects";
 
 /** A filter is a category id (dashboards, web…) or a skill id (powerbi, bpmn…), same as the agent's filter action. */
 export type Filter = string | null;
 
-/** How the works grid is grouped (pivot). */
-export type Group = "none" | "kind" | "tool" | "course";
-
 export const matchesFilter = (w: Work, f: Filter) => !f || w.categories.includes(f as Category) || w.skills.includes(f);
 
-export function filterLabel(f: string): Bi {
-  if (f in CATEGORIES) return CATEGORIES[f as Category].name;
+/** Label of a filter: the field name from the site copy, or the skill name. */
+export function filterLabel(f: string, fields: Record<Category, string>, lang: "ar" | "en"): string {
+  if (f in CATEGORIES) return fields[f as Category];
   const s = SKILLS.find((x) => x.id === f);
-  return { ar: s?.name ?? f, en: s?.name ?? f };
+  return (lang === "ar" && s?.ar) || s?.name || f;
 }
+
+export type ViewerTab = "render" | "source" | "data" | "case";
 
 interface PageCtx {
   filter: Filter;
   setFilter: (f: Filter) => void;
-  group: Group;
-  setGroup: (g: Group) => void;
-  viewing: { id: string; page: number } | null;
-  openWork: (id: string, page?: number) => void;
+  viewing: { id: string; tab: ViewerTab } | null;
+  openWork: (id: string, tab?: ViewerTab) => void;
   closeWork: () => void;
+  caseStudy: string | null;
+  openCase: (id: string) => void;
+  closeCase: () => void;
   scrollTo: (sectionId: string) => void;
 }
 
@@ -33,11 +34,13 @@ const Ctx = createContext<PageCtx | null>(null);
 
 export function PageProvider({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>(null);
-  const [group, setGroup] = useState<Group>("none");
   const [viewing, setViewing] = useState<PageCtx["viewing"]>(null);
+  const [caseStudy, setCaseStudy] = useState<string | null>(null);
 
-  const openWork = useCallback((id: string, page = 0) => setViewing({ id, page }), []);
+  const openWork = useCallback((id: string, tab: ViewerTab = "render") => setViewing({ id, tab }), []);
   const closeWork = useCallback(() => setViewing(null), []);
+  const openCase = useCallback((id: string) => setCaseStudy(id), []);
+  const closeCase = useCallback(() => setCaseStudy(null), []);
   const scrollTo = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (!el) return;
@@ -46,8 +49,8 @@ export function PageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ filter, setFilter, group, setGroup, viewing, openWork, closeWork, scrollTo }),
-    [filter, group, viewing, openWork, closeWork, scrollTo],
+    () => ({ filter, setFilter, viewing, openWork, closeWork, caseStudy, openCase, closeCase, scrollTo }),
+    [filter, viewing, openWork, closeWork, caseStudy, openCase, closeCase, scrollTo],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
