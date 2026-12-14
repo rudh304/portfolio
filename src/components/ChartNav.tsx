@@ -10,8 +10,6 @@ import { UI } from "../data/ui";
 import { useActiveSection } from "../lib/activeSection";
 import { useLang } from "../lib/i18n";
 import { usePage } from "../lib/page";
-import { setPanelOpen, usePanelOpen } from "../lib/visit";
-import { Icon } from "./icons/Icon";
 
 const COUNTS: Record<string, number> = {
   about: INTRO_STATS.length,
@@ -27,7 +25,6 @@ export function ChartNav() {
   const { t } = useLang();
   const { scrollTo } = usePage();
   const { id: active, progress } = useActiveSection();
-  const panelOpen = usePanelOpen();
 
   return (
     <nav aria-label={t(UI.sectionMap)} className="chart-nav">
@@ -87,17 +84,6 @@ export function ChartNav() {
             </li>
           );
         })}
-        <li className="min-w-0 flex-1 border-s border-line">
-          <button
-            onClick={() => setPanelOpen(!panelOpen)}
-            aria-expanded={panelOpen}
-            aria-controls="visit-panel"
-            className={`flex w-full flex-col items-center gap-1 ${panelOpen ? "text-accent" : "text-muted"}`}
-          >
-            <Icon name="spark" size={20} />
-            <span className="w-full truncate text-center text-[10px] leading-tight">{t(UI.visitShort)}</span>
-          </button>
-        </li>
       </ol>
     </nav>
   );

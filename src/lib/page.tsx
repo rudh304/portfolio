@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { CATEGORIES, SKILLS, type Bi, type Category } from "../agent/knowledge";
 import type { Work } from "../data/projects";
-import { visit } from "./visit";
 
 /** A filter is a category id (dashboards, web…) or a skill id (powerbi, bpmn…), same as the agent's filter action. */
 export type Filter = string | null;
@@ -37,10 +36,7 @@ export function PageProvider({ children }: { children: ReactNode }) {
   const [group, setGroup] = useState<Group>("none");
   const [viewing, setViewing] = useState<PageCtx["viewing"]>(null);
 
-  const openWork = useCallback((id: string, page = 0) => {
-    setViewing({ id, page });
-    visit.openedWork(id);
-  }, []);
+  const openWork = useCallback((id: string, page = 0) => setViewing({ id, page }), []);
   const closeWork = useCallback(() => setViewing(null), []);
   const scrollTo = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);

@@ -11,8 +11,6 @@ import { UI } from "../data/ui";
 import { looksLikeCommand, parseCommand } from "../lib/commands";
 import { useLang } from "../lib/i18n";
 import { filterLabel, usePage } from "../lib/page";
-import type { Theme } from "../lib/theme";
-import { setPanelOpen, usePanelOpen, useVisit, visit } from "../lib/visit";
 import { Icon } from "./icons/Icon";
 import { Logo } from "./Logo";
 
@@ -21,17 +19,7 @@ type Exchange = { id: number; q: string } & ({ kind: "agent"; reply: AgentReply 
 const AUTO_RUN = new Set(["section", "cv"]); // agent intents whose actions run without a click
 const isMac = typeof navigator !== "undefined" && /Mac|iP(hone|ad)/.test(navigator.platform);
 
-export function QueryBar({
-  inspect,
-  toggleInspect,
-  theme,
-  toggleTheme,
-}: {
-  inspect: boolean;
-  toggleInspect: () => void;
-  theme: Theme;
-  toggleTheme: () => void;
-}) {
+export function QueryBar() {
   const { t, lang, toggleLang } = useLang();
   const { setFilter, setGroup, openWork, scrollTo } = usePage();
   const [open, setOpen] = useState(false);
@@ -114,12 +102,6 @@ export function QueryBar({
       case "download":
         download(CV_HREF);
         break;
-      case "inspect":
-        toggleInspect();
-        break;
-      case "theme":
-        toggleTheme();
-        break;
       case "lang":
         toggleLang();
         break;
@@ -132,8 +114,6 @@ export function QueryBar({
     if (c.type === "scroll") return `${t(UI.actionScroll)}: ${t(UI.sections[c.target as keyof typeof UI.sections])}`;
     if (c.type === "open") return `${t(UI.actionOpen)}: ${t(workById(c.id)!.name)}`;
     if (c.type === "download") return t(UI.actionDownload);
-    if (c.type === "inspect") return t(UI.inspect);
-    if (c.type === "theme") return t(theme === "dark" ? UI.themeToLight : UI.themeToDark);
     return t(UI.langSwitchLabel);
   };
 
@@ -166,7 +146,6 @@ export function QueryBar({
     }
 
     const reply = ask(q);
-    visit.askedQuestion();
     setChat((c) => [...c, { id, q, kind: "agent", reply }]);
     if (AUTO_RUN.has(reply.intent)) reply.actions.forEach(runAction);
   };
@@ -220,20 +199,6 @@ export function QueryBar({
           </kbd>
         </form>
 
-        <VisitButton />
-        <button
-          onClick={toggleInspect}
-          aria-pressed={inspect}
-          title={t(UI.inspect)}
-          className={`shrink-0 rounded-md border p-2 transition ${inspect ? "border-data bg-data/15 text-data" : "border-line text-muted hover:text-text"}`}
-        >
-          <Icon name="inspect" size={18} />
-          <span className="sr-only">{t(UI.inspect)}</span>
-        </button>
-        <button onClick={toggleTheme} className="shrink-0 rounded-md border border-line p-2 text-muted hover:text-text" title={t(theme === "dark" ? UI.themeToLight : UI.themeToDark)}>
-          <Icon name={theme === "dark" ? "sun" : "moon"} size={18} />
-          <span className="sr-only">{t(theme === "dark" ? UI.themeToLight : UI.themeToDark)}</span>
-        </button>
         <button onClick={toggleLang} className="mono shrink-0 rounded-md border border-line px-2.5 py-1.5 text-sm text-muted hover:text-text" aria-label={t(UI.langSwitchLabel)}>
           {t(UI.langSwitch)}
         </button>
@@ -288,28 +253,6 @@ export function QueryBar({
         </div>
       )}
     </div>
-  );
-}
-
-/** Opens «لوحة زيارتك» on wide screens (smaller screens have it in the section strip). Shows sections seen. */
-function VisitButton() {
-  const { t } = useLang();
-  const open = usePanelOpen();
-  const v = useVisit();
-  return (
-    <button
-      onClick={() => setPanelOpen(!open)}
-      aria-expanded={open}
-      aria-controls="visit-panel"
-      title={t(UI.visitExpand)}
-      className={`hidden shrink-0 items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs transition xl:inline-flex ${open ? "border-data bg-data/15 text-data" : "border-line text-muted hover:text-text"}`}
-    >
-      <Icon name="spark" size={18} />
-      <span className="num">
-        {v.seen.length}/{SECTIONS.length}
-      </span>
-      <span className="sr-only">{t(UI.visitTitle)}</span>
-    </button>
   );
 }
 

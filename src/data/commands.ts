@@ -10,8 +10,6 @@ export type Command =
   | { type: "scroll"; target: string }
   | { type: "open"; id: string }
   | { type: "download" }
-  | { type: "inspect" }
-  | { type: "theme" }
   | { type: "lang" };
 
 export const COMMANDS: { phrases: string[]; cmd: Command; label: Bi }[] = [
@@ -28,8 +26,6 @@ export const COMMANDS: { phrases: string[]; cmd: Command; label: Bi }[] = [
   { phrases: ["القيم الخارجه", "outliers"], cmd: { type: "scroll", target: "outliers" }, label: { ar: "انتقال: القيم الخارجة", en: "Go: outliers" } },
   { phrases: ["الشهادات", "certificates"], cmd: { type: "scroll", target: "certificates" }, label: { ar: "انتقال: الشهادات", en: "Go: certificates" } },
   { phrases: ["التواصل", "تواصل", "contact"], cmd: { type: "scroll", target: "contact" }, label: { ar: "انتقال: التواصل", en: "Go: contact" } },
-  { phrases: ["فحص", "وضع الفحص", "inspect"], cmd: { type: "inspect" }, label: { ar: "وضع الفحص", en: "Inspect mode" } },
-  { phrases: ["الوضع الفاتح", "الوضع الداكن", "light mode", "dark mode", "theme"], cmd: { type: "theme" }, label: { ar: "تبديل الألوان", en: "Toggle theme" } },
   { phrases: ["english", "انجليزي", "عربي", "arabic"], cmd: { type: "lang" }, label: { ar: "تبديل اللغة", en: "Switch language" } },
 ];
 

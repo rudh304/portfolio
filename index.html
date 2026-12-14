@@ -31,19 +31,16 @@
     <meta name="twitter:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
 
     <script>
-      // Language + theme before first paint (per-device preference only, nothing is sent anywhere).
+      // Language before first paint (per-device preference). The site is dark only.
       (function () {
-        var d = document.documentElement, lang, theme;
-        try { lang = localStorage.getItem("lang"); theme = localStorage.getItem("theme"); } catch (e) {}
+        var d = document.documentElement, lang;
+        try { lang = localStorage.getItem("lang"); } catch (e) {}
         if (lang !== "ar" && lang !== "en") lang = "ar";
-        if (theme !== "light" && theme !== "dark") theme = "dark";
         d.lang = lang;
         d.dir = lang === "ar" ? "rtl" : "ltr";
-        d.dataset.theme = theme;
         // The opening plays once per session, and never with reduced motion.
         var seen; try { seen = sessionStorage.getItem("intro-seen"); } catch (e) {}
         if (seen || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("intro-done");
-        document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#F6F2E9" : "#0E1116";
       })();
     </script>
   </head>
