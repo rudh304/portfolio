@@ -34,8 +34,6 @@ export interface Project {
   aliases: string[];
   categories: Category[];
   skills: string[];          // skill ids
-  team: Bi | null;           // null = individual / not specified
-  role: Bi | null;           // Raghd's role when known
   summary: Bi;
   highlights: Bi[];
   link?: string;
@@ -48,8 +46,6 @@ export const PROJECTS: Project[] = [
     aliases: ["رحله الذكاء", "رحله الذكاء الاصطناعي", "ai journey", "850", "نماذج الذكاء", "epoch"],
     categories: ["dashboards", "ai"],
     skills: ["powerbi", "dataviz"],
-    team: { ar: "مشروع جماعي (8 طالبات) في مقرر ذكاء الأعمال", en: "team project (8 students), Business Intelligence course" },
-    role: null,
     summary: {
       ar: "تقرير Power BI من 10 صفحات يحلل 850 نموذجًا بارزًا للذكاء الاصطناعي بين 1950 و2025 (مصدر البيانات: Epoch AI).",
       en: "A 10-page Power BI report analyzing 850 notable AI models from 1950 to 2025 (data: Epoch AI).",
@@ -67,11 +63,6 @@ export const PROJECTS: Project[] = [
     aliases: ["الورد", "ورد", "الورد الطائفي", "ورد طايفي", "مزارع", "taif rose", "rose"],
     categories: ["dashboards"],
     skills: ["powerbi", "excel", "powerquery", "dax", "dataviz"],
-    team: { ar: "مشروع جماعي (8 طالبات) في مقرر ذكاء الأعمال", en: "team project (8 students), Business Intelligence course" },
-    role: {
-      ar: "اختارت الموضوع وجمعت البيانات وبنت ملف Excel بأوراقه الثلاث (المبيعات والمنتجات والمزارع)",
-      en: "chose the topic, collected the data, and built the 3-sheet Excel model (sales, products, farms)",
-    },
     summary: {
       ar: "لوحتا Power BI لمبيعات خمس مزارع ورد في الطائف خلال 2025: إيرادات 411,730 ريال، أرباح 244,871 ريال، هامش ربح 59.5%، 820 طلبًا، ومتوسط تقييم 4.1 من 5.",
       en: "Two Power BI dashboards on 2025 sales of five Taif rose farms: SAR 411,730 revenue, SAR 244,871 profit, 59.5% margin, 820 orders, 4.1/5 average rating.",
@@ -88,8 +79,6 @@ export const PROJECTS: Project[] = [
     aliases: ["بوصله", "bosla", "مرشد وظيفي", "مسار وظيفي", "career"],
     categories: ["ai", "web"],
     skills: ["ai", "web"],
-    team: { ar: "مشروع مقرر نظم معلومات إدارية متقدمة", en: "Advanced MIS course project" },
-    role: null,
     summary: {
       ar: "وكيل ذكاء اصطناعي ثنائي اللغة يرشد طلاب نظم المعلومات الإدارية إلى المسار الوظيفي المناسب عبر محادثة.",
       en: "A bilingual AI agent that guides MIS students to a suitable career path through a chat.",
@@ -103,8 +92,6 @@ export const PROJECTS: Project[] = [
     aliases: ["تحت الضوء", "under the light", "المسرح", "مسرح", "theater"],
     categories: ["web"],
     skills: ["web"],
-    team: null,
-    role: null,
     summary: {
       ar: "منصة مراجعة تفاعلية لمقرر تطوير تطبيقات الأجهزة الذكية بفكرة المسرح: 21 «عرضًا» في HTML وCSS وJavaScript.",
       en: "A theater-themed interactive review platform for the smart-device apps course: 21 “shows” on HTML, CSS, and JavaScript.",
@@ -118,8 +105,6 @@ export const PROJECTS: Project[] = [
     aliases: ["طلب واحد", "one order", "المقهى", "مقهى", "cafe", "bi order"],
     categories: ["web"],
     skills: ["web", "bi"],
-    team: null,
-    role: null,
     summary: {
       ar: "منصة مراجعة تفاعلية لمقرر ذكاء الأعمال: قصة مقهى في الطائف، والزائر محللة بيانات تتبع طلبًا واحدًا عبر 6 محطات تحليلية.",
       en: "An interactive Business Intelligence review: a Taif café story where you follow one order through 6 analytics stations.",
@@ -133,8 +118,6 @@ export const PROJECTS: Project[] = [
     aliases: ["ليله في رصين", "ليله رصين", "rasin night", "night in rasin"],
     categories: ["web", "security"],
     skills: ["web", "security"],
-    team: null,
-    role: null,
     summary: {
       ar: "منصة مراجعة تفاعلية لمقرر أمن المعلومات وإدارة المخاطر: 7 فصول، ووضع قصة بغرف وأدلة وأبواب تُفتح بالإجابة.",
       en: "An interactive review for the information security and risk course: 7 chapters and a story mode with rooms that unlock by answering.",
@@ -148,8 +131,6 @@ export const PROJECTS: Project[] = [
     aliases: ["رصين", "سجل المخاطر", "سجل مخاطر", "خريطه حراريه", "rasin", "risk register", "heat map"],
     categories: ["security", "systems"],
     skills: ["security", "risk"],
-    team: { ar: "مشروع جماعي في مقرر أمن المعلومات وإدارة المخاطر", en: "team project, Information Security and Risk Management course" },
-    role: null,
     summary: {
       ar: "تصميم أمن مادي لمبنى من 3 طوابق (5 مناطق أمنية، 54 غرفة، 144 جهازًا أمنيًا) مربوط بـ ECC-2:2024 وISO/IEC 27001 وNIST SP 800-53، مع سجل مخاطر على نموذج الهيئة الوطنية للأمن السيبراني.",
       en: "Physical security design for a 3-floor center (5 zones, 54 rooms, 144 devices) mapped to ECC-2:2024, ISO/IEC 27001, and NIST SP 800-53, plus an NCA-template risk register.",
@@ -164,8 +145,6 @@ export const PROJECTS: Project[] = [
     aliases: ["جرير", "jarir", "ولاء", "loyalty", "نقاط", "مكافات"],
     categories: ["systems"],
     skills: ["requirements", "bpmn", "uml", "database"],
-    team: { ar: "مشروع جماعي", en: "team project" },
-    role: null,
     summary: {
       ar: "إعادة تصميم برنامج الولاء لجرير: مقابلة مع مدير فرع الطائف، استبيان 72 عميلًا، مخططات Use Case وClass وBPMN، وقاعدة بيانات من 9 جداول.",
       en: "A redesign of Jarir's loyalty program: branch manager interview, 72-customer survey, use case, class, and BPMN diagrams, and a 9-table database.",
@@ -178,8 +157,6 @@ export const PROJECTS: Project[] = [
     aliases: ["سندك", "sanadak", "دعم فني"],
     categories: ["systems"],
     skills: ["pm", "uiux"],
-    team: { ar: "فريق من 5 طالبات في مقرر إدارة مشروع نظم المعلومات", en: "team of 5, IS Project Management course" },
-    role: { ar: "مصممة الواجهات وتجربة المستخدم", en: "UI/UX designer" },
     summary: {
       ar: "خطة مشروع وفق PMI لمنصة دعم فني: الميثاق، النطاق، WBS، المسار الحرج، وميزانية 500,000 ريال على 32 أسبوعًا.",
       en: "A PMI project plan for an IT support platform: charter, scope, WBS, critical path, and a SAR 500,000 budget over 32 weeks.",
@@ -242,7 +219,6 @@ export const BEYOND: BeyondSkill[] = [
     aliases: ["تصميم", "مصممه", "تصمم", "جرافيك", "ديزاين", "design", "designer", "graphic", "ui", "ux", "هويه بصريه", "visual"],
     evidence: [
       { ar: "عضوة في لجنة التصميم في SPE International.", en: "Member of the Design committee at SPE International." },
-      { ar: "مصممة الواجهات وتجربة المستخدم في مشروع «سندك التقني».", en: "UI/UX designer on the Sanadak Tech project." },
       { ar: "لكل منصة من منصاتها هوية بصرية خاصة: المسرح، والمقهى، والليل.", en: "Each of her platforms has its own visual identity: the theater, the café, and the night." },
     ],
     projectIds: ["sanadak", "under-the-light", "rasin-night"],
@@ -283,8 +259,44 @@ export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
   { id: "data", name: { ar: "البيانات", en: "Data" }, keywords: ["قسم البيانات", "data section"] },
   { id: "work", name: { ar: "الأعمال", en: "Work" }, keywords: ["الاعمال", "المشاريع", "work", "projects"] },
   { id: "skills", name: { ar: "المهارات", en: "Skills" }, keywords: ["المهارات", "skills"] },
-  { id: "certificates", name: { ar: "الشهادات", en: "Certificates" }, keywords: ["الشهادات", "certificates"] },
+  { id: "certs", name: { ar: "الشهادات والتطوع", en: "Certificates & volunteering" }, keywords: ["الشهادات", "certificates", "التطوع", "volunteering"] },
   { id: "contact", name: { ar: "التواصل", en: "Contact" }, keywords: ["التواصل", "contact"] },
+];
+
+/** The agent introduces herself as Sana (first person) and speaks of Raghd in the third person. */
+export const SANA = {
+  name: { ar: "سَنا", en: "Sana" },
+  line: { ar: "أنا «سَنا»؛ ومضةٌ صغيرة تُريك ما تبحث عنه.", en: "I'm Sana, a small flash that shows you what you're looking for." },
+  aliases: ["سنا", "sana", "من انتي", "من انت", "مين انتي", "مين انت", "who are you", "your name", "اسمك"],
+};
+
+/**
+ * Case studies (rose farms, Rasin). Steps: question → data/method → finding → recommendation/result.
+ * **…** marks the highlighted part of a step.
+ */
+export interface CaseStudy { projectId: string; title: Bi; steps: { head: Bi; text: Bi }[] }
+
+export const CASE_STUDIES: CaseStudy[] = [
+  {
+    projectId: "taif-rose",
+    title: { ar: "لماذا يزدهر الورد الطائفي ثلاثة أشهر فقط؟", en: "Why do Taif roses sell for only three months a year?" },
+    steps: [
+      { head: { ar: "السؤال", en: "The question" }, text: { ar: "متى تُباع منتجات الورد؟ وما المنتجات والقنوات والمزارع والمدن التي تحقق أعلى إيراد ورضا للعملاء؟", en: "When do rose products sell, and which products, channels, farms, and cities bring the most revenue and the happiest customers?" } },
+      { head: { ar: "البيانات", en: "The data" }, text: { ar: "828 سجل مبيعات و9 منتجات و5 مزارع. نظّفتها في Power Query: حذف 8 طلبات مكررة (فأصبحت 820)، وتوحيد أسماء المدن، ووسم التقييمات الناقصة دون تعويضها حتى لا يتأثر المتوسط.", en: "828 sales records, 9 products, and 5 farms, cleaned in Power Query: 8 duplicate orders removed (leaving 820), city names standardized, and missing ratings flagged rather than imputed so the average stays honest." } },
+      { head: { ar: "الاكتشاف", en: "The finding" }, text: { ar: "موسم القطف من مارس إلى مايو جلب **43% من إيرادات السنة** في ثلاثة أشهر، وأبريل وحده يقارب خمسة أضعاف فبراير. ومحلات الجملة وحدها جلبت **52% من الإيرادات**، أي اعتماد كبير على عدد محدود من المشترين.", en: "The March–May harvest season brought in **43% of the year's revenue** in three months, with April alone close to five times February. Wholesale shops accounted for **52% of revenue**, a heavy dependence on a small group of buyers." } },
+      { head: { ar: "التوصية", en: "The recommendation" }, text: { ar: "رفع المخزون والتسويق قبل مارس، وعروض في أشهر الركود (سبتمبر إلى نوفمبر)، وتقوية المتجر الإلكتروني صاحب أقل تقييم (3.9 من 5) لتنويع مصادر الدخل.", en: "Build stock and marketing ahead of March, run offers in the slow months (September to November), and strengthen the online store, the lowest-rated channel (3.9 / 5), to diversify income." } },
+    ],
+  },
+  {
+    projectId: "rasin-center",
+    title: { ar: "من أين يبدأ الخطر في مبنى أمني؟", en: "Where does risk begin in a security building?" },
+    steps: [
+      { head: { ar: "السؤال", en: "The question" }, text: { ar: "ما أخطر التهديدات على مركز أمني افتراضي من 3 طوابق و54 غرفة، وكيف تُخفَّض إلى مستوى مقبول؟", en: "What are the most serious threats to a virtual three-floor, 54-room security center, and how can they be brought down to an acceptable level?" } },
+      { head: { ar: "المنهج", en: "The method" }, text: { ar: "سجل مخاطر على نموذج الهيئة الوطنية للأمن السيبراني: الاحتمالية × الأثر على مصفوفة 5×5، وربط كل ضابط بـ ECC-2:2024 وISO/IEC 27001 وNIST SP 800-53.", en: "A risk register on the National Cybersecurity Authority template: likelihood × impact on a 5×5 matrix, with every control mapped to ECC-2:2024, ISO/IEC 27001, and NIST SP 800-53." } },
+      { head: { ar: "الاكتشاف", en: "The finding" }, text: { ar: "أخطر المخاطر كان **الوصول غير المصرح به لغياب إدارة الهويات (20 من 25، حرج)**، وكان متوسط درجة المخاطر 14.6.", en: "The most serious risk was **unauthorized access due to missing identity management (20 of 25, critical)**, and the average risk score stood at 14.6." } },
+      { head: { ar: "النتيجة", en: "The result" }, text: { ar: "بعد المعالجة انخفض المتوسط إلى **6.0 (−59%)**، ونزل خطر الوصول غير المصرح به من 20 إلى 8، وعولج خطر الحريق والسيول بنقله إلى طرف آخر.", en: "After treatment the average fell to **6.0 (−59%)**, unauthorized access dropped from 20 to 8, and the fire and flood risk was transferred to a third party." } },
+    ],
+  },
 ];
 
 export const PROFILE = {
@@ -310,10 +322,9 @@ export const PROFILE = {
   },
   languages: { ar: "العربية (اللغة الأم) والإنجليزية (مستوى مهني).", en: "Arabic (native) and English (professional)." },
   certificates: [
-    { ar: "مبادئ الذكاء الاصطناعي — سدايا، مبادرة مليون سعودي للذكاء الاصطناعي (09/2025)", en: "AI Fundamentals — SDAIA, One Million Saudis in AI (09/2025)" },
+    { ar: "مبادئ الذكاء الاصطناعي — سدايا، ضمن مبادرة مليون سعودي للذكاء الاصطناعي (09/2025)", en: "AI Fundamentals — SDAIA, part of the One Million Saudis in AI initiative (09/2025)" },
     { ar: "ورشة ذكاء الأعمال — جامعة الطائف (11/2024)", en: "Business Intelligence Workshop — Taif University (11/2024)" },
-    { ar: "دورة الحاسب الآلي 60 ساعة بدرجة 100/100 (2025)", en: "Computer Skills course, 60 hours, 100/100 (2025)" },
-    { ar: "دورة اللغة الإنجليزية 60 ساعة بدرجة 100/100 (2025)", en: "English Language course, 60 hours, 100/100 (2025)" },
-    { ar: "عضوية SPE International منذ 2025", en: "SPE International member since 2025" },
+    { ar: "تطوع في SPE International منذ 2025: عضوة في لجنة كتابة المحتوى ولجنة التصميم", en: "Volunteer at SPE International since 2025: Content Writing and Design committees" },
+    { ar: "تقديم فعالية تعريفية (10/2025): عرّفت طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية", en: "Hosted an introductory event (10/2025) presenting the MIS major to College of Business students" },
   ],
 };

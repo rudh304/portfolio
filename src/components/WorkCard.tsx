@@ -15,8 +15,8 @@ const VIEWS: { id: View; icon: IconName }[] = [
   { id: "data", icon: "data" },
 ];
 
-// knowledge.ts writes team text mid-sentence ("team project…"); capitalize it when it starts a line.
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+
 
 export function WorkCard({ work: w }: { work: Work }) {
   const { t } = useLang();
@@ -142,15 +142,6 @@ export function WorkCard({ work: w }: { work: Work }) {
 
       <div className="flex flex-1 flex-col gap-2 px-4 pt-3 pb-4 text-sm">
         <p className="leading-relaxed text-muted">{t(w.summary)}</p>
-        <p className="text-xs">
-          <span className="text-muted">{w.team ? capitalize(t(w.team)) : t(UI.individual)}</span>
-          {w.team && (
-            <>
-              <span className="text-muted"> · {t(UI.role)}: </span>
-              <span className={w.role ? "" : "text-muted italic"}>{w.role ? t(w.role) : t(UI.roleUnset)}</span>
-            </>
-          )}
-        </p>
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
           {w.media.some((m) => m.ready) && (
             <button

@@ -1,11 +1,12 @@
-// «اسأل ملفي»: a local, rule-based agent. No API, no network, answers only from knowledge.ts.
+// «سَنا» (Sana): a local, rule-based agent. No API, no network, answers only from knowledge.ts.
 // It understands Saudi dialect as well as Modern Standard Arabic and English (the keyword lists below keep
-// colloquial words on purpose), but always replies in Modern Standard Arabic (or English).
+// colloquial words on purpose), but always replies in Modern Standard Arabic (or English). Sana speaks of herself
+// in the first person and of Raghd in the third person.
 
 import { hasKeyword, isArabic, normalize, tokens } from "./normalize";
 import {
   type Action, type Bi, type Category, type Lang, type Project,
-  BEYOND, CATEGORIES, CONTACT, CV_HREF, LEARNING_SKILLS, PROFILE, PROJECTS, SECTIONS, SKILLS,
+  BEYOND, CASE_STUDIES, CATEGORIES, CONTACT, CV_HREF, LEARNING_SKILLS, PROFILE, PROJECTS, SANA, SECTIONS, SKILLS,
 } from "./knowledge";
 
 export interface AgentReply {
@@ -41,12 +42,18 @@ const bySkill = (skillId: string) => PROJECTS.filter((p) => p.skills.includes(sk
 function describeProject(p: Project, lang: Lang): string {
   const parts = [`${L(p.name, lang)}: ${L(p.summary, lang)}`];
   if (p.highlights.length) parts.push(p.highlights.slice(0, 2).map((h) => "• " + L(h, lang)).join("\n"));
-  if (p.team) parts.push((lang === "ar" ? "نوع العمل: " : "Type: ") + L(p.team, lang) + ".");
-  // The role is mentioned only when it is known.
-  if (p.role) parts.push((lang === "ar" ? "دور رغد: " : "Raghd's role: ") + L(p.role, lang) + ".");
   if (p.link) parts.push((lang === "ar" ? "الرابط: " : "Link: ") + p.link);
   return parts.join("\n");
 }
+
+const plainCS = (t: string) => t.replace(/\*\*/g, "");
+function describeCase(projectId: string, lang: Lang): string | null {
+  const c = CASE_STUDIES.find((x) => x.projectId === projectId);
+  if (!c) return null;
+  const pick = [0, 2, 3].map((i) => c.steps[i]);
+  return [`«${L(c.title, lang)}»`, ...pick.map((st) => `• ${L(st.head, lang)}: ${plainCS(L(st.text, lang))}`)].join("\n");
+}
+const CASE_WORDS = ["اكتشف", "اكتشفت", "اكتشاف", "النتايج", "نتيجه", "توصيه", "توصيات", "دراسه الحاله", "دراسه حاله", "وش طلع", "وش لقت", "case study", "finding", "findings", "found", "discover", "discovered", "insight", "insights", "recommend", "recommendation"];
 
 const INTENTS: Intent[] = [
   {
@@ -55,8 +62,19 @@ const INTENTS: Intent[] = [
     weight: 0.6,
     answer: ({ lang }) => ({
       text: lang === "ar"
-        ? `أهلًا بك! أنا وكيل ملف ${PROFILE.name.ar}. اسألني عن نقاط قوتها أو أعمالها، أو اطلب مني فتح أي قسم.`
-        : `Hi! I'm ${PROFILE.name.en}'s portfolio agent. Ask me about her strengths or her work, or ask me to open any section.`,
+        ? `أهلًا بك! ${SANA.line.ar} اسألني عن ${PROFILE.name.ar}: نقاط قوتها أو أعمالها، أو اطلب مني فتح أي قسم.`
+        : `Hi! ${SANA.line.en} Ask me about ${PROFILE.name.en}: her strengths or her work, or ask me to open any section.`,
+      projectIds: [], actions: [],
+    }),
+  },
+  {
+    id: "sana",
+    keywords: SANA.aliases,
+    weight: 2,
+    answer: ({ lang }) => ({
+      text: lang === "ar"
+        ? `${SANA.line.ar} أعرف ملف ${PROFILE.name.ar} كاملًا، وأجيب منه وحده: أعمالها ومهاراتها وشهاداتها وطرق التواصل معها.`
+        : `${SANA.line.en} I know ${PROFILE.name.en}'s portfolio and answer only from it: her work, skills, certificates, and how to reach her.`,
       projectIds: [], actions: [],
     }),
   },
@@ -77,7 +95,7 @@ const INTENTS: Intent[] = [
       text: lang === "ar"
         ? [
             `أبرز نقاط قوة ${PROFILE.name.ar}:`,
-            "• تحوّل البيانات إلى قرارات: لوحات Power BI، منها تحليل 850 نموذج ذكاء اصطناعي، ومبيعات مزارع الورد الطائفي.",
+            "• تحوّل البيانات إلى قرارات: لوحتا Power BI، إحداهما لمبيعات مزارع الورد الطائفي بهامش ربح 59.5% مع دراسة حالة كاملة.",
             "• تبني ما تحلّله: 3 منصات تفاعلية منشورة، ووكيل ذكاء اصطناعي اسمه «بوصلة».",
             "• تفكّر بمنطق الأنظمة: تحليل المتطلبات والنمذجة (BPMN وUML وقواعد البيانات)، وسجل مخاطر خفّض متوسط الخطر 59%.",
             "• ومن خارج تخصصها: تكتب المحتوى، وتصمّم، وتقدّم العروض، وتحوّل أي مادة إلى قصة.",
@@ -85,13 +103,13 @@ const INTENTS: Intent[] = [
           ].join("\n")
         : [
             `${PROFILE.name.en}'s key strengths:`,
-            "• Turns data into decisions: Power BI work, including an analysis of 850 AI models and Taif rose farm sales.",
+            "• Turns data into decisions: two Power BI reports, including Taif rose farm sales at a 59.5% margin, with a full case study.",
             "• Builds what she analyzes: 3 published interactive platforms and an AI agent called Bosla.",
             "• Thinks in systems: requirements analysis and modeling (BPMN, UML, databases) and a risk register that cut average risk by 59%.",
             "• Beyond her major: she writes, designs, presents, and turns any material into a story.",
             `• GPA ${PROFILE.gpa}.`,
           ].join("\n"),
-      projectIds: ["ai-journey", "bosla", "rasin-center"],
+      projectIds: ["taif-rose", "bosla", "rasin-center"],
       actions: [],
     }),
   },
@@ -175,7 +193,7 @@ const INTENTS: Intent[] = [
     keywords: ["شهادات", "شهاده", "certificate", "certification", "دورات", "دوره", "course", "سدايا", "sdaia"],
     answer: ({ lang }) => ({
       text: (lang === "ar" ? "شهاداتها ودوراتها:\n" : "Her certificates and training:\n") + PROFILE.certificates.map((c) => "• " + L(c, lang)).join("\n"),
-      projectIds: [], actions: [{ type: "scroll", target: "certificates" }],
+      projectIds: [], actions: [{ type: "scroll", target: "certs" }],
     }),
   },
   {
@@ -249,12 +267,21 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   }
 
   // Strong non-entity intents win outright (CV, contact, COOP, why-hire, certificates…).
-  const entityFree = ["logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
+  const entityFree = ["sana", "logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
   if (top.s >= 1 && entityFree.includes(top.i.id) && !(ents.projects.length && top.i.id !== "strengths")) {
     return reply(top.i.answer(ctx), top.i.id);
   }
 
-  // 1) A specific project was named → describe it.
+  // 1) A specific project was named → its case study when asked what was found, else describe it.
+  const asksCase = CASE_WORDS.some((w) => hasKeyword(ctx.q, ctx.t, w));
+  const withCase = ents.projects.find((p) => CASE_STUDIES.some((c) => c.projectId === p.id));
+  if (withCase && (asksCase || ents.projects.length === 1 && hasKeyword(ctx.q, ctx.t, "دراسه"))) {
+    return reply({
+      text: describeCase(withCase.id, lang)!,
+      projectIds: [withCase.id],
+      actions: [{ type: "open", projectId: withCase.id }],
+    }, "case_study");
+  }
   if (ents.projects.length) {
     const ps = ents.projects.slice(0, 2);
     return reply({
@@ -326,6 +353,6 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
 }
 
 export const SUGGESTIONS: Record<Lang, string[]> = {
-  ar: ["ما أبرز نقاط قوتها؟", "اعرض لوحات البيانات", "ما المنصات التي بنتها؟", "ما مهاراتها من خارج التخصص؟", "افتح قسم الشهادات", "حمّل السيرة"],
-  en: ["What are her key strengths?", "Show me her dashboards", "What has she built?", "Skills beyond her major?", "Open the certificates section", "Download CV"],
+  ar: ["ما أبرز نقاط قوتها؟", "أرني لوحات البيانات", "ما المنصات التي بنتها؟", "ماذا اكتشفت في مبيعات الورد؟", "ما مهاراتها من خارج التخصص؟", "حمّل السيرة"],
+  en: ["What are her key strengths?", "Show me her dashboards", "What platforms has she built?", "What did she find in the rose sales?", "Skills beyond her major?", "Download CV"],
 };

@@ -27,11 +27,15 @@ const CHECKS: Check[] = [
   { q: "ودني لقسم الشهادات", intent: "section" },
   { q: "وش سوت في الورد الطائفي؟", intent: "project", card: "taif-rose" },
   { q: "متى تقدر تبدأ التدريب التعاوني؟", intent: "coop" },
+  // v3 additions: case study and Sana herself
+  { q: "ماذا اكتشفت في مبيعات الورد؟", intent: "case_study", card: "taif-rose" },
+  { q: "وش طلع معها في سجل مخاطر رصين؟", intent: "case_study", card: "rasin-center" },
+  { q: "من أنتِ؟", intent: "sana" },
 ];
 
 // Replies must be in Modern Standard Arabic, and never use removed wording.
 const DIALECT = /(^|[\s«(])(وش|اللي|هذي|تبي|تقدر|عندها|ما عندي|للحين|وريني|تلقى|هال\S+|شغلها|يبي|ابي)(?=[\s،.؟!»)]|$)/;
-const REMOVED = /(قيد التعلم|قيد التعلّم|القيم الخارجة|شاذ|وأحكي كقاصّة)/;
+const REMOVED = /(قيد التعلم|قيد التعلّم|القيم الخارجة|شاذ|وأحكي كقاصّة|دور رغد|Raghd.s role|مشروع جماعي|عمل فردي|طالبات\)|team project|حللت 850|850 نموذج ذكاء اصطناعي حللته|analysis of 850)/i;
 
 let failed = 0;
 console.log("\n── checked questions ──");
@@ -49,11 +53,10 @@ for (const c of CHECKS) {
   if (problems.length) failed++;
 }
 
-// Every Arabic reply in the broad sample must also be dialect-free.
-for (const q of qs) {
+// Every reply in the broad sample: Arabic ones dialect-free, none with removed wording.
+for (const q of [...qs, ...CHECKS.map((c) => c.q)]) {
   const r = ask(q);
-  if (r.lang !== "ar") continue;
-  const d = r.text.match(DIALECT);
+  const d = r.lang === "ar" ? r.text.match(DIALECT) : null;
   if (d || REMOVED.test(r.text)) {
     console.log(`✗ reply to «${q}» contains ${d ? `«${d[2]}»` : "removed wording"}`);
     failed++;

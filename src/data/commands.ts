@@ -25,7 +25,7 @@ export const COMMANDS: { phrases: string[]; cmd: Command; label: Bi }[] = [
   { phrases: ["البيانات", "data"], cmd: { type: "scroll", target: "data" }, label: { ar: "انتقال: البيانات", en: "Go: data" } },
   { phrases: ["الاعمال", "المشاريع", "work", "projects"], cmd: { type: "scroll", target: "work" }, label: { ar: "انتقال: الأعمال", en: "Go: work" } },
   { phrases: ["المهارات", "skills"], cmd: { type: "scroll", target: "skills" }, label: { ar: "انتقال: المهارات", en: "Go: skills" } },
-  { phrases: ["الشهادات", "certificates"], cmd: { type: "scroll", target: "certificates" }, label: { ar: "انتقال: الشهادات", en: "Go: certificates" } },
+  { phrases: ["الشهادات", "certificates"], cmd: { type: "scroll", target: "certs" }, label: { ar: "انتقال: الشهادات", en: "Go: certificates" } },
   { phrases: ["التواصل", "تواصل", "contact"], cmd: { type: "scroll", target: "contact" }, label: { ar: "انتقال: التواصل", en: "Go: contact" } },
   { phrases: ["english", "انجليزي", "عربي", "arabic"], cmd: { type: "lang" }, label: { ar: "تبديل اللغة", en: "Switch language" } },
 ];
