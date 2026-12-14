@@ -21,14 +21,36 @@ export function Certificates() {
               </p>
             </div>
             {c.file ? (
-              <a
-                href={c.file}
-                target="_blank"
-                rel="noopener"
-                className="col-span-2 inline-flex items-center gap-1.5 justify-self-start rounded-md border border-line px-3 py-1.5 text-xs transition hover:border-data hover:text-data md:col-span-1"
-              >
-                <Icon name="external" size={14} className="rtl:-scale-x-100" /> {t(UI.viewCertificate)}
-              </a>
+              <div className="col-span-2 mt-2 flex flex-col items-start gap-2 md:col-span-1 md:mt-0 md:items-end">
+                {c.preview && (
+                  <a
+                    href={c.file}
+                    target="_blank"
+                    rel="noopener"
+                    className="block w-full max-w-xs overflow-hidden rounded-md border border-line bg-white transition hover:border-data md:w-44"
+                  >
+                    <img
+                      src={`${c.preview.src}-960.webp`}
+                      srcSet={`${c.preview.src}-960.webp 960w, ${c.preview.src}-1920.webp 1920w`}
+                      sizes="(min-width: 768px) 176px, 320px"
+                      width={c.preview.w}
+                      height={c.preview.h}
+                      alt={t(c.preview.alt)}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full"
+                    />
+                  </a>
+                )}
+                <a
+                  href={c.file}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-xs transition hover:border-data hover:text-data"
+                >
+                  <Icon name="external" size={14} className="rtl:-scale-x-100" /> {t(UI.viewCertificate)}
+                </a>
+              </div>
             ) : (
               <span className="hidden md:block" />
             )}

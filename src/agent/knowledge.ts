@@ -251,7 +251,7 @@ export const BEYOND: BeyondSkill[] = [
     name: { ar: "التقديم والعرض", en: "Presenting and public speaking" },
     aliases: ["تقديم", "القاء", "عرض تقديمي", "عروض", "تتكلم", "تقدم", "presentation", "presenting", "public speaking", "speaker", "خطابه"],
     evidence: [
-      { ar: "قدّمت فعالية في جامعة الطائف (10/2025) عرّفت فيها طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية.", en: "Presented a Taif University event (10/2025) introducing the MIS major to College of Business students." },
+      { ar: "قدّمت فعالية جامعية (10/2025) عرّفت فيها طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية.", en: "Presented a university event (10/2025) introducing the MIS major to College of Business students." },
     ],
     projectIds: [],
   },

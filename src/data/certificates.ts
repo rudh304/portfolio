@@ -7,6 +7,8 @@ export interface Certificate {
   date: string;
   detail: Bi | null;
   file: string | null; // PDF in public/certificates/ (button hidden when null)
+  /** Preview of the first page: base path of the WebP copies (-960.webp / -1920.webp), made with scripts/pdf-preview.mjs. */
+  preview?: { src: string; w: number; h: number; alt: Bi };
 }
 
 export const CERTIFICATES: Certificate[] = [
@@ -17,6 +19,15 @@ export const CERTIFICATES: Certificate[] = [
     date: "09/2025",
     detail: { ar: "مبادرة مليون سعودي للذكاء الاصطناعي", en: "One Million Saudis in AI initiative" },
     file: "/certificates/sdaia-ai-fundamentals.pdf",
+    preview: {
+      src: "/certificates/sdaia-ai-fundamentals",
+      w: 1920,
+      h: 1358,
+      alt: {
+        ar: "شهادة اجتياز دورة مبادئ الذكاء الاصطناعي من الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا) باسم رغد ناصر شقير العتيبي، بتاريخ 25 سبتمبر 2025، ضمن مبادرة مليون سعودي للذكاء الاصطناعي.",
+        en: "SDAIA Certificate of Achievement for the Fundamentals of Artificial Intelligence course, awarded to Raghad Nasser Shuqayr Alotaibi on 25 September 2025, part of the One Million Saudis in AI initiative.",
+      },
+    },
   },
   {
     id: "bi-workshop",
