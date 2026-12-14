@@ -281,7 +281,7 @@ export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
   { id: "about", name: { ar: "عنّي", en: "About" }, keywords: ["عنها", "نبذه", "about"] },
   { id: "work", name: { ar: "الأعمال", en: "Work" }, keywords: ["الاعمال", "المشاريع", "work", "projects"] },
   { id: "skills", name: { ar: "المهارات", en: "Skills" }, keywords: ["المهارات", "skills"] },
-  { id: "outliers", name: { ar: "القيم الخارجة", en: "Outliers" }, keywords: ["القيم الخارجه", "outliers", "مهارات اخرى", "خارج التخصص"] },
+  { id: "outliers", name: { ar: "النقاط الذهبية", en: "Golden Points" }, keywords: ["النقاط الذهبيه", "golden points", "القيم الخارجه", "outliers", "مهارات اخرى", "خارج التخصص"] },
   { id: "certificates", name: { ar: "الشهادات", en: "Certificates" }, keywords: ["الشهادات", "certificates"] },
   { id: "contact", name: { ar: "التواصل", en: "Contact" }, keywords: ["التواصل", "contact"] },
 ];
@@ -292,8 +292,12 @@ export const PROFILE = {
   gpa: "3.82/4.00",
   graduation: "2027",
   tagline: {
-    ar: "في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها.",
-    en: "In every dataset there's a point unlike the rest. I look for it, and sometimes I am it.",
+    ar: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",
+    en: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",
+  },
+  logoStory: {
+    ar: "شعارها وردة طائفية، مستوحاة من ورد الطائف، ومرسومة على شكل «مخطط الوردة» لفلورنس نايتنجيل، أحد أشهر الرسوم البيانية في تاريخ تحليل البيانات. كل بتلة مجال من شغلها، ولون البتلة يعتمد على طولها مثل أي رسم بياني حقيقي، والبتلة الذهبية الأطول هي نقطتها الذهبية: المهارات اللي تخلي شغلها مختلف.",
+    en: "Her logo is a Taif rose, inspired by the famous roses of Taif and drawn as Florence Nightingale's “rose diagram”, one of the best-known charts in the history of data analysis. Each petal is an area of her work, its shade follows its length like a real chart, and the long golden petal is her golden point: the skills that make her work different.",
   },
   subtagline: {
     ar: "أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة.",

@@ -93,7 +93,7 @@ const INTENTS: Intent[] = [
   },
   {
     id: "beyond",
-    keywords: ["مهارات اخرى", "مهارات ثانيه", "خارج التخصص", "غير تخصصها", "هوايات", "هوايه", "اهتمامات", "مواهب", "موهبه", "ابداع", "ابداعيه", "other skills", "hobbies", "talents", "creative", "outliers", "القيم الخارجه", "soft skills", "مهارات شخصيه", "beyond", "outside her major", "outside", "besides"],
+    keywords: ["مهارات اخرى", "مهارات ثانيه", "خارج التخصص", "غير تخصصها", "هوايات", "هوايه", "اهتمامات", "مواهب", "موهبه", "ابداع", "ابداعيه", "other skills", "hobbies", "talents", "creative", "outliers", "القيم الخارجه", "soft skills", "مهارات شخصيه", "النقاط الذهبيه", "golden points", "beyond", "outside her major", "outside", "besides"],
     weight: 2.5,
     answer: ({ lang }) => ({
       text: (lang === "ar" ? "مهارات خارج تخصصها الأساسي، لكنها ترفع جودة شغلها:\n" : "Skills outside her core major that lift the quality of her work:\n") +
@@ -110,6 +110,12 @@ const INTENTS: Intent[] = [
       text: lang === "ar" ? `أي قسم تبي؟ ${list(SECTIONS.map((x) => x.name.ar), lang)}.` : `Which section? ${list(SECTIONS.map((x) => x.name.en), lang)}.`,
       projectIds: [], actions: [],
     }),
+  },
+  {
+    id: "logo",
+    keywords: ["شعار", "الشعار", "لوقو", "لوجو", "الورده", "ورده", "logo", "rose", "nightingale", "نايتنجيل", "الايقونه", "icon"],
+    weight: 1.5,
+    answer: ({ lang }) => ({ text: L(PROFILE.logoStory, lang), projectIds: ["taif-rose"], actions: [{ type: "scroll", target: "about" }] }),
   },
   {
     id: "about",
@@ -240,7 +246,7 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   }
 
   // Strong non-entity intents win outright (CV, contact, COOP, why-hire, certificates…).
-  const entityFree = ["cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
+  const entityFree = ["logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
   if (top.s >= 1 && entityFree.includes(top.i.id) && !(ents.projects.length && top.i.id !== "strengths")) {
     return reply(top.i.answer(ctx), top.i.id);
   }

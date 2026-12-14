@@ -2,6 +2,7 @@ import { CONTACT, CV_HREF, LINKS, PROFILE } from "../data/profile";
 import { UI } from "../data/ui";
 import { useLang } from "../lib/i18n";
 import { Icon, type IconName } from "./icons/Icon";
+import { Logo } from "./Logo";
 import { Section } from "./Section";
 
 export function Contact() {
@@ -49,8 +50,11 @@ export function Contact() {
       </div>
 
       <footer className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-sm text-muted md:flex-row md:justify-between">
-        <span>
-          © <span className="num">2026</span> {t(PROFILE.name)}
+        <span className="inline-flex items-center gap-2">
+          <Logo size={18} />
+          <span>
+            © <span className="num">2026</span> {t(PROFILE.name)}
+          </span>
         </span>
         <span>{t(UI.builtWith)}</span>
       </footer>

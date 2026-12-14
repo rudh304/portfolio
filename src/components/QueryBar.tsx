@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { ask, SUGGESTIONS, type AgentReply } from "../agent";
 import { SECTIONS, type Action } from "../agent/knowledge";
 import { QUICK_COMMANDS, type Command } from "../data/commands";
-import { CV_HREF } from "../data/profile";
+import { CV_HREF, PROFILE } from "../data/profile";
 import { KINDS, workById } from "../data/projects";
 import { UI } from "../data/ui";
 import { looksLikeCommand, parseCommand } from "../lib/commands";
@@ -14,6 +14,7 @@ import { filterLabel, usePage } from "../lib/page";
 import type { Theme } from "../lib/theme";
 import { setPanelOpen, usePanelOpen, useVisit, visit } from "../lib/visit";
 import { Icon } from "./icons/Icon";
+import { Logo } from "./Logo";
 
 type Exchange = { id: number; q: string } & ({ kind: "agent"; reply: AgentReply } | { kind: "command"; label: string; ok: boolean });
 
@@ -190,8 +191,8 @@ export function QueryBar({
   return (
     <div ref={rootRef} className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 md:gap-3 md:px-8">
-        <a href="#top" className="mono hidden shrink-0 text-sm text-data sm:block" dir="ltr" aria-label={t(UI.skipToContent)}>
-          ~/raghd
+        <a href="#top" className="shrink-0 rounded-md" aria-label={t(PROFILE.name)}>
+          <Logo size={30} bloom />
         </a>
 
         <form onSubmit={onSubmit} role="search" className="relative min-w-0 flex-1">
@@ -207,7 +208,7 @@ export function QueryBar({
             onChange={(e) => setInput(e.target.value)}
             onFocus={() => setOpen(true)}
             onKeyDown={(e) => e.key === "Escape" && (close(), inputRef.current?.blur())}
-            placeholder={t(UI.queryLabel)}
+            placeholder={`${t(UI.askSuggestions)}…`}
             role="combobox"
             aria-autocomplete="none"
             aria-expanded={open}
