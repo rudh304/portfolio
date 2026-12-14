@@ -1,5 +1,7 @@
+import { BottomNav } from "./components/BottomNav";
 import { CaseStudyDialog } from "./components/CaseStudy";
 import { Contact, Footer } from "./components/Contact";
+import { Credentials } from "./components/Credentials";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
@@ -23,12 +25,14 @@ export default function App() {
       </a>
       <ParticleField />
       <TopBar />
+      <BottomNav />
       <main id="main">
         <Hero />
         <GoldenPoints />
         <DataSection />
         <WorkGallery />
         <SkillsOrbit />
+        <Credentials />
         <Contact />
       </main>
       <Footer />

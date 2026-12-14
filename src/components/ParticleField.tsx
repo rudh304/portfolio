@@ -100,7 +100,8 @@ export function ParticleField() {
       if (scene === "hero" || scene === "contact") {
         const m = mob(), R = Math.min(w, h) * (m ? 0.3 : 0.36) * (scene === "contact" ? 0.7 : 1);
         rose(m ? w * 0.5 : w * 0.28, m ? h * 0.32 : h * 0.52, R);
-        if (m && scene === "hero") P.forEach((p) => (p.ta = 0.35));
+        // Narrow screens: the rose stays behind the text, at 0.35.
+        if (m) P.forEach((p) => (p.ta = 0.35));
       } else if (scene === "gold") {
         const m = mob(), c0 = m ? w * 0.5 : w * 0.27, c1 = m ? h * 0.66 : h * 0.55, sd = Math.min(w, h) * 0.08;
         const out = [[0.62, -0.7], [-0.85, -0.35], [0.9, 0.45], [-0.55, 0.8], [0.2, 1]];
