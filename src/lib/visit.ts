@@ -8,10 +8,15 @@ export interface Visit {
   opened: string[]; // work ids opened in the viewer
   seen: string[]; // section ids viewed
   sectionMs: Record<string, number>; // time per section
+  catMs: Record<string, number>; // time per work category (dashboards, web, ai, systems, security)
+  totalMs: number; // visible time on the page
+  pulse: number[]; // interactions per 10 s, last 24 buckets (sparkline)
 }
 
 const KEY = "visit";
-const EMPTY: Visit = { questions: 0, opened: [], seen: [], sectionMs: {} };
+const EMPTY: Visit = { questions: 0, opened: [], seen: [], sectionMs: {}, catMs: {}, totalMs: 0, pulse: [] };
+export const PULSE_BUCKET_S = 10;
+const PULSE_KEEP = 24;
 
 function load(): Visit {
   try {
@@ -24,6 +29,8 @@ function load(): Visit {
 }
 
 let state: Visit = load();
+let bucket = 0; // interactions in the current 10 s bucket
+let ticks = 0;
 const listeners = new Set<() => void>();
 
 function set(next: Visit) {
@@ -36,11 +43,29 @@ function set(next: Visit) {
   listeners.forEach((l) => l());
 }
 
+const add = (rec: Record<string, number>, key: string | null, ms: number) => (key ? { ...rec, [key]: (rec[key] ?? 0) + ms } : rec);
+
 export const visit = {
   askedQuestion: () => set({ ...state, questions: state.questions + 1 }),
   openedWork: (id: string) => !state.opened.includes(id) && set({ ...state, opened: [...state.opened, id] }),
   sawSection: (id: string) => !state.seen.includes(id) && set({ ...state, seen: [...state.seen, id] }),
-  addTime: (id: string, ms: number) => set({ ...state, sectionMs: { ...state.sectionMs, [id]: (state.sectionMs[id] ?? 0) + ms } }),
+  interacted: () => void bucket++,
+  /** Called once a second while the page is visible. */
+  tick: (section: string | null, category: string | null, ms = 1000) => {
+    ticks++;
+    let pulse = state.pulse;
+    if (ticks % PULSE_BUCKET_S === 0 || pulse.length === 0) {
+      pulse = [...pulse, bucket].slice(-PULSE_KEEP);
+      bucket = 0;
+    }
+    set({
+      ...state,
+      totalMs: state.totalMs + ms,
+      sectionMs: add(state.sectionMs, section, ms),
+      catMs: add(state.catMs, category, ms),
+      pulse,
+    });
+  },
 };
 
 const subscribe = (l: () => void) => {
@@ -49,3 +74,9 @@ const subscribe = (l: () => void) => {
 };
 
 export const useVisit = () => useSyncExternalStore(subscribe, () => state);
+
+/** m:ss */
+export const fmtDuration = (ms: number) => {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};

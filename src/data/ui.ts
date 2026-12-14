@@ -40,6 +40,25 @@ export const UI = {
   send: { ar: "إرسال", en: "Send" },
   commandFailed: { ar: "ما فهمت الأمر. جرّب: filter: Power BI أو group: tool", en: "Unknown command. Try: filter: Power BI or group: tool" },
 
+  // Visit dashboard + report
+  visitTitle: { ar: "لوحة زيارتك", en: "Your visit" },
+  visitExpand: { ar: "افتح لوحة زيارتك", en: "Open your visit dashboard" },
+  visitCollapse: { ar: "اطوِ اللوحة", en: "Collapse" },
+  kpiSections: { ar: "أقسام شاهدتها", en: "Sections seen" },
+  kpiTime: { ar: "وقت الزيارة", en: "Time here" },
+  kpiOpened: { ar: "أعمال فتحتها", en: "Works opened" },
+  kpiQuestions: { ar: "أسئلة سألتها", en: "Questions asked" },
+  pulse: { ar: "نشاطك (كل 10 ثوانٍ)", en: "Your activity (per 10 s)" },
+  timeByCategory: { ar: "وقتك حسب المجال", en: "Time by field" },
+  noCategoryYet: { ar: "تصفّح الأعمال لتظهر هنا.", en: "Browse the work to see this fill in." },
+  localOnly: { ar: "لا شيء يُرسل خارج جهازك.", en: "Nothing leaves your device." },
+  reportTitle: { ar: "تقرير زيارتك", en: "Your visit report" },
+  reportTop: { ar: "قضيت أغلب وقتك في", en: "You spent most of your time on" },
+  reportRecommend: { ar: "وأنصحك بمشاهدة:", en: "I recommend you see:" },
+  reportStart: { ar: "ما زلت في بداية الزيارة. أنصحك بالبدء بـ:", en: "You're just getting started. I recommend starting with:" },
+  reportAll: { ar: "وشاهدت كل الأعمال. شكرًا على وقتك!", en: "and you've opened every work. Thank you for your time!" },
+  reportOpen: { ar: "افتح", en: "Open" },
+
   // Navigation + inspect
   sectionMap: { ar: "خريطة الأقسام", en: "Section map" },
   items: { ar: "عناصر", en: "items" },

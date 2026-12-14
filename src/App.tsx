@@ -9,11 +9,20 @@ import { Outliers } from "./components/Outliers";
 import { QueryBar } from "./components/QueryBar";
 import { SkillsTable } from "./components/SkillsTable";
 import { Viewer } from "./components/Viewer";
+import { VisitPanel } from "./components/VisitPanel";
+import { VisitReport } from "./components/VisitReport";
 import { WorkDataset } from "./components/WorkDataset";
 import { UI } from "./data/ui";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
 import { useTheme } from "./lib/theme";
+import { useVisitTracker } from "./lib/useVisitTracker";
+
+/** Mounted inside PageProvider so it can see the open viewer. */
+function VisitTracker() {
+  useVisitTracker();
+  return null;
+}
 
 export default function App() {
   const { t } = useLang();
@@ -50,10 +59,13 @@ export default function App() {
           <SkillsTable />
           <Outliers />
           <Certificates />
+          <VisitReport />
           <Contact />
         </main>
       </div>
 
+      <VisitPanel />
+      <VisitTracker />
       <Viewer />
       <InspectLayer active={inspect} onExit={exitInspect} />
     </PageProvider>
