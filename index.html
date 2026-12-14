@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <title>رغد المرشدي | نظم المعلومات الإدارية</title>
-    <meta name="description" content="في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها. رغد المرشدي، نظم المعلومات الإدارية: لوحات Power BI، ومنصات تفاعلية، ووكيل ذكاء اصطناعي، وتحليل وتصميم نظم." />
+    <meta name="description" content="في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها. من الرقم إلى المعنى، ومن المعنى إلى منصة تعمل. رغد المرشدي، نظم المعلومات الإدارية." />
     <meta name="author" content="رغد المرشدي" />
     <link rel="canonical" href="https://portfolio-9km2-rudh1.vercel.app/" />
 
@@ -18,16 +18,16 @@
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:site_name" content="رغد المرشدي" />
     <meta property="og:title" content="رغد المرشدي | نظم المعلومات الإدارية" />
-    <meta property="og:description" content="في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها. أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة." />
+    <meta property="og:description" content="في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها. من الرقم إلى المعنى، ومن المعنى إلى منصة تعمل." />
     <meta property="og:url" content="https://portfolio-9km2-rudh1.vercel.app/" />
     <meta property="og:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="رغد المرشدي: في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها. أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة." />
+    <meta property="og:image:alt" content="رغد المرشدي: في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@rudhalmrshdi" />
     <meta name="twitter:title" content="رغد المرشدي | نظم المعلومات الإدارية" />
-    <meta name="twitter:description" content="في كل بيانات نقطة لا تشبه البقية… أبحث عنها، وأحيانًا أكونها." />
+    <meta name="twitter:description" content="في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها." />
     <meta name="twitter:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
 
     <script>
@@ -38,22 +38,14 @@
         if (lang !== "ar" && lang !== "en") lang = "ar";
         d.lang = lang;
         d.dir = lang === "ar" ? "rtl" : "ltr";
-        // The opening plays once per session, and never with reduced motion.
-        var seen; try { seen = sessionStorage.getItem("intro-seen"); } catch (e) {}
-        if (seen || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) d.classList.add("intro-done");
       })();
     </script>
+    <style>
+      /* Ink from the very first frame, before the stylesheet arrives. */
+      html, body { background: #0e1116; color: #f6f2e9; }
+    </style>
   </head>
   <body>
-    <!--hero-shell-->
-    <script>
-      // Static opening: show it in the visitor's language and remember that it played.
-      (function () {
-        if (document.documentElement.lang === "en")
-          document.querySelectorAll("#top [data-en]").forEach(function (el) { el.textContent = el.getAttribute("data-en"); });
-        setTimeout(function () { try { sessionStorage.setItem("intro-seen", "1"); } catch (e) {} }, 2300);
-      })();
-    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

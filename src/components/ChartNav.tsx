@@ -12,7 +12,7 @@ import { useLang } from "../lib/i18n";
 import { usePage } from "../lib/page";
 
 const COUNTS: Record<string, number> = {
-  about: INTRO_STATS.length,
+  hero: INTRO_STATS.length,
   work: WORKS.length,
   skills: SKILL_ROWS.length,
   outliers: BEYOND.length,

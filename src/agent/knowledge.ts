@@ -300,8 +300,8 @@ export const PROFILE = {
     en: "Her logo is a Taif rose, inspired by the famous roses of Taif and drawn as Florence Nightingale's “rose diagram”, one of the best-known charts in the history of data analysis. Each petal is an area of her work, its shade follows its length like a real chart, and the long golden petal is her golden point: the skills that make her work different.",
   },
   subtagline: {
-    ar: "أحلّل كمحللة، وأبني كمطوّرة، وأحكي كقاصّة.",
-    en: "I analyze like an analyst, build like a developer, and tell it like a storyteller.",
+    ar: "من الرقم إلى المعنى، ومن المعنى إلى منصة تعمل.",
+    en: "From numbers to meaning, and from meaning to platforms that work.",
   },
   coop: {
     ar: "تبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر، والتدريب متطلب تخرج.",

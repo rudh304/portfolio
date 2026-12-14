@@ -13,8 +13,8 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/alexandria": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

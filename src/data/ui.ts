@@ -168,11 +168,12 @@ export const UI = {
   viewCertificate: { ar: "عرض الشهادة", en: "View certificate" },
 
   // Contact
-  contactTitle: { ar: "عندك بيانات تبحث عن نقطتها المختلفة؟ لنتحدث.", en: "Got data looking for its point unlike the rest? Let's talk." },
-  coop: {
-    ar: "أبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر.",
-    en: "I'm looking for a 4–6 month COOP placement starting January 2027.",
-  },
+  contactTitle: { ar: "لديك فكرة أو بيانات تنتظر من يفهمها؟ لنتحدث.", en: "Have an idea, or data waiting to be understood? Let's talk." },
   email: { ar: "البريد", en: "Email" },
-  builtWith: { ar: "صُمّم وبُني بـ React وTypeScript، بدون أي تتبع.", en: "Designed and built with React and TypeScript. No tracking." },
+  cv: { ar: "السيرة الذاتية", en: "CV" },
+
+  // Footer: three lines only; the highlighted part of line 2 is in gold.
+  footerLine1: { ar: "لا تكتفي بالإجابة؛", en: "She is never content with the answer;" },
+  footerLine2: { ar: "تبحث دائمًا عن ", en: "she is always looking for " },
+  footerLine2Gold: { ar: "السؤال الذي لم يُطرح بعد", en: "the question no one has asked yet" },
 } satisfies Record<string, Bi | Record<string, Bi>>;
