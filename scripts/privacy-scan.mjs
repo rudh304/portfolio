@@ -41,10 +41,14 @@ const files = ROOTS.flatMap((r) => {
 });
 // This script mentions the phrases on purpose.
 const SELF = join("scripts", "privacy-scan.mjs");
+// Raghd's own SDAIA certificate (and its previews) carries her full name on purpose: allowed, not scanned.
+const EXCLUDED = [join("public", "certificates", "sdaia-ai-fundamentals")];
+const excluded = (f) => EXCLUDED.some((p) => f.startsWith(p));
 
 let textCount = 0;
 const images = [];
 for (const f of files) {
+  if (excluded(f)) continue;
   check(`file name ${f}`, f);
   const ext = extname(f).toLowerCase();
   if (TEXT_EXT.has(ext) && f !== SELF) {
@@ -77,6 +81,7 @@ if (!process.argv.includes("--no-ocr")) {
   console.log();
 }
 
+console.log(`Excluded (allowed): ${EXCLUDED.map((p) => p + "*").join(", ")}`);
 console.log(`Scanned ${textCount} text files, ${images.length} images (metadata), ${ocrCount} images (OCR).`);
 if (findings.length) {
   console.log(`\n✗ ${findings.length} finding(s):`);

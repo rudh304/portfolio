@@ -53,7 +53,7 @@ function describeCase(projectId: string, lang: Lang): string | null {
   const pick = [0, 2, 3].map((i) => c.steps[i]);
   return [`«${L(c.title, lang)}»`, ...pick.map((st) => `• ${L(st.head, lang)}: ${plainCS(L(st.text, lang))}`)].join("\n");
 }
-const CASE_WORDS = ["اكتشف", "اكتشفت", "اكتشاف", "النتايج", "نتيجه", "توصيه", "توصيات", "دراسه الحاله", "دراسه حاله", "وش طلع", "وش لقت", "case study", "finding", "findings", "found", "discover", "discovered", "insight", "insights", "recommend", "recommendation"];
+const CASE_WORDS = ["اكتشف", "اكتشفت", "اكتشاف", "النتايج", "نتيجه", "توصيه", "توصيات", "دراسه الحاله", "دراسه حاله", "وش طلع", "وش لقت", "case study", "find", "finding", "findings", "found", "learn", "وجدت", "توصلت", "discover", "discovered", "insight", "insights", "recommend", "recommendation"];
 
 const INTENTS: Intent[] = [
   {

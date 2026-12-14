@@ -13,7 +13,7 @@ for (const q of qs){const r=ask(q); if(!r.confident) fallbacks++; console.log(`\
 console.log(`\n${qs.length} questions, ${fallbacks} honest fallbacks`);
 
 // ── 2. Checked: 5 in Modern Standard Arabic, 5 in Saudi dialect ──
-type Check = { q: string; intent: string; card?: string };
+type Check = { q: string; intent: string; card?: string; lang?: "ar" | "en" };
 const CHECKS: Check[] = [
   // الفصحى
   { q: "ما أبرز نقاط قوتها؟", intent: "strengths" },
@@ -31,6 +31,7 @@ const CHECKS: Check[] = [
   { q: "ماذا اكتشفت في مبيعات الورد؟", intent: "case_study", card: "taif-rose" },
   { q: "وش طلع معها في سجل مخاطر رصين؟", intent: "case_study", card: "rasin-center" },
   { q: "من أنتِ؟", intent: "sana" },
+  { q: "What did she find in the rose sales?", intent: "case_study", card: "taif-rose", lang: "en" },
 ];
 
 // Replies must be in Modern Standard Arabic, and never use removed wording.
@@ -45,7 +46,7 @@ for (const c of CHECKS) {
   if (r.intent !== c.intent) problems.push(`intent ${r.intent} ≠ ${c.intent}`);
   if (!r.confident) problems.push("fallback");
   if (c.card && !r.projectIds.includes(c.card)) problems.push(`missing card ${c.card}`);
-  if (r.lang !== "ar") problems.push(`replied in ${r.lang}`);
+  if (r.lang !== (c.lang ?? "ar")) problems.push(`replied in ${r.lang}`);
   const d = r.text.match(DIALECT);
   if (d) problems.push(`dialect word «${d[2]}» in reply`);
   if (REMOVED.test(r.text)) problems.push("removed wording in reply");
