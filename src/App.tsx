@@ -1,5 +1,6 @@
 import { Certificates } from "./components/Certificates";
 import { ChartNav } from "./components/ChartNav";
+import { Intro } from "./components/Intro";
 import { Contact, Footer } from "./components/Contact";
 import { QueryBar } from "./components/QueryBar";
 import { Viewer } from "./components/Viewer";
@@ -32,6 +33,7 @@ export default function App() {
       <Footer />
 
       <Viewer />
+      <Intro />
     </PageProvider>
   );
 }

@@ -23,7 +23,7 @@
   color-scheme: dark;
 }
 
-@theme {
+@theme static {
   --font-sans: "Alexandria Variable", "Alexandria", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "Alexandria Variable", ui-monospace, monospace;
 
@@ -275,4 +275,129 @@ body:has(dialog[open]) {
 }
 .site-footer small {
   color: var(--mut);
+}
+
+/* ── Welcome screen (src/components/Intro.tsx) ──────────── */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  transition:
+    opacity 0.9s,
+    visibility 0.9s;
+}
+#intro.out {
+  opacity: 0;
+  visibility: hidden;
+}
+#code {
+  font:
+    500 clamp(13px, 1.6vw, 16px) / 1.9 var(--font-mono);
+  direction: ltr;
+  text-align: left;
+  color: var(--mut);
+  white-space: pre;
+  transition:
+    opacity 0.5s,
+    filter 0.5s,
+    transform 0.6s;
+}
+#code .kw {
+  color: var(--rose);
+}
+#code .fn {
+  color: var(--teal);
+}
+#code .st {
+  color: var(--gold);
+}
+#code .ok {
+  color: #3ad1c4;
+}
+#code.gone {
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(0.96);
+}
+#code i {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: var(--teal);
+  vertical-align: -3px;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+#hello {
+  position: absolute;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1s;
+  padding: 0 16px;
+}
+#hello.on {
+  opacity: 1;
+}
+#hello b {
+  display: block;
+  font-size: clamp(34px, 6vw, 72px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+#hello span {
+  display: block;
+  margin-top: 14px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.8s,
+    transform 0.8s;
+  font-size: clamp(18px, 2.4vw, 26px);
+  font-weight: 300;
+  color: #d9d4ca;
+}
+#hello.on span.l1 {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.45s;
+}
+#hello.on span.l2 {
+  opacity: 1;
+  transform: none;
+  transition-delay: 1.2s;
+}
+#hello em {
+  font-style: normal;
+  color: var(--gold);
+}
+#skip {
+  position: absolute;
+  bottom: 24px;
+  inset-inline-start: 24px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--mut);
+  font: 14px var(--font-sans);
+  cursor: pointer;
+}
+#skip:hover {
+  color: var(--paper);
+  border-color: var(--line-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  #hello span {
+    opacity: 1;
+    transform: none;
+  }
 }

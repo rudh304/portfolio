@@ -66,8 +66,12 @@ export const UI = {
   inspect: { ar: "وضع الفحص (I)", en: "Inspect mode (I)" },
   inspectOn: { ar: "وضع الفحص مفعّل: مرّر على أي عنصر. Esc للخروج.", en: "Inspect mode on: hover any element. Esc to exit." },
 
-  // Intro
-  skipIntro: { ar: "تخطي", en: "Skip" },
+  // Welcome screen (src/components/Intro.tsx)
+  skipIntro: { ar: "تخطَّ", en: "Skip" },
+  helloTitle: { ar: "أهلًا بك.", en: "Welcome." },
+  helloLine1: { ar: "جئتَ في الوقت المناسب؛", en: "You arrived at just the right moment;" },
+  helloLine2: { ar: "فالبيانات على وشك أن ", en: "the data is about to " },
+  helloLine2Gold: { ar: "تبوح بسرّها", en: "reveal its secret" },
   viewWork: { ar: "استعرض الأعمال", en: "Explore the work" },
 
   // About

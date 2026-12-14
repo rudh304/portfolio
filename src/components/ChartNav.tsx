@@ -13,11 +13,12 @@ import { usePage } from "../lib/page";
 
 const COUNTS: Record<string, number> = {
   hero: INTRO_STATS.length,
+  gold: BEYOND.length,
+  data: INTRO_STATS.length,
   work: WORKS.length,
   skills: SKILL_ROWS.length,
-  outliers: BEYOND.length,
   certificates: CERTIFICATES.length,
-  contact: 3, // email, LinkedIn, X
+  contact: 4, // email, LinkedIn, X, CV
 };
 const MAX = Math.max(...Object.values(COUNTS));
 
