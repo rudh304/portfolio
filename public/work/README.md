@@ -28,11 +28,11 @@ npm run images
 | `rasin-risk-01-register.png` | 1400 عرضًا أو أكبر | ✅ موجودة |
 | `rasin-risk-02-heatmap.png` | 1400 عرضًا أو أكبر | ✅ موجودة |
 | `rasin-risk-03-summary.png` | 1300 عرضًا أو أكبر | ✅ موجودة |
+| `jarir-01-requirements.png` … `jarir-08-employee-ui.png` | 1076×1521 (صفحات A4) | ✅ موجودة (8 صفحات) |
 | `under-the-light.png` | 1440×900 | ✅ التُقطت تلقائيًا (`npm run screenshots`) |
 | `bi-order.png` | 1440×900 | ✅ التُقطت تلقائيًا |
 | `rasin-night.png` | 1440×900 | ✅ التُقطت تلقائيًا |
 | `bosla.png` | 1440×900 | ✅ التُقطت تلقائيًا |
-| `jarir-loyalty.png` | 1440×900 (16:10) | ⏳ اختيارية: غلاف لمشروع جرير (مثلًا مخطط BPMN أو واجهة) |
 | `sanadak.png` | 1440×900 (16:10) | ⏳ اختيارية: غلاف لسندك (مثلًا واجهة من تصميمك) |
 
 بعد إضافة صورة اختيارية: شغّلي `npm run images`، ثم في `src/data/projects.ts` أضيفي `true` كوسيط ثالث، مثل: `pending("sanadak", {...}, true)`. إلى ذلك الحين يظهر مكانها عنصر نائب يحمل اسم الملف.

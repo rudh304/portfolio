@@ -53,7 +53,6 @@ export interface WorkMeta {
   colors: [string, string]; // the work's own world: [deep, accent]
   media: Media[];
   links: { href: string; label: Bi }[];
-  viewer?: "bi"; // opens in the Power BI–style viewer
 }
 
 export type Work = Project & WorkMeta;
@@ -89,6 +88,16 @@ const aiPage =(n: string, slug: string, tab: Bi, alt: Bi): Media => ({
   ready: true,
 });
 
+const jarirPage = (n: string, slug: string, tab: Bi, alt: Bi): Media => ({
+  file: `jarir-${n}-${slug}`,
+  ext: "png",
+  w: 1076,
+  h: 1521,
+  tab,
+  alt,
+  ready: true,
+});
+
 const META: Record<string, WorkMeta> = {
   "ai-journey": {
     kind: "dashboard",
@@ -111,7 +120,6 @@ const META: Record<string, WorkMeta> = {
       { value: "$51M", label: { ar: "أعلى تكلفة تدريب", en: "highest training cost" } },
     ],
     colors: ["#1B2A4A", "#00B3A4"],
-    viewer: "bi",
     links: [],
     media: [
       aiPage("01", "overview", { ar: "نظرة عامة", en: "Overview" }, { ar: "صفحة النظرة العامة: 850 نموذجًا و29 دولة و299 منظمة وسنة الذروة 2023، مع منحنى عدد النماذج الجديدة كل سنة ودائرة توزيع الجهات المطوّرة.", en: "Overview page: 850 models, 29 countries, 299 organizations, peak year 2023, with a yearly new-models curve and a donut of developer types." }),
@@ -147,7 +155,6 @@ const META: Record<string, WorkMeta> = {
       { value: "39%", label: { ar: "حصة الطائف (160,230 ريال)", en: "Taif's share (SAR 160,230)" } },
     ],
     colors: ["#7A1E3A", "#F3D7DE"],
-    viewer: "bi",
     links: [],
     media: [
       {
@@ -278,9 +285,18 @@ const META: Record<string, WorkMeta> = {
       { value: "9", label: { ar: "جداول في قاعدة البيانات", en: "database tables" } },
       { value: "3", label: { ar: "مستويات عضوية", en: "membership tiers" } },
     ],
-    colors: ["#9E1B1E", "#F2E3C6"],
+    colors: ["#6E2346", "#F2E3C6"],
     links: [],
-    media: [pending("jarir-loyalty", { ar: "نظام الولاء لجرير", en: "Jarir Loyalty System" })],
+    media: [
+      jarirPage("01", "requirements", { ar: "المتطلبات", en: "Requirements" }, { ar: "المتطلبات الوظيفية لكل مستخدم: العميل والموظف ومسؤول النظام، مثل تسجيل الدخول وعرض النقاط والمستوى واستبدالها وإضافة النقاط بعد الشراء.", en: "Functional requirements per user (customer, employee, admin), such as signing in, viewing points and tier, redeeming, and adding points after a purchase." }),
+      jarirPage("02", "problem-solution", { ar: "المشكلة والحل", en: "Problem & solution" }, { ar: "أثر المتطلبات في حل المشكلة الحالية: إنشاء ولاء حقيقي بدل الخصم الثابت، وتحسين تجربة العميل في التطبيق، وتعزيز التجربة داخل نظام الولاء.", en: "How the requirements solve the current problem: real loyalty instead of a fixed discount, a better in-app experience, and a stronger loyalty journey." }),
+      jarirPage("03", "usecase-intro", { ar: "مدخل حالات الاستخدام", en: "Use case intro" }, { ar: "خلاصة المتطلبات ومقدمة مخطط حالات الاستخدام: تحديد الأدوار، وتحويل المتطلبات إلى نموذج، وعلاقات include وextend، وحدود النظام.", en: "Requirements summary and use case introduction: actors, turning requirements into a model, include/extend relations, and the system boundary." }),
+      jarirPage("04", "usecase", { ar: "Use Case", en: "Use case" }, { ar: "مخطط حالات الاستخدام لنظام ولاء جرير: العميل والموظف والمسؤول، مع حالات مثل تسجيل الدخول واستبدال النقاط وترقية المستوى وإرسال الإشعارات.", en: "Use case diagram of the Jarir loyalty system: customer, employee, and admin, with cases such as login, redeem points, upgrade tier, and send notifications." }),
+      jarirPage("05", "class", { ar: "Class", en: "Class" }, { ar: "مخطط الفصائل: المستخدم المجرد والعميل والموظف والمسؤول وحساب الولاء والمشتريات والمكافآت والإشعارات، بخصائصها وعملياتها وعلاقاتها.", en: "Class diagram: abstract user, customer, employee, admin, loyalty account, purchase, reward, and notification, with attributes, methods, and relations." }),
+      jarirPage("06", "bpmn", { ar: "BPMN", en: "BPMN" }, { ar: "مخطط BPMN لعمليات الولاء بمسارات العميل والموظف والنظام والمسؤول: من التسجيل والشراء إلى احتساب النقاط واستبدال المكافآت.", en: "BPMN diagram of the loyalty process with customer, employee, system, and admin lanes: from sign-up and purchase to point calculation and reward redemption." }),
+      jarirPage("07", "database", { ar: "قاعدة البيانات", en: "Database" }, { ar: "تصميم قاعدة البيانات: جداول المستخدم والمسؤول والموظف والعميل وحساب الولاء والمشتريات والمكافآت ومكافآت العميل والإشعارات، بمفاتيحها الأساسية والأجنبية.", en: "Database design: user, admin, employee, customer, loyalty account, purchase, reward, customer reward, and notification tables with primary and foreign keys." }),
+      jarirPage("08", "employee-ui", { ar: "واجهة الموظف", en: "Employee UI" }, { ar: "تصميم واجهة الموظف المقترحة على الجوال: البحث برقم العميل، وإجراءات سريعة لإضافة النقاط وتطبيق خصم المكافأة، وملخص مبيعات اليوم.", en: "Proposed employee mobile screen: search by customer number, quick actions to add points and apply a reward discount, and today's sales summary." }),
+    ],
   },
   sanadak: {
     kind: "plan",

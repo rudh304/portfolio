@@ -42,7 +42,7 @@
 
 @theme {
   --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", "IBM Plex Sans Arabic", ui-monospace, monospace;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -88,7 +88,7 @@ body {
   unicode-bidi: isolate;
 }
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono); /* Arabic glyphs fall back to Plex Sans Arabic */
 }
 
 /* Elegant placeholder for images that aren't supplied yet: a blueprint grid with the file name. */
@@ -98,6 +98,44 @@ body {
     linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 24px 24px,
     radial-gradient(120% 90% at 85% 10%, color-mix(in srgb, var(--ph-accent, var(--gold)) 22%, transparent), transparent 60%),
     linear-gradient(160deg, var(--ph-deep, var(--surface-2)), var(--surface));
+}
+
+/* ── Motion ─────────────────────────────────────────────── */
+.intro-in {
+  animation: intro-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
+.caret {
+  animation: blink 0.9s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.18);
+    opacity: 0.7;
+  }
+}
+
+dialog.viewer[open] {
+  animation: intro-in 0.25s ease-out;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

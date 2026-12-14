@@ -10,6 +10,7 @@ export const UI = {
   themeToDark: { ar: "الوضع الداكن", en: "Dark mode" },
   downloadCv: { ar: "حمّل السيرة", en: "Download CV" },
   contactMe: { ar: "تواصل معي", en: "Contact me" },
+  close: { ar: "إغلاق", en: "Close" },
 
   sections: {
     about: { ar: "عنّي", en: "About" },
@@ -20,17 +21,113 @@ export const UI = {
     contact: { ar: "التواصل", en: "Contact" },
   },
 
-  outliersLead: { ar: "مهارات خارج تخصصي، لكنها اللي تخلي شغلي مختلف.", en: "Skills outside my major, and the reason my work feels different." },
-  workLead: { ar: "كل عمل صف في جدول: فلتر، رتّب، وجمّع كما تشاء.", en: "Every work is a row in a dataset: filter, sort, and group it." },
-  skillsLead: { ar: "مهارة بدون دليل ما تنحط: اضغط أي مهارة لترى الأعمال التي تثبتها.", en: "No skill without proof: click any skill to see the work behind it." },
+  // Intro
+  skipIntro: { ar: "تخطي", en: "Skip" },
+  viewWork: { ar: "استعرض الأعمال", en: "Explore the work" },
 
+  // About
+  aboutLead: { ar: "أفهم لغة الإدارة، وأتكلم لغة التقنية.", en: "Fluent in business, built for technology." },
+  facts: {
+    university: { ar: "الجامعة", en: "University" },
+    gpa: { ar: "المعدل", en: "GPA" },
+    graduation: { ar: "التخرج المتوقع", en: "Expected graduation" },
+    languages: { ar: "اللغات", en: "Languages" },
+  },
+
+  // Work dataset
+  workLead: { ar: "كل عمل صف في جدول: فلتر، رتّب، وجمّع كما تشاء.", en: "Every work is a row in a dataset: filter, sort, and group it." },
+  all: { ar: "الكل", en: "All" },
+  filterBy: { ar: "فلترة", en: "Filter" },
+  sortBy: { ar: "ترتيب", en: "Sort" },
+  groupBy: { ar: "تجميع", en: "Group by" },
+  sorts: {
+    default: { ar: "الافتراضي", en: "Default" },
+    name: { ar: "الاسم", en: "Name" },
+    data: { ar: "عدد الأرقام", en: "Data points" },
+  },
+  groups: {
+    none: { ar: "بدون", en: "None" },
+    kind: { ar: "نوع العمل", en: "Type" },
+    tool: { ar: "الأداة", en: "Tool" },
+    course: { ar: "المقرر", en: "Course" },
+  },
+  noCourse: { ar: "بدون مقرر محدد", en: "No course listed" },
+  rows: { ar: "صفوف", en: "rows" },
+  clearFilter: { ar: "إزالة الفلتر", en: "Clear filter" },
+  noResults: { ar: "لا توجد أعمال بهذا الفلتر.", en: "No works match this filter." },
+  views: {
+    render: { ar: "Render", en: "Render" },
+    source: { ar: "Source", en: "Source" },
+    data: { ar: "Data", en: "Data" },
+  },
+  viewsHint: { ar: "طريقة العرض", en: "View" },
+  pages: { ar: "صفحات", en: "pages" },
+  openViewer: { ar: "افتح العارض", en: "Open viewer" },
   team: { ar: "نوع العمل", en: "Type" },
   role: { ar: "دور رغد", en: "Raghd's role" },
   roleUnset: { ar: "لم يُحدَّد بعد", en: "Not specified yet" },
   individual: { ar: "عمل فردي", en: "Individual work" },
   course: { ar: "المقرر", en: "Course" },
   tools: { ar: "الأدوات", en: "Tools" },
-  learning: { ar: "قيد التعلم", en: "Learning" },
-  provenBy: { ar: "يثبتها", en: "Proven by" },
+  howBuilt: { ar: "أسلوب البناء", en: "How it was built" },
   imagePending: { ar: "صورة مطلوبة", en: "Image needed" },
+
+  // Viewer
+  page: { ar: "صفحة", en: "Page" },
+  of: { ar: "من", en: "of" },
+  prev: { ar: "السابق", en: "Previous" },
+  next: { ar: "التالي", en: "Next" },
+  zoomIn: { ar: "تكبير", en: "Zoom in" },
+  zoomOut: { ar: "تصغير", en: "Zoom out" },
+  interactive: { ar: "تفاعلي", en: "Interactive" },
+  reportPages: { ar: "صفحات التقرير", en: "Report pages" },
+
+  // Risk heat map
+  heatTitle: { ar: "سجل مخاطر رصين: الخريطة الحرارية", en: "Rasin risk register: heat map" },
+  heatLead: { ar: "أعدت بناء الخريطة من الأرقام الحقيقية. بدّل بين قبل وبعد المعالجة وشاهد كل خطر ينتقل.", en: "Rebuilt from the real numbers. Switch between before and after treatment and watch each risk move." },
+  before: { ar: "قبل المعالجة", en: "Before treatment" },
+  after: { ar: "بعد المعالجة", en: "After treatment" },
+  likelihood: { ar: "الاحتمالية ←", en: "Likelihood →" },
+  impact: { ar: "الأثر", en: "Impact" },
+  avgScore: { ar: "متوسط الدرجة", en: "Average score" },
+  reduction: { ar: "متوسط خفض الخطر", en: "Average reduction" },
+  risk: { ar: "الخطر", en: "Risk" },
+  treatment: { ar: "المعالجة", en: "Treatment" },
+  heatAlt: {
+    ar: "خريطة حرارية 5×5: الاحتمالية أفقيًا والأثر رأسيًا، وموقع كل خطر حسب درجته.",
+    en: "5×5 heat map: likelihood across, impact up, each risk placed by its score.",
+  },
+
+  // Skills
+  skillsLead: { ar: "مهارة بدون دليل ما تنحط: اضغط أي مهارة لترى الأعمال التي تثبتها.", en: "No skill without proof: click any skill to see the work behind it." },
+  skill: { ar: "المهارة", en: "Skill" },
+  evidence: { ar: "الأدلة", en: "Evidence" },
+  status: { ar: "الحالة", en: "Status" },
+  proven: { ar: "مُثبتة", en: "Proven" },
+  learning: { ar: "قيد التعلم", en: "Learning" },
+  showWorks: { ar: "اعرض الأعمال", en: "Show works" },
+  provenBy: { ar: "يثبتها", en: "Proven by" },
+
+  // Outliers
+  outliersLead: { ar: "مهارات خارج تخصصي، لكنها اللي تخلي شغلي مختلف.", en: "Skills outside my major, and the reason my work feels different." },
+  coreCluster: { ar: "التخصص الأساسي", en: "Core major" },
+  outliersLabel: { ar: "القيم الخارجة", en: "Outliers" },
+  distance: { ar: "المسافة عن التخصص الأساسي", en: "Distance from the core major" },
+  relatedWork: { ar: "أعمال مرتبطة", en: "Related work" },
+  scatterAlt: {
+    ar: "رسم انتشار: تجمّع رئيسي لمهارات التخصص، وخمس نقاط ذهبية بعيدة تمثل المهارات خارج التخصص.",
+    en: "Scatter plot: a main cluster of core skills and five distant gold points for skills beyond the major.",
+  },
+
+  // Certificates
+  viewCertificate: { ar: "عرض الشهادة", en: "View certificate" },
+
+  // Contact
+  contactTitle: { ar: "لنحوّل البيانات إلى قرارات معًا.", en: "Let's turn data into decisions together." },
+  coop: {
+    ar: "أبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر.",
+    en: "I'm looking for a 4–6 month COOP placement starting January 2027.",
+  },
+  email: { ar: "البريد", en: "Email" },
+  builtWith: { ar: "صُمّم وبُني بـ React وTypeScript، بدون أي تتبع.", en: "Designed and built with React and TypeScript. No tracking." },
 } satisfies Record<string, Bi | Record<string, Bi>>;
