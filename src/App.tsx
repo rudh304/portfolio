@@ -1,9 +1,12 @@
+import { CaseStudyDialog } from "./components/CaseStudy";
 import { Contact, Footer } from "./components/Contact";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
 import { DataSection, GoldenPoints } from "./components/Story";
 import { TopBar } from "./components/TopBar";
+import { WorkGallery } from "./components/WorkGallery";
+import { WorkModal } from "./components/WorkModal";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
 import { useSceneObserver } from "./lib/scene";
@@ -23,9 +26,12 @@ export default function App() {
         <Hero />
         <GoldenPoints />
         <DataSection />
+        <WorkGallery />
         <Contact />
       </main>
       <Footer />
+      <WorkModal />
+      <CaseStudyDialog />
       <Intro />
     </PageProvider>
   );
