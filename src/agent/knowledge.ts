@@ -1,0 +1,308 @@
+// Everything the agent knows about Raghd. The agent answers ONLY from this file.
+// Keep project ids in sync with src/data/projects.ts.
+
+export type Lang = "ar" | "en";
+export type Bi = { ar: string; en: string };
+
+export type Action =
+  | { type: "filter"; value: string }          // filter the works grid (category id or skill id)
+  | { type: "open"; projectId: string }        // open a project card / viewer
+  | { type: "scroll"; target: string }         // scroll to a section id
+  | { type: "download"; href: string };        // download a file
+
+export const CV_HREF = "/Raghd_Almrshdi_CV_ATS.pdf";
+
+export const CONTACT = {
+  email: "raghdalmrshdi1@outlook.sa",
+  linkedin: "https://www.linkedin.com/in/raghd-n-almrshdi-a95a38389",
+  x: "@rudhalmrshdi",
+};
+
+export type Category = "dashboards" | "web" | "ai" | "systems" | "security";
+
+export const CATEGORIES: Record<Category, { name: Bi; keywords: string[] }> = {
+  dashboards: { name: { ar: "لوحات البيانات", en: "data dashboards" }, keywords: ["لوحه", "لوحات", "داشبورد", "داش بورد", "dashboard", "dashboards", "power bi", "باور", "تقارير", "تقرير", "report", "bi", "ذكاء الاعمال", "business intelligence", "تحليل بيانات", "data analysis", "بيانات", "data", "analytics", "تحليل"] },
+  web: { name: { ar: "المنصات التفاعلية وتطوير الويب", en: "interactive web platforms" }, keywords: ["مواقع", "موقع", "ويب", "web", "website", "منصه", "منصات", "platform", "frontend", "فرونت", "html", "css", "javascript", "جافا سكربت", "react", "رياكت", "تطوير", "برمجه", "برمج", "coding", "developer", "تفاعلي", "interactive", "vercel"] },
+  ai: { name: { ar: "الذكاء الاصطناعي", en: "AI" }, keywords: ["ذكاء اصطناعي", "الذكاء الاصطناعي", "ai", "وكيل", "agent", "chatbot", "شات", "بوت", "llm", "prompt", "برومبت"] },
+  systems: { name: { ar: "تحليل وتصميم النظم", en: "systems analysis and design" }, keywords: ["تحليل نظم", "تصميم نظم", "systems analysis", "تحليل النظم", "bpmn", "uml", "erd", "متطلبات", "requirements", "قاعده بيانات", "قواعد بيانات", "database", "نمذجه", "modeling", "use case", "اداره مشاريع", "project management", "pmi", "wbs", "نظام", "system", "business analyst", "محلل اعمال", "محلل نظم"] },
+  security: { name: { ar: "أمن المعلومات وإدارة المخاطر", en: "information security and risk" }, keywords: ["امن", "سيبراني", "security", "cyber", "مخاطر", "risk", "حمايه", "nca", "iso", "nist", "ecc", "امن معلومات"] },
+};
+
+export interface Project {
+  id: string;
+  name: Bi;
+  aliases: string[];
+  categories: Category[];
+  skills: string[];          // skill ids
+  team: Bi | null;           // null = individual / not specified
+  role: Bi | null;           // Raghd's role when known
+  summary: Bi;
+  highlights: Bi[];
+  link?: string;
+}
+
+export const PROJECTS: Project[] = [
+  {
+    id: "ai-journey",
+    name: { ar: "رحلة الذكاء الاصطناعي", en: "AI Journey" },
+    aliases: ["رحله الذكاء", "رحله الذكاء الاصطناعي", "ai journey", "850", "نماذج الذكاء", "epoch"],
+    categories: ["dashboards", "ai"],
+    skills: ["powerbi", "dataviz"],
+    team: { ar: "مشروع جماعي (8 طالبات) في مقرر ذكاء الأعمال", en: "team project (8 students), Business Intelligence course" },
+    role: null,
+    summary: {
+      ar: "تقرير Power BI من 10 صفحات يحلل 850 نموذجًا بارزًا للذكاء الاصطناعي بين 1950 و2025 (مصدر البيانات: Epoch AI).",
+      en: "A 10-page Power BI report analyzing 850 notable AI models from 1950 to 2025 (data: Epoch AI).",
+    },
+    highlights: [
+      { ar: "أكثر من نصف النماذج ظهرت منذ 2020 (431 نموذجًا).", en: "Over half of the models appeared since 2020 (431 models)." },
+      { ar: "68% من النماذج بمشاركة الشركات، وجوجل وحدها 186 نموذجًا.", en: "68% of models involve companies; Google alone has 186." },
+      { ar: "أمريكا تشارك في 63% من النماذج، وللسعودية والإمارات 10 نماذج.", en: "The USA takes part in 63% of models; Saudi Arabia and the UAE have 10." },
+      { ar: "42% من النماذج معروفة الإتاحة مفتوحة الأوزان.", en: "42% of models with known access are open-weight." },
+    ],
+  },
+  {
+    id: "taif-rose",
+    name: { ar: "تحليل مبيعات مزارع الورد الطائفي 2025", en: "Taif Rose Farms Sales Analysis 2025" },
+    aliases: ["الورد", "ورد", "الورد الطائفي", "ورد طايفي", "مزارع", "taif rose", "rose"],
+    categories: ["dashboards"],
+    skills: ["powerbi", "excel", "powerquery", "dax", "dataviz"],
+    team: { ar: "مشروع جماعي (8 طالبات) في مقرر ذكاء الأعمال", en: "team project (8 students), Business Intelligence course" },
+    role: {
+      ar: "اختارت الموضوع وجمعت البيانات وبنت ملف Excel بأوراقه الثلاث (المبيعات والمنتجات والمزارع)",
+      en: "chose the topic, collected the data, and built the 3-sheet Excel model (sales, products, farms)",
+    },
+    summary: {
+      ar: "لوحتا Power BI لمبيعات خمس مزارع ورد في الطائف خلال 2025: إيرادات 411,730 ريال، أرباح 244,871 ريال، هامش ربح 59.5%، 820 طلبًا، ومتوسط تقييم 4.1 من 5.",
+      en: "Two Power BI dashboards on 2025 sales of five Taif rose farms: SAR 411,730 revenue, SAR 244,871 profit, 59.5% margin, 820 orders, 4.1/5 average rating.",
+    },
+    highlights: [
+      { ar: "موسم القطف (مارس–مايو) جلب 43% من إيرادات السنة.", en: "The harvest season (Mar–May) brought 43% of yearly revenue." },
+      { ar: "محلات الجملة 52% من الإيرادات.", en: "Wholesale shops made up 52% of revenue." },
+      { ar: "الطائف أكبر سوق بـ 39% من الإيرادات.", en: "Taif is the largest market at 39% of revenue." },
+    ],
+  },
+  {
+    id: "bosla",
+    name: { ar: "بوصلة", en: "Bosla" },
+    aliases: ["بوصله", "bosla", "مرشد وظيفي", "مسار وظيفي", "career"],
+    categories: ["ai", "web"],
+    skills: ["ai", "web"],
+    team: { ar: "مشروع مقرر نظم معلومات إدارية متقدمة", en: "Advanced MIS course project" },
+    role: null,
+    summary: {
+      ar: "وكيل ذكاء اصطناعي ثنائي اللغة يرشد طلاب نظم المعلومات الإدارية إلى المسار الوظيفي المناسب عبر محادثة.",
+      en: "A bilingual AI agent that guides MIS students to a suitable career path through a chat.",
+    },
+    highlights: [],
+    link: "https://bosla-nu.vercel.app",
+  },
+  {
+    id: "under-the-light",
+    name: { ar: "تحت الضوء", en: "Under the Light" },
+    aliases: ["تحت الضوء", "under the light", "المسرح", "مسرح", "theater"],
+    categories: ["web"],
+    skills: ["web"],
+    team: null,
+    role: null,
+    summary: {
+      ar: "منصة مراجعة تفاعلية لمقرر تطوير تطبيقات الأجهزة الذكية بفكرة المسرح: 21 «عرضًا» في HTML وCSS وJavaScript.",
+      en: "A theater-themed interactive review platform for the smart-device apps course: 21 “shows” on HTML, CSS, and JavaScript.",
+    },
+    highlights: [],
+    link: "https://under-the-light.vercel.app",
+  },
+  {
+    id: "bi-order",
+    name: { ar: "طلبٌ واحد", en: "One Order" },
+    aliases: ["طلب واحد", "one order", "المقهى", "مقهى", "cafe", "bi order"],
+    categories: ["web"],
+    skills: ["web", "bi"],
+    team: null,
+    role: null,
+    summary: {
+      ar: "منصة مراجعة تفاعلية لمقرر ذكاء الأعمال: قصة مقهى في الطائف، والزائر محللة بيانات تتبع طلبًا واحدًا عبر 6 محطات تحليلية.",
+      en: "An interactive Business Intelligence review: a Taif café story where you follow one order through 6 analytics stations.",
+    },
+    highlights: [],
+    link: "https://bi-order.vercel.app",
+  },
+  {
+    id: "rasin-night",
+    name: { ar: "ليلة في رصين", en: "A Night in Rasin" },
+    aliases: ["ليله في رصين", "ليله رصين", "rasin night", "night in rasin"],
+    categories: ["web", "security"],
+    skills: ["web", "security"],
+    team: null,
+    role: null,
+    summary: {
+      ar: "منصة مراجعة تفاعلية لمقرر أمن المعلومات وإدارة المخاطر: 7 فصول، ووضع قصة بغرف وأدلة وأبواب تُفتح بالإجابة.",
+      en: "An interactive review for the information security and risk course: 7 chapters and a story mode with rooms that unlock by answering.",
+    },
+    highlights: [],
+    link: "https://rasin-night.vercel.app",
+  },
+  {
+    id: "rasin-center",
+    name: { ar: "مركز رصين للأمن والحماية + سجل المخاطر", en: "Rasin Security Center + Risk Register" },
+    aliases: ["رصين", "سجل المخاطر", "سجل مخاطر", "خريطه حراريه", "rasin", "risk register", "heat map"],
+    categories: ["security", "systems"],
+    skills: ["security", "risk"],
+    team: { ar: "مشروع جماعي في مقرر أمن المعلومات وإدارة المخاطر", en: "team project, Information Security and Risk Management course" },
+    role: null,
+    summary: {
+      ar: "تصميم أمن مادي لمبنى من 3 طوابق (5 مناطق أمنية، 54 غرفة، 144 جهازًا أمنيًا) مربوط بـ ECC-2:2024 وISO/IEC 27001 وNIST SP 800-53، مع سجل مخاطر على نموذج الهيئة الوطنية للأمن السيبراني.",
+      en: "Physical security design for a 3-floor center (5 zones, 54 rooms, 144 devices) mapped to ECC-2:2024, ISO/IEC 27001, and NIST SP 800-53, plus an NCA-template risk register.",
+    },
+    highlights: [
+      { ar: "5 مخاطر، ومتوسط درجة الخطر نزل من 14.6 إلى 6.0 بعد المعالجة (خفض 59%).", en: "5 risks; the average risk score fell from 14.6 to 6.0 after treatment (59% reduction)." },
+    ],
+  },
+  {
+    id: "jarir-loyalty",
+    name: { ar: "نظام الولاء لجرير", en: "Jarir Loyalty System" },
+    aliases: ["جرير", "jarir", "ولاء", "loyalty", "نقاط", "مكافات"],
+    categories: ["systems"],
+    skills: ["requirements", "bpmn", "uml", "database"],
+    team: { ar: "مشروع جماعي", en: "team project" },
+    role: null,
+    summary: {
+      ar: "إعادة تصميم برنامج الولاء لجرير: مقابلة مع مدير فرع الطائف، استبيان 72 عميلًا، مخططات Use Case وClass وBPMN، وقاعدة بيانات من 9 جداول.",
+      en: "A redesign of Jarir's loyalty program: branch manager interview, 72-customer survey, use case, class, and BPMN diagrams, and a 9-table database.",
+    },
+    highlights: [],
+  },
+  {
+    id: "sanadak",
+    name: { ar: "سندك التقني", en: "Sanadak Tech" },
+    aliases: ["سندك", "sanadak", "دعم فني"],
+    categories: ["systems"],
+    skills: ["pm", "uiux"],
+    team: { ar: "فريق من 5 طالبات في مقرر إدارة مشروع نظم المعلومات", en: "team of 5, IS Project Management course" },
+    role: { ar: "مصممة الواجهات وتجربة المستخدم", en: "UI/UX designer" },
+    summary: {
+      ar: "خطة مشروع وفق PMI لمنصة دعم فني: الميثاق، النطاق، WBS، المسار الحرج، وميزانية 500,000 ريال على 32 أسبوعًا.",
+      en: "A PMI project plan for an IT support platform: charter, scope, WBS, critical path, and a SAR 500,000 budget over 32 weeks.",
+    },
+    highlights: [],
+  },
+];
+
+export interface Skill { id: string; name: string; aliases: string[] }
+
+export const SKILLS: Skill[] = [
+  { id: "powerbi", name: "Power BI", aliases: ["power bi", "powerbi", "باور بي اي", "باور بي", "باوربي"] },
+  { id: "excel", name: "Excel", aliases: ["excel", "اكسل", "إكسل", "اكسيل"] },
+  { id: "powerquery", name: "Power Query", aliases: ["power query", "باور كويري", "تنظيف البيانات", "data cleaning"] },
+  { id: "dax", name: "DAX", aliases: ["dax", "داكس"] },
+  { id: "dataviz", name: "Data visualization", aliases: ["visualization", "رسوم بيانيه", "تصوير البيانات", "charts", "kpi", "مؤشرات"] },
+  { id: "sql", name: "SQL", aliases: ["sql", "سيكول", "استعلامات", "mysql", "sql server"] },
+  { id: "bi", name: "Business Intelligence", aliases: ["ذكاء الاعمال", "business intelligence"] },
+  { id: "requirements", name: "Requirements analysis", aliases: ["متطلبات", "requirements", "جمع المتطلبات"] },
+  { id: "bpmn", name: "BPMN", aliases: ["bpmn", "نمذجه العمليات", "عمليات"] },
+  { id: "uml", name: "UML", aliases: ["uml", "use case", "class diagram", "مخططات"] },
+  { id: "database", name: "Database design", aliases: ["قاعده بيانات", "قواعد بيانات", "database", "erd", "جداول"] },
+  { id: "pm", name: "Project management (PMI)", aliases: ["اداره مشاريع", "project management", "pmi", "wbs", "agile", "scrum", "jira"] },
+  { id: "uiux", name: "UI/UX", aliases: ["ui", "ux", "واجهات", "تجربه المستخدم", "تصميم واجهات"] },
+  { id: "web", name: "HTML, CSS, JavaScript", aliases: ["html", "css", "javascript", "جافا سكربت", "react", "رياكت", "ويب", "web"] },
+  { id: "ai", name: "AI agents and prompting", aliases: ["ذكاء اصطناعي", "ai", "prompt", "برومبت", "وكيل", "agent"] },
+  { id: "security", name: "Information security", aliases: ["امن", "security", "سيبراني", "cyber", "iso", "nist", "ecc", "nca"] },
+  { id: "risk", name: "Risk management", aliases: ["مخاطر", "risk", "اداره المخاطر"] },
+];
+
+/** Skills Raghd lists but has no portfolio project proving yet. */
+export const LEARNING_SKILLS: { name: string; aliases: string[] }[] = [
+  { name: "Python (Pandas)", aliases: ["python", "بايثون", "pandas"] },
+  { name: "Tableau", aliases: ["tableau", "تابلو"] },
+  { name: "ERP (SAP / Odoo)", aliases: ["erp", "sap", "odoo", "اودو", "ساب"] },
+];
+
+/**
+ * «القيم الخارجة (Outliers)»: skills outside her core major that she is genuinely good at.
+ * In data, an outlier sits outside the main cluster; here they lift the quality of her core work.
+ * Every entry must have real evidence.
+ */
+export interface BeyondSkill { id: string; name: Bi; aliases: string[]; evidence: Bi[]; projectIds: string[] }
+
+export const BEYOND: BeyondSkill[] = [
+  {
+    id: "writing",
+    name: { ar: "كتابة المحتوى والسرد القصصي", en: "Content writing and storytelling" },
+    aliases: ["كتابه", "كتابه المحتوى", "محتوى", "صناعه المحتوى", "قصه", "قصص", "سرد", "writing", "content", "copywriting", "storytelling", "كاتبه", "تكتب"],
+    evidence: [
+      { ar: "عضوة في لجنة كتابة المحتوى في SPE International.", en: "Member of the Content Writing committee at SPE International." },
+      { ar: "حوّلت ثلاثة مقررات إلى قصص تفاعلية كاملة: مسرح بـ21 عرضًا، ومقهى في الطائف، وليلة في مركز رصين.", en: "Turned three courses into full interactive stories: a 21-show theater, a Taif café, and a night at the Rasin center." },
+    ],
+    projectIds: ["under-the-light", "bi-order", "rasin-night"],
+  },
+  {
+    id: "design",
+    name: { ar: "التصميم البصري وتجربة المستخدم", en: "Visual and UX design" },
+    aliases: ["تصميم", "مصممه", "تصمم", "جرافيك", "ديزاين", "design", "designer", "graphic", "ui", "ux", "هويه بصريه", "visual"],
+    evidence: [
+      { ar: "عضوة في لجنة التصميم في SPE International.", en: "Member of the Design committee at SPE International." },
+      { ar: "مصممة الواجهات وتجربة المستخدم في مشروع «سندك التقني».", en: "UI/UX designer on the Sanadak Tech project." },
+      { ar: "لكل منصة من منصاتها هوية بصرية خاصة: المسرح، والمقهى، والليل.", en: "Each of her platforms has its own visual identity: the theater, the café, and the night." },
+    ],
+    projectIds: ["sanadak", "under-the-light", "rasin-night"],
+  },
+  {
+    id: "presenting",
+    name: { ar: "التقديم والعرض", en: "Presenting and public speaking" },
+    aliases: ["تقديم", "القاء", "عرض تقديمي", "عروض", "تتكلم", "تقدم", "presentation", "presenting", "public speaking", "speaker", "خطابه"],
+    evidence: [
+      { ar: "قدّمت فعالية في جامعة الطائف (10/2025) عرّفت فيها طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية.", en: "Presented a Taif University event (10/2025) introducing the MIS major to College of Business students." },
+    ],
+    projectIds: [],
+  },
+  {
+    id: "learning-design",
+    name: { ar: "تصميم تجارب التعلّم", en: "Learning experience design" },
+    aliases: ["تعليم", "تعلم", "شرح", "مذاكره", "مراجعه", "learning", "teaching", "education design", "gamification", "تلعيب"],
+    evidence: [
+      { ar: "صممت منصات مراجعة بمراحل تُفتح بالتدريج، واختبارات وبطاقات، وتتبع للتقدم.", en: "Designed review platforms with unlockable stages, quizzes, flashcards, and progress tracking." },
+    ],
+    projectIds: ["bi-order", "rasin-night", "under-the-light"],
+  },
+  {
+    id: "prompting",
+    name: { ar: "التعامل مع الذكاء الاصطناعي وكتابة الأوامر", en: "AI prompting" },
+    aliases: ["برومبت", "prompt", "prompting", "هندسه الاوامر", "اوامر الذكاء", "chatgpt", "claude"],
+    evidence: [
+      { ar: "بنت وكيل «بوصلة» للإرشاد الوظيفي.", en: "Built the Bosla career-guidance agent." },
+      { ar: "شهادة مبادئ الذكاء الاصطناعي من سدايا (09/2025).", en: "SDAIA AI Fundamentals certificate (09/2025)." },
+    ],
+    projectIds: ["bosla"],
+  },
+];
+
+/** Page sections the agent can scroll to. Keep ids in sync with the page. */
+export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
+  { id: "about", name: { ar: "عنّي", en: "About" }, keywords: ["عنها", "نبذه", "about"] },
+  { id: "work", name: { ar: "الأعمال", en: "Work" }, keywords: ["الاعمال", "المشاريع", "work", "projects"] },
+  { id: "skills", name: { ar: "المهارات", en: "Skills" }, keywords: ["المهارات", "skills"] },
+  { id: "outliers", name: { ar: "القيم الخارجة", en: "Outliers" }, keywords: ["القيم الخارجه", "outliers", "مهارات اخرى", "خارج التخصص"] },
+  { id: "certificates", name: { ar: "الشهادات", en: "Certificates" }, keywords: ["الشهادات", "certificates"] },
+  { id: "contact", name: { ar: "التواصل", en: "Contact" }, keywords: ["التواصل", "contact"] },
+];
+
+export const PROFILE = {
+  name: { ar: "رغد المرشدي", en: "Raghd Almrshdi" },
+  major: { ar: "نظم المعلومات الإدارية", en: "Management Information Systems" },
+  university: { ar: "جامعة الطائف، كلية إدارة الأعمال", en: "Taif University, College of Business" },
+  gpa: "3.82/4.00",
+  graduation: "2027",
+  tagline: { ar: "أحوّل البيانات إلى قرارات، والعمليات إلى أنظمة.", en: "I turn data into decisions and processes into systems." },
+  coop: {
+    ar: "تبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر، والتدريب متطلب تخرج.",
+    en: "She is looking for a 4–6 month COOP placement starting January 2027, as a graduation requirement.",
+  },
+  languages: { ar: "العربية (اللغة الأم) والإنجليزية (مستوى مهني).", en: "Arabic (native) and English (professional)." },
+  certificates: [
+    { ar: "مبادئ الذكاء الاصطناعي — سدايا، مبادرة مليون سعودي للذكاء الاصطناعي (09/2025)", en: "AI Fundamentals — SDAIA, One Million Saudis in AI (09/2025)" },
+    { ar: "ورشة ذكاء الأعمال — جامعة الطائف (11/2024)", en: "Business Intelligence Workshop — Taif University (11/2024)" },
+    { ar: "دورة الحاسب الآلي 60 ساعة بدرجة 100/100 (2025)", en: "Computer Skills course, 60 hours, 100/100 (2025)" },
+    { ar: "دورة اللغة الإنجليزية 60 ساعة بدرجة 100/100 (2025)", en: "English Language course, 60 hours, 100/100 (2025)" },
+    { ar: "عضوية SPE International منذ 2025", en: "SPE International member since 2025" },
+  ],
+};

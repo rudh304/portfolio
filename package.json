@@ -1,12 +1,16 @@
 {
   "name": "raghd-portfolio",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "test:agent": "tsx scripts/test-agent.ts",
+    "images": "node scripts/optimize-images.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
@@ -14,8 +18,14 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "playwright-core": "^1.56.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.11",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
     "vite": "^7.0.6"
   }
 }
