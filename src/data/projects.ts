@@ -31,12 +31,13 @@ export type CourseId = keyof typeof COURSES;
 /** One image of a work. `file` is the base name in public/work/ (WebP copies live in public/work/webp/). */
 export interface Media {
   file: string;
-  ext: "png" | "jpg";
+  ext: "png" | "jpg" | "jpeg" | "webp";
   w: number; // intrinsic size of the 1920 WebP, for layout without shift
   h: number;
   tab: Bi; // page tab label in the viewer
   alt: Bi;
-  ready: boolean; // false → an elegant placeholder carrying the file name is shown instead
+  ready: boolean; // false → a designed text cover (project name + numbers) is shown instead
+  webp?: boolean; // false → no WebP copies yet (npm run images not run): the original file is served
 }
 
 export interface Metric {
@@ -67,16 +68,27 @@ const shot = (file: string, name: Bi): Media => ({
   ready: true,
 });
 
-/** Optional cover image: shown as a placeholder until the file is added and the third argument is set to true. */
-const pending = (file: string, name: Bi, ready = false): Media => ({
-  file,
-  ext: "png",
-  w: 1440,
-  h: 900,
-  tab: { ar: "الغلاف", en: "Cover" },
-  alt: { ar: `صورة توضيحية لمشروع ${name.ar}`, en: `Cover image for ${name.en}` },
-  ready,
-});
+// Image files present at build time (injected by vite.config.ts). Outside Vite (scripts) nothing is detected.
+declare const __WORK_FILES__: string[] | undefined;
+const WORK_FILES = new Set(typeof __WORK_FILES__ !== "undefined" ? __WORK_FILES__ : []);
+
+/**
+ * Optional cover image. Until public/work/<file>.png|jpg|webp exists, the card shows a designed text cover;
+ * once the file is added it appears automatically (WebP copies are used when npm run images has run).
+ */
+const pending = (file: string, name: Bi): Media => {
+  const ext = (["png", "jpg", "jpeg", "webp"] as const).find((e) => WORK_FILES.has(`${file}.${e}`));
+  return {
+    file,
+    ext: ext ?? "png",
+    w: 1440,
+    h: 900,
+    tab: { ar: "الغلاف", en: "Cover" },
+    alt: { ar: `صورة توضيحية لمشروع ${name.ar}`, en: `Cover image for ${name.en}` },
+    ready: !!ext,
+    webp: WORK_FILES.has(`webp/${file}-960.webp`),
+  };
+};
 
 const aiPage =(n: string, slug: string, tab: Bi, alt: Bi): Media => ({
   file: `ai-journey-${n}-${slug}`,
@@ -307,8 +319,8 @@ const META: Record<string, WorkMeta> = {
       { ar: "منصة تربط المنشآت الصغيرة بالفنيين.", en: "A platform connecting small businesses with technicians." },
     ],
     metrics: [
-      { value: "500,000", label: { ar: "ريال ميزانية", en: "SAR budget" } },
       { value: "32", label: { ar: "أسبوعًا", en: "weeks" } },
+      { value: "500,000", label: { ar: "ريال ميزانية", en: "SAR budget" } },
       { value: "8", label: { ar: "مخاطر", en: "risks" } },
       { value: "10", label: { ar: "معنيين", en: "stakeholders" } },
     ],
@@ -327,4 +339,5 @@ export const WORKS: Work[] = PROJECTS.map((p) => {
 export const workById = (id: string) => WORKS.find((w) => w.id === id);
 
 /** URL of a work image. Uses the WebP copy; size 960 or 1920. */
-export const mediaSrc = (m: Media, size: 960 | 1920) => `/work/webp/${m.file}-${size}.webp`;
+export const mediaSrc = (m: Media, size: 960 | 1920) =>
+  m.webp === false ? `/work/${m.file}.${m.ext}` : `/work/webp/${m.file}-${size}.webp`;

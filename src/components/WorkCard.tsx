@@ -98,7 +98,7 @@ export function WorkCard({ work: w }: { work: Work }) {
                 )}
               </button>
             ) : (
-              cover && <WorkImage media={cover} colors={w.colors} className="aspect-[16/10] rounded-lg" />
+              cover && <WorkImage media={cover} work={w} className="rounded-lg" />
             )}
           </div>
         )}
