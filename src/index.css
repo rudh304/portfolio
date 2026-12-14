@@ -59,27 +59,30 @@
   --color-paper: var(--paper);
 }
 
-/* ── Base ───────────────────────────────────────────────── */
-html {
-  background: var(--bg);
-  color: var(--text);
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
-}
-body {
-  font-family: var(--font-sans);
-  line-height: 1.7;
-  min-height: 100dvh;
-  -webkit-font-smoothing: antialiased;
-}
-::selection {
-  background: var(--gold);
-  color: var(--ink);
-}
-:focus-visible {
-  outline: 2px solid var(--data);
-  outline-offset: 3px;
-  border-radius: 4px;
+/* ── Base (in the base layer so utilities like outline-none can override it) ── */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem; /* fixed query bar */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.7;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--data);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 .num {
   font-family: var(--font-mono);
@@ -149,4 +152,9 @@ body:has(dialog[open]) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* Inspect mode: crosshair over inspectable elements */
+.inspecting [data-inspect] {
+  cursor: crosshair;
 }

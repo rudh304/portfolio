@@ -5,14 +5,13 @@ import { CATEGORIES, type Bi, type Category } from "../agent/knowledge";
 import { COURSES, KINDS, WORKS, type Work } from "../data/projects";
 import { UI } from "../data/ui";
 import { useLang } from "../lib/i18n";
-import { filterLabel, matchesFilter, usePage } from "../lib/page";
+import { filterLabel, matchesFilter, usePage, type Group } from "../lib/page";
 import { Icon } from "./icons/Icon";
 import { RiskHeatmap } from "./RiskHeatmap";
 import { Section } from "./Section";
 import { WorkCard } from "./WorkCard";
 
 type Sort = "default" | "name" | "data";
-type Group = "none" | "kind" | "tool" | "course";
 
 const NO_COURSE = "—";
 
@@ -31,9 +30,8 @@ function groupName(key: string, g: Group): Bi {
 
 export function WorkDataset() {
   const { t, lang } = useLang();
-  const { filter, setFilter } = usePage();
+  const { filter, setFilter, group, setGroup } = usePage();
   const [sort, setSort] = useState<Sort>("default");
-  const [group, setGroup] = useState<Group>("none");
 
   const rows = useMemo(() => {
     const r = WORKS.filter((w) => matchesFilter(w, filter));

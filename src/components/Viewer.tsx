@@ -80,7 +80,7 @@ function ViewerBody({ id, startPage }: { id: string; startPage: number }) {
         <span className="h-6 w-1 rounded-full bg-[linear-gradient(var(--w-accent),var(--w-deep))]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 id="viewer-title" className="truncate font-semibold">{t(w.name)}</h2>
-          <p className="mono text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {t(UI.page)} <span className="num">{i + 1}</span> {t(UI.of)} <span className="num">{pages.length}</span> · {t(page.tab)}
           </p>
         </div>

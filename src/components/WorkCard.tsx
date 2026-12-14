@@ -46,7 +46,7 @@ export function WorkCard({ work: w }: { work: Work }) {
 
       <div className="flex items-start justify-between gap-3 px-4 pt-4">
         <div className="min-w-0">
-          <p className="mono truncate text-[11px] text-data">
+          <p className="truncate text-xs text-data">
             {t(KINDS[w.kind])}
             {w.course && <span className="text-muted"> · {t(COURSES[w.course])}</span>}
           </p>

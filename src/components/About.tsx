@@ -23,7 +23,7 @@ export function About() {
         <dl className="self-start overflow-hidden rounded-xl border border-line bg-surface" data-inspect="profile">
           {facts.map((f) => (
             <div key={f.k.en} className="grid grid-cols-[8rem_1fr] gap-3 border-b border-line px-4 py-3 last:border-0">
-              <dt className="mono text-xs leading-6 text-muted">{t(f.k)}</dt>
+              <dt className="text-sm leading-6 text-muted">{t(f.k)}</dt>
               <dd className={f.num ? "num text-start text-data" : ""}>{f.v}</dd>
             </div>
           ))}

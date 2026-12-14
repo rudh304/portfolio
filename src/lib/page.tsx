@@ -1,11 +1,15 @@
-// Page-level state shared by the works grid, the skills table, the viewer, and (later) the query bar and agent.
+// Page-level state shared by the works grid, the skills table, the viewer, and the query bar and agent.
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { CATEGORIES, SKILLS, type Bi, type Category } from "../agent/knowledge";
 import type { Work } from "../data/projects";
+import { visit } from "./visit";
 
 /** A filter is a category id (dashboards, web…) or a skill id (powerbi, bpmn…), same as the agent's filter action. */
 export type Filter = string | null;
+
+/** How the works grid is grouped (pivot). */
+export type Group = "none" | "kind" | "tool" | "course";
 
 export const matchesFilter = (w: Work, f: Filter) => !f || w.categories.includes(f as Category) || w.skills.includes(f);
 
@@ -18,6 +22,8 @@ export function filterLabel(f: string): Bi {
 interface PageCtx {
   filter: Filter;
   setFilter: (f: Filter) => void;
+  group: Group;
+  setGroup: (g: Group) => void;
   viewing: { id: string; page: number } | null;
   openWork: (id: string, page?: number) => void;
   closeWork: () => void;
@@ -28,9 +34,13 @@ const Ctx = createContext<PageCtx | null>(null);
 
 export function PageProvider({ children }: { children: ReactNode }) {
   const [filter, setFilter] = useState<Filter>(null);
+  const [group, setGroup] = useState<Group>("none");
   const [viewing, setViewing] = useState<PageCtx["viewing"]>(null);
 
-  const openWork = useCallback((id: string, page = 0) => setViewing({ id, page }), []);
+  const openWork = useCallback((id: string, page = 0) => {
+    setViewing({ id, page });
+    visit.openedWork(id);
+  }, []);
   const closeWork = useCallback(() => setViewing(null), []);
   const scrollTo = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -40,8 +50,8 @@ export function PageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ filter, setFilter, viewing, openWork, closeWork, scrollTo }),
-    [filter, viewing, openWork, closeWork, scrollTo],
+    () => ({ filter, setFilter, group, setGroup, viewing, openWork, closeWork, scrollTo }),
+    [filter, group, viewing, openWork, closeWork, scrollTo],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

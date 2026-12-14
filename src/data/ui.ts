@@ -21,6 +21,31 @@ export const UI = {
     contact: { ar: "التواصل", en: "Contact" },
   },
 
+  // Query bar + agent
+  queryLabel: { ar: "اسأل ملفي أو اكتب أمرًا", en: "Ask my portfolio or type a command" },
+  queryPlaceholder: { ar: "اسأل ملفي… أو جرّب: filter: Power BI", en: "Ask my portfolio… or try: filter: Power BI" },
+  quickCommands: { ar: "أوامر سريعة", en: "Quick commands" },
+  askSuggestions: { ar: "اسأل ملفي", en: "Ask my portfolio" },
+  agentNote: { ar: "الوكيل يعمل داخل متصفحك ويجيب من بيانات الموقع فقط. لا شيء يُرسل خارج جهازك.", en: "The agent runs in your browser and answers only from this site's data. Nothing leaves your device." },
+  you: { ar: "أنت", en: "You" },
+  agentName: { ar: "ملف رغد", en: "Raghd's file" },
+  basedOn: { ar: "استندت إلى", en: "Based on" },
+  done: { ar: "تم", en: "Done" },
+  runAction: { ar: "نفّذ", en: "Run" },
+  actionFilter: { ar: "فلترة الأعمال", en: "Filter works" },
+  actionOpen: { ar: "افتح العارض", en: "Open viewer" },
+  actionScroll: { ar: "انتقل إلى", en: "Go to" },
+  actionDownload: { ar: "حمّل السيرة", en: "Download CV" },
+  clearChat: { ar: "مسح المحادثة", en: "Clear" },
+  send: { ar: "إرسال", en: "Send" },
+  commandFailed: { ar: "ما فهمت الأمر. جرّب: filter: Power BI أو group: tool", en: "Unknown command. Try: filter: Power BI or group: tool" },
+
+  // Navigation + inspect
+  sectionMap: { ar: "خريطة الأقسام", en: "Section map" },
+  items: { ar: "عناصر", en: "items" },
+  inspect: { ar: "وضع الفحص (I)", en: "Inspect mode (I)" },
+  inspectOn: { ar: "وضع الفحص مفعّل: مرّر على أي عنصر. Esc للخروج.", en: "Inspect mode on: hover any element. Esc to exit." },
+
   // Intro
   skipIntro: { ar: "تخطي", en: "Skip" },
   viewWork: { ar: "استعرض الأعمال", en: "Explore the work" },

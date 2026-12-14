@@ -35,7 +35,7 @@ export function SkillsTable() {
           {groups.map((g) => (
             <tbody key={g} className="border-t border-line">
               <tr>
-                <th colSpan={4} scope="colgroup" className="mono bg-bg/40 px-4 pt-3 pb-1 text-start text-[11px] font-normal text-data">
+                <th colSpan={4} scope="colgroup" className="bg-bg/40 px-4 pt-3 pb-1 text-start text-[11px] font-normal text-data">
                   {t(SKILL_GROUPS[g])}
                 </th>
               </tr>

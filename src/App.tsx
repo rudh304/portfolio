@@ -1,9 +1,12 @@
+import { useCallback, useEffect, useState } from "react";
 import { About } from "./components/About";
 import { Certificates } from "./components/Certificates";
+import { ChartNav } from "./components/ChartNav";
 import { Contact } from "./components/Contact";
-import { Icon } from "./components/icons/Icon";
+import { InspectLayer } from "./components/InspectLayer";
 import { Intro } from "./components/Intro";
 import { Outliers } from "./components/Outliers";
+import { QueryBar } from "./components/QueryBar";
 import { SkillsTable } from "./components/SkillsTable";
 import { Viewer } from "./components/Viewer";
 import { WorkDataset } from "./components/WorkDataset";
@@ -13,8 +16,22 @@ import { PageProvider } from "./lib/page";
 import { useTheme } from "./lib/theme";
 
 export default function App() {
-  const { t, toggleLang } = useLang();
+  const { t } = useLang();
   const { theme, toggleTheme } = useTheme();
+  const [inspect, setInspect] = useState(false);
+  const toggleInspect = useCallback(() => setInspect((v) => !v), []);
+  const exitInspect = useCallback(() => setInspect(false), []);
+
+  // "I" toggles inspect mode (not while typing or while the viewer is open).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "i" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement).closest("input, textarea, [contenteditable]") || document.querySelector("dialog[open]")) return;
+      toggleInspect();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [toggleInspect]);
 
   return (
     <PageProvider>
@@ -22,21 +39,10 @@ export default function App() {
         {t(UI.skipToContent)}
       </a>
 
-      {/* Temporary controls: the query bar replaces this in phase 3. */}
-      <div className="fixed end-3 top-3 z-30 flex gap-2">
-        <button
-          onClick={toggleTheme}
-          className="rounded-md border border-line bg-surface/90 p-2 backdrop-blur"
-          aria-label={t(theme === "dark" ? UI.themeToLight : UI.themeToDark)}
-        >
-          <Icon name={theme === "dark" ? "sun" : "moon"} />
-        </button>
-        <button onClick={toggleLang} className="mono rounded-md border border-line bg-surface/90 px-3 py-1.5 text-sm backdrop-blur" aria-label={t(UI.langSwitchLabel)}>
-          {t(UI.langSwitch)}
-        </button>
-      </div>
+      <QueryBar inspect={inspect} toggleInspect={toggleInspect} theme={theme} toggleTheme={toggleTheme} />
+      <ChartNav />
 
-      <div className="mx-auto max-w-6xl px-4 md:px-8">
+      <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 md:px-8 xl:pb-0">
         <Intro />
         <main id="main">
           <About />
@@ -49,6 +55,7 @@ export default function App() {
       </div>
 
       <Viewer />
+      <InspectLayer active={inspect} onExit={exitInspect} />
     </PageProvider>
   );
 }
