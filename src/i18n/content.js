@@ -31,7 +31,7 @@ export const projectList = [
     visual: 'loyalty', // loyalty | dashboard | inventory | process
     image: '', // optional screenshot path, e.g. '/projects/jarir.png'
     tags: ['Requirements Analysis', 'Use Case', 'Class Diagram', 'BPMN', 'Database Design', 'UI Design'],
-    links: [{ type: 'report', href: '/projects/jarir-loyalty-system.pdf' }],
+    links: [],
   },
 ]
 

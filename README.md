@@ -25,7 +25,6 @@ All text in both languages lives in `src/i18n/content.js`:
 | File | Purpose |
 |---|---|
 | `public/raghd.jpg` | Portrait for the About section (a monogram shows until it exists) |
-| `public/projects/jarir-loyalty-system.pdf` | Jarir loyalty project report |
 | `public/certificates/*.pdf` | Certificates linked from the Certificates section |
 
 ## Deploy
