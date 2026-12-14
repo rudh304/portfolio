@@ -188,26 +188,27 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export interface Skill { id: string; name: string; aliases: string[] }
+/** `name` is the English/brand name; `ar` is used in Arabic replies when the name is not a brand (Power BI, Excel…). */
+export interface Skill { id: string; name: string; ar?: string; aliases: string[] }
 
 export const SKILLS: Skill[] = [
   { id: "powerbi", name: "Power BI", aliases: ["power bi", "powerbi", "باور بي اي", "باور بي", "باوربي"] },
   { id: "excel", name: "Excel", aliases: ["excel", "اكسل", "إكسل", "اكسيل"] },
   { id: "powerquery", name: "Power Query", aliases: ["power query", "باور كويري", "تنظيف البيانات", "data cleaning"] },
   { id: "dax", name: "DAX", aliases: ["dax", "داكس"] },
-  { id: "dataviz", name: "Data visualization", aliases: ["visualization", "رسوم بيانيه", "تصوير البيانات", "charts", "kpi", "مؤشرات"] },
+  { id: "dataviz", name: "Data visualization", ar: "تصوير البيانات", aliases: ["visualization", "رسوم بيانيه", "تصوير البيانات", "charts", "kpi", "مؤشرات"] },
   { id: "sql", name: "SQL", aliases: ["sql", "سيكول", "استعلامات", "mysql", "sql server"] },
-  { id: "bi", name: "Business Intelligence", aliases: ["ذكاء الاعمال", "business intelligence"] },
-  { id: "requirements", name: "Requirements analysis", aliases: ["متطلبات", "requirements", "جمع المتطلبات"] },
+  { id: "bi", name: "Business Intelligence", ar: "ذكاء الأعمال", aliases: ["ذكاء الاعمال", "business intelligence"] },
+  { id: "requirements", name: "Requirements analysis", ar: "تحليل المتطلبات", aliases: ["متطلبات", "requirements", "جمع المتطلبات"] },
   { id: "bpmn", name: "BPMN", aliases: ["bpmn", "نمذجه العمليات", "عمليات"] },
   { id: "uml", name: "UML", aliases: ["uml", "use case", "class diagram", "مخططات"] },
-  { id: "database", name: "Database design", aliases: ["قاعده بيانات", "قواعد بيانات", "database", "erd", "جداول"] },
-  { id: "pm", name: "Project management (PMI)", aliases: ["اداره مشاريع", "project management", "pmi", "wbs", "agile", "scrum", "jira"] },
-  { id: "uiux", name: "UI/UX", aliases: ["ui", "ux", "واجهات", "تجربه المستخدم", "تصميم واجهات"] },
-  { id: "web", name: "HTML, CSS, JavaScript", aliases: ["html", "css", "javascript", "جافا سكربت", "react", "رياكت", "ويب", "web"] },
-  { id: "ai", name: "AI agents and prompting", aliases: ["ذكاء اصطناعي", "ai", "prompt", "برومبت", "وكيل", "agent"] },
-  { id: "security", name: "Information security", aliases: ["امن", "security", "سيبراني", "cyber", "iso", "nist", "ecc", "nca"] },
-  { id: "risk", name: "Risk management", aliases: ["مخاطر", "risk", "اداره المخاطر"] },
+  { id: "database", name: "Database design", ar: "تصميم قواعد البيانات", aliases: ["قاعده بيانات", "قواعد بيانات", "database", "erd", "جداول"] },
+  { id: "pm", name: "Project management (PMI)", ar: "إدارة المشاريع (PMI)", aliases: ["اداره مشاريع", "project management", "pmi", "wbs", "agile", "scrum", "jira"] },
+  { id: "uiux", name: "UI/UX", ar: "تصميم الواجهات وتجربة المستخدم", aliases: ["ui", "ux", "واجهات", "تجربه المستخدم", "تصميم واجهات"] },
+  { id: "web", name: "HTML, CSS, JavaScript", ar: "HTML وCSS وJavaScript", aliases: ["html", "css", "javascript", "جافا سكربت", "react", "رياكت", "ويب", "web"] },
+  { id: "ai", name: "AI agents and prompting", ar: "وكلاء الذكاء الاصطناعي وكتابة الأوامر", aliases: ["ذكاء اصطناعي", "ai", "prompt", "برومبت", "وكيل", "agent"] },
+  { id: "security", name: "Information security", ar: "أمن المعلومات", aliases: ["امن", "security", "سيبراني", "cyber", "iso", "nist", "ecc", "nca"] },
+  { id: "risk", name: "Risk management", ar: "إدارة المخاطر", aliases: ["مخاطر", "risk", "اداره المخاطر"] },
 ];
 
 /** Skills Raghd lists but has no portfolio project proving yet. */
@@ -218,8 +219,8 @@ export const LEARNING_SKILLS: { name: string; aliases: string[] }[] = [
 ];
 
 /**
- * «القيم الخارجة (Outliers)»: skills outside her core major that she is genuinely good at.
- * In data, an outlier sits outside the main cluster; here they lift the quality of her core work.
+ * «النقاط الذهبية» (Golden Points): skills outside her core major that she is genuinely good at.
+ * On the page they are five gold points far from the main cluster; they lift the quality of her core work.
  * Every entry must have real evidence.
  */
 export interface BeyondSkill { id: string; name: Bi; aliases: string[]; evidence: Bi[]; projectIds: string[] }
@@ -278,10 +279,10 @@ export const BEYOND: BeyondSkill[] = [
 
 /** Page sections the agent can scroll to. Keep ids in sync with the page. */
 export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
-  { id: "about", name: { ar: "عنّي", en: "About" }, keywords: ["عنها", "نبذه", "about"] },
+  { id: "gold", name: { ar: "النقاط الذهبية", en: "Golden Points" }, keywords: ["النقاط الذهبيه", "golden points", "outliers", "مهارات اخرى", "خارج التخصص"] },
+  { id: "data", name: { ar: "البيانات", en: "Data" }, keywords: ["قسم البيانات", "data section"] },
   { id: "work", name: { ar: "الأعمال", en: "Work" }, keywords: ["الاعمال", "المشاريع", "work", "projects"] },
   { id: "skills", name: { ar: "المهارات", en: "Skills" }, keywords: ["المهارات", "skills"] },
-  { id: "outliers", name: { ar: "النقاط الذهبية", en: "Golden Points" }, keywords: ["النقاط الذهبيه", "golden points", "القيم الخارجه", "outliers", "مهارات اخرى", "خارج التخصص"] },
   { id: "certificates", name: { ar: "الشهادات", en: "Certificates" }, keywords: ["الشهادات", "certificates"] },
   { id: "contact", name: { ar: "التواصل", en: "Contact" }, keywords: ["التواصل", "contact"] },
 ];
@@ -296,7 +297,7 @@ export const PROFILE = {
     en: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",
   },
   logoStory: {
-    ar: "شعارها وردة طائفية، مستوحاة من ورد الطائف، ومرسومة على شكل «مخطط الوردة» لفلورنس نايتنجيل، أحد أشهر الرسوم البيانية في تاريخ تحليل البيانات. كل بتلة مجال من شغلها، ولون البتلة يعتمد على طولها مثل أي رسم بياني حقيقي، والبتلة الذهبية الأطول هي نقطتها الذهبية: المهارات اللي تخلي شغلها مختلف.",
+    ar: "شعارها وردة طائفية، مستوحاة من ورد الطائف، ومرسومة على شكل «مخطط الوردة» لفلورنس نايتنجيل، أحد أشهر الرسوم البيانية في تاريخ تحليل البيانات. كل بتلة مجال من مجالات عملها، ولون البتلة يتدرّج بحسب طولها كما في أي رسم بياني حقيقي، والبتلة الذهبية الأطول هي نقطتها الذهبية: المهارات التي تجعل عملها مختلفًا.",
     en: "Her logo is a Taif rose, inspired by the famous roses of Taif and drawn as Florence Nightingale's “rose diagram”, one of the best-known charts in the history of data analysis. Each petal is an area of her work, its shade follows its length like a real chart, and the long golden petal is her golden point: the skills that make her work different.",
   },
   subtagline: {
