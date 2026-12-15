@@ -89,7 +89,7 @@ const META: Record<string, WorkMeta> = {
     hue: GOLD,
     colors: ["#14213D", "#E2B04A"],
     cover: "bosla",
-    url: "https://bosla-nu.vercel.app",
+    url: "https://bosla.raghdalmrshdi.com",
     media: [shot("bosla")],
   },
   "under-the-light": {
@@ -98,7 +98,7 @@ const META: Record<string, WorkMeta> = {
     hue: ROSE,
     colors: ["#8E1B2B", "#E2B04A"],
     cover: "under-the-light",
-    url: "https://under-the-light.vercel.app",
+    url: "https://under-the-light.raghdalmrshdi.com",
     media: [shot("under-the-light")],
   },
   "bi-order": {
@@ -107,7 +107,7 @@ const META: Record<string, WorkMeta> = {
     hue: GOLD,
     colors: ["#6F4E37", "#EFE3CF"],
     cover: "bi-order",
-    url: "https://bi-order.vercel.app",
+    url: "https://bi-order.raghdalmrshdi.com",
     media: [shot("bi-order")],
   },
   "rasin-night": {
@@ -116,7 +116,7 @@ const META: Record<string, WorkMeta> = {
     hue: TEAL,
     colors: ["#101B3A", "#F2C84B"],
     cover: "rasin-night",
-    url: "https://rasin-night.vercel.app",
+    url: "https://rasin-night.raghdalmrshdi.com",
     media: [shot("rasin-night")],
   },
   "rasin-center": {
@@ -125,7 +125,7 @@ const META: Record<string, WorkMeta> = {
     hue: ROSE,
     colors: ["#1F3B4D", "#E0682C"],
     cover: "rasin-risk-01-register",
-    url: "https://rasin-presentation.vercel.app/",
+    url: "https://rasin.raghdalmrshdi.com",
     caseStudy: true,
     media: [img("rasin-risk-01-register", "png", 1426, 1081), img("rasin-risk-02-heatmap", "png", 1627, 1099), img("rasin-risk-03-summary", "png", 1299, 1103)],
   },
@@ -152,7 +152,7 @@ const META: Record<string, WorkMeta> = {
     hue: TEAL,
     colors: ["#24436B", "#8EC5E8"],
     cover: sanadakCover.ready ? "sanadak" : null,
-    url: "https://sanadak-tau.vercel.app/",
+    url: "https://sanadak.raghdalmrshdi.com",
     media: [sanadakCover],
   },
 };

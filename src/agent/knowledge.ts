@@ -95,7 +95,7 @@ export const PROJECTS: Project[] = [
       en: "A bilingual AI agent that guides MIS students to a suitable career path through a chat.",
     },
     highlights: [],
-    link: "https://bosla-nu.vercel.app",
+    link: "https://bosla.raghdalmrshdi.com",
   },
   {
     id: "under-the-light",
@@ -108,7 +108,7 @@ export const PROJECTS: Project[] = [
       en: "A theater-themed interactive review platform for the smart-device apps course: 21 “shows” on HTML, CSS, and JavaScript.",
     },
     highlights: [],
-    link: "https://under-the-light.vercel.app",
+    link: "https://under-the-light.raghdalmrshdi.com",
   },
   {
     id: "bi-order",
@@ -121,7 +121,7 @@ export const PROJECTS: Project[] = [
       en: "An interactive Business Intelligence review: a Taif café story where you follow one order through 6 analytics stations.",
     },
     highlights: [],
-    link: "https://bi-order.vercel.app",
+    link: "https://bi-order.raghdalmrshdi.com",
   },
   {
     id: "rasin-night",
@@ -134,7 +134,7 @@ export const PROJECTS: Project[] = [
       en: "An interactive review for the information security and risk course: 7 chapters and a story mode with rooms that unlock by answering.",
     },
     highlights: [],
-    link: "https://rasin-night.vercel.app",
+    link: "https://rasin-night.raghdalmrshdi.com",
   },
   {
     id: "rasin-center",

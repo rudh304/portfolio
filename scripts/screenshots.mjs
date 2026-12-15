@@ -4,10 +4,10 @@
 import { chromium } from "playwright-core";
 
 const SITES = {
-  "under-the-light": "https://under-the-light.vercel.app",
-  "bi-order": "https://bi-order.vercel.app",
-  "rasin-night": "https://rasin-night.vercel.app",
-  bosla: "https://bosla-nu.vercel.app",
+  "under-the-light": "https://under-the-light.raghdalmrshdi.com",
+  "bi-order": "https://bi-order.raghdalmrshdi.com",
+  "rasin-night": "https://rasin-night.raghdalmrshdi.com",
+  bosla: "https://bosla.raghdalmrshdi.com",
 };
 
 const browser = await chromium.launch();

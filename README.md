@@ -49,7 +49,7 @@ node scripts/privacy-scan.mjs   # فحص الخصوصية (انظري الأسف
 
 ## النشر على مشروع Vercel الحالي
 
-المشروع (`portfolio-9km2-rudh1.vercel.app`) مربوط بمستودع GitHub `rudh304/portfolio`. الإعدادات الافتراضية تكفي (Vite، `npm run build`، `dist`)، ولا توجد متغيرات بيئة.
+المشروع (`raghdalmrshdi.com`، وكان `portfolio-9km2-rudh1.vercel.app`) مربوط بمستودع GitHub `rudh304/portfolio`. الإعدادات الافتراضية تكفي (Vite، `npm run build`، `dist`)، ولا توجد متغيرات بيئة.
 
 1. **معاينة:** `git push origin v2` ← يبني Vercel نسخة معاينة على الرابط الثابت `https://portfolio-9km2-git-v2-rudh1.vercel.app`. الموقع الرسمي لا يتغير.
 2. **الموقع الرسمي:** بعد المراجعة، ادمجي `v2` في `main` (أو افتحي Pull Request على GitHub وادمجيه) ثم `git push origin main`.
