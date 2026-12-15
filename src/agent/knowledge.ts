@@ -225,7 +225,7 @@ export const JOB_SYNONYMS: Record<string, string[]> = {
   design: ["graphic design", "visual design", "تصميم جرافيك", "التصميم البصري", "canva", "كانفا"],
   presenting: ["presentation skills", "presentations", "presenting", "public speaking", "العروض التقديميه", "مهارات العرض", "مهارات التقديم", "الالقاء"],
   "learning-design": ["instructional design", "e learning", "elearning", "learning experience", "التصميم التعليمي", "التعليم الالكتروني"],
-  prompting: ["prompt engineering", "prompting", "chatgpt", "هندسه الاوامر"],
+  prompting: ["prompt engineering", "prompting", "ادوات الذكاء الاصطناعي", "AI tools", "هندسه الاوامر"],
 };
 
 /** Skills Raghd lists but has no portfolio project proving yet. */
@@ -284,7 +284,7 @@ export const BEYOND: BeyondSkill[] = [
   {
     id: "prompting",
     name: { ar: "التعامل مع الذكاء الاصطناعي وكتابة الأوامر", en: "AI prompting" },
-    aliases: ["برومبت", "prompt", "prompting", "هندسه الاوامر", "اوامر الذكاء", "chatgpt", "claude"],
+    aliases: ["برومبت", "prompt", "prompting", "هندسه الاوامر", "اوامر الذكاء", "ادوات الذكاء الاصطناعي", "AI tools"],
     evidence: [
       { ar: "بنت وكيل «بوصلة» للإرشاد الوظيفي.", en: "Built the Bosla career-guidance agent." },
       { ar: "شهادة مبادئ الذكاء الاصطناعي من سدايا (09/2025).", en: "SDAIA AI Fundamentals certificate (09/2025)." },
