@@ -1,6 +1,8 @@
 // Which section is on screen ("scene"), shared by the particle field and the navigation.
-// Sections opt in with data-s="<scene>"; when one is ≥45% visible it becomes the scene and gets the
-// class "in" (which plays its entrance, see .rv in index.css). Also holds the intro's progress (src/components/
+// Sections opt in with data-s="<scene>". The scene is the last section whose top is above 40% of the screen
+// height (checked on scroll, in requestAnimationFrame), so sections taller than the screen count correctly; the
+// top and bottom bars and the particle field all read it. A section gets the class "in" (its entrance, .rv in
+// index.css) once 12% of it is visible. Also holds the intro's progress (src/components/
 // Intro.tsx): once its code has gone, `stage` walks through REVEAL, showing the site part by part, and `ready`
 // once all of it is shown. Returning visitors this session and reduced motion start at the end.
 
@@ -51,32 +53,34 @@ export const useScene = () => useSyncExternalStore(subscribe, getScene);
 export const useReady = () => useSyncExternalStore(subscribe, isReady);
 export const useStage = () => useSyncExternalStore(subscribe, getStage);
 
-/** Observes every [data-s] section once the page is mounted. */
+/** Follows the scroll once the page is mounted: the current scene, and each section's entrance. */
 export function useSceneObserver() {
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          el.classList.add("in");
-          const s = el.dataset.s as Scene | undefined;
-          if (s && s !== scene) {
-            scene = s;
-            emit();
-          }
-        }
-      },
-      { threshold: 0.45 },
-    );
-    // Tall sections (the works rail on a phone) may never reach 45%: a lower bar for their entrance.
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-s]")];
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const line = innerHeight * 0.4;
+      let current = sections[0];
+      for (const el of sections) if (el.getBoundingClientRect().top <= line) current = el;
+      const s = current?.dataset.s as Scene | undefined;
+      if (s && s !== scene) {
+        scene = s;
+        emit();
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    measure();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
     const enter = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.12 });
-    document.querySelectorAll<HTMLElement>("[data-s]").forEach((el) => {
-      io.observe(el);
-      enter.observe(el);
-    });
+    sections.forEach((el) => enter.observe(el));
     return () => {
-      io.disconnect();
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
       enter.disconnect();
     };
   }, []);

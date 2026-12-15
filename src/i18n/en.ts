@@ -16,6 +16,7 @@ export const en: Dict = {
       certs: "Certificates",
       contact: "Contact",
     },
+    short: { gold: "Golden" },
     home: "Home",
     primary: "Main navigation",
     sectionMap: "Section map",

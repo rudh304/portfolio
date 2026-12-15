@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
+import { goToSection } from "../lib/page";
 import { openSana, useSana } from "../lib/sana";
 import { useScene } from "../lib/scene";
 import { Logo } from "./Logo";
@@ -37,7 +38,15 @@ export function TopBar() {
         <ul className="links-nav">
           {NAV_IDS.map((id) => (
             <li key={id}>
-              <a href={`#${id}`} className={scene === id ? "on" : undefined} aria-current={scene === id ? "location" : undefined}>
+              <a
+                href={`#${id}`}
+                className={scene === id ? "on" : undefined}
+                aria-current={scene === id ? "location" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToSection(id);
+                }}
+              >
                 {s.nav.links[id]}
               </a>
             </li>
