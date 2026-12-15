@@ -967,6 +967,60 @@ body.intro .bottom-nav {
     opacity: 0;
   }
 }
+/* ── Sana's tour: a caption bar at the bottom (src/components/SanaTour.tsx) ── */
+.tour-cap {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: 24px;
+  width: min(560px, calc(100vw - 32px));
+  translate: -50% 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 4px 4px;
+  color: var(--paper);
+  animation: fade-in 0.3s ease-out;
+}
+/* A soft ink gradient behind the words, wide enough for clear contrast, with no edge or frame. */
+.tour-cap::before {
+  content: "";
+  position: absolute;
+  inset: -80px -160px -40px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(14 17 22 / 0.97) 0%, rgb(14 17 22 / 0.95) 72%, rgb(14 17 22 / 0) 100%);
+}
+.tour-cap > .spark {
+  margin-top: 7px;
+}
+.tc-body {
+  flex: 1;
+}
+.tc-text {
+  margin: 0;
+  font: 400 18px / 1.7 var(--font-sans);
+}
+.tc-nav {
+  margin: 4px 0 0;
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 2;
+}
+@media (max-width: 760px) {
+  .tour-cap {
+    bottom: 64px; /* above the bottom strip */
+    width: calc(100vw - 24px);
+  }
+  .tour-cap::before {
+    inset: -64px -24px -10px;
+    background: linear-gradient(to top, rgb(14 17 22 / 0.97) 0%, rgb(14 17 22 / 0.95) 72%, rgb(14 17 22 / 0) 100%);
+  }
+  .tc-text {
+    font-size: 16px;
+  }
+}
+
 /* Text links: Sana never uses boxes or framed buttons. */
 .tl {
   display: inline;

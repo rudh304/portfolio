@@ -7,6 +7,7 @@ import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
 import { SanaChat } from "./components/SanaChat";
 import { SanaSpark } from "./components/SanaSpark";
+import { SanaTour } from "./components/SanaTour";
 import { DataSection, GoldenPoints } from "./components/Story";
 import { TopBar } from "./components/TopBar";
 import { SkillsOrbit } from "./components/SkillsOrbit";
@@ -42,6 +43,7 @@ export default function App() {
       <CaseStudyDialog />
       <SanaChat />
       <SanaSpark />
+      <SanaTour />
       <Intro />
     </PageProvider>
   );
