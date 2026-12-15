@@ -8,7 +8,7 @@ import { useLang } from "../lib/i18n";
 import { usePage, type ViewerTab } from "../lib/page";
 import { CaseSteps } from "./CaseStudy";
 import { RiskHeatmap } from "./RiskHeatmap";
-import { SanadakCover } from "./WorkGallery";
+import { SanadakCover } from "./WorkList";
 import { WorkImage } from "./WorkImage";
 
 export function WorkModal() {

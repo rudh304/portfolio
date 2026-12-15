@@ -135,21 +135,17 @@ export const ar = {
   work: {
     code: "SELECT * FROM works → ",
     title: "الأعمال",
-    next: "التالي",
-    prev: "السابق",
-    rail: "معرض الأعمال: اسحب أو استخدم الأسهم",
+    all: "الكل",
+    filters: "تصفية الأعمال",
     openWork: "افتح العمل ←",
-    openViewer: "العارض داخل الموقع ←",
     viewerFor: "افتح العارض: ",
-    caseStudy: "اقرأ دراسة الحالة",
-    showing: "معروض: ",
-    showAll: "عرض الكل",
+    caseStudy: "دراسة الحالة",
     cover: {
       weeks: "أسبوعًا",
       sar: "ريال",
       risks: "مخاطر",
     },
-    scene: "غبار ملوّن خافت يطفو خلف معرض الأعمال.",
+    scene: "غبار ملوّن خافت يطفو خلف قائمة الأعمال.",
   },
   works: {
     "ai-journey": {

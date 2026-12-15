@@ -157,7 +157,6 @@ body:has(dialog[open]) {
 .name,
 .tag,
 .sec h2,
-.card h3,
 .wm-head h2,
 .cs-body h3,
 .cert h3 {
@@ -1152,144 +1151,184 @@ section[tabindex="-1"]:focus {
   opacity: 0;
 }
 
-/* ── Works gallery (src/components/WorkGallery.tsx) ── */
-.sec-work {
-  max-width: none;
-  padding-inline: 0;
+/* ── Works: a list of big names (src/components/WorkList.tsx) ── */
+.w-filters {
+  margin: 4px 0 18px;
+  color: var(--mut);
+  font-size: 15px;
+  line-height: 2;
 }
-.sec-work > .hd {
-  padding-inline: clamp(16px, 5vw, 72px);
-  max-width: 1400px;
-  margin: 0 auto;
+.w-filters .tl {
+  text-decoration: none;
+  color: var(--mut);
+  transition: color 0.2s;
+}
+.w-filters .tl:hover {
+  color: var(--paper);
+}
+.w-filters .tl.on {
+  color: var(--gold);
+}
+.wlist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #ffffff1a;
+}
+.wlist li {
+  border-bottom: 1px solid #ffffff1a;
+  transition: opacity 0.35s;
+}
+.wlist.hovering li:not(.on) {
+  opacity: 0.35;
+}
+.wrow {
   width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 18px;
+  padding: 18px 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
 }
-.rail {
-  display: flex;
-  gap: 24px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 24px clamp(16px, 5vw, 72px) 40px;
-  scrollbar-width: none;
+.wnum {
+  font: 500 13px var(--font-mono);
+  color: var(--mut);
 }
-.rail::-webkit-scrollbar {
-  display: none;
+.wmain {
+  display: grid;
 }
-.rail:focus-visible {
-  outline-offset: -4px;
-}
-.card {
-  flex: none;
-  width: min(82vw, 540px);
-  scroll-snap-align: center;
-  border-radius: 28px;
-  background: var(--ink2);
-  border: 1px solid var(--line);
-  overflow: hidden;
-  position: relative;
-  transform-style: preserve-3d;
+.wname {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(32px, 5vw, 64px);
+  line-height: 1.3;
   transition:
-    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.8s,
-    translate 0.8s;
-  opacity: 0;
-  translate: 0 60px;
+    translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 0.3s;
 }
-.in .card {
-  opacity: 1;
-  translate: 0 0;
+.wlist li.on .wname,
+.wlist li.open .wname {
+  color: var(--hue);
+  translate: 18px 0;
 }
-.in .card.dim {
-  opacity: 0.28;
+[dir="rtl"] .wlist li.on .wname,
+[dir="rtl"] .wlist li.open .wname {
+  translate: -18px 0;
 }
-.card .im {
-  aspect-ratio: 16 / 10;
+.wdesc {
+  max-height: 0;
   overflow: hidden;
-  background: #000;
+  opacity: 0;
+  color: #c9c4ba;
+  font-size: 15px;
+  transition:
+    max-height 0.4s,
+    opacity 0.4s;
 }
-.card img {
+.wlist li.on .wdesc {
+  max-height: 3.4em;
+  opacity: 1;
+}
+.wtype {
+  color: var(--mut);
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* The picture that follows the cursor: no frame, 12 px corners. */
+.w-pic {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 360px;
+  height: 225px;
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.85;
+  transition:
+    opacity 0.3s,
+    scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.w-pic.on {
+  opacity: 1;
+  scale: 1;
+}
+.w-pic img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
-  transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.card:hover img {
-  transform: scale(1.08);
+/* Sanadak has no picture: its three numbers, large, follow instead. */
+.w-pic:has(.w-nums) {
+  overflow: visible;
+  display: grid;
+  place-items: center;
 }
-.card .tx {
-  padding: 22px 26px 26px;
+.w-nums {
+  margin: 0;
+  white-space: nowrap;
+  font: 700 clamp(22px, 2.4vw, 32px) / 1.3 var(--font-display);
+  color: var(--paper);
+  text-shadow:
+    0 0 12px var(--ink),
+    0 0 24px var(--ink);
 }
-.card .c {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--hue);
+.w-nums .num {
+  color: var(--teal);
 }
-.card h3 {
-  font-size: clamp(26px, 3vw, 34px);
-  margin: 4px 0 8px;
-  line-height: 1.4;
+/* Reduced motion: still, beside the list, by the hovered row. */
+.w-pic.still {
+  position: absolute;
+  inset-inline-end: clamp(16px, 5vw, 72px);
+  left: auto;
+  transform: none;
+  scale: 1;
 }
-.card p {
+[dir="ltr"] .w-pic.still {
+  right: clamp(16px, 5vw, 72px);
+}
+/* Phone: a row opens in place. */
+.wopen {
+  display: grid;
+  gap: 10px;
+  padding: 0 0 18px;
+  animation: fade-in 0.3s ease-out;
+}
+.wopen-pic {
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+.wopen-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.wopen p {
   margin: 0;
   color: #c9c4ba;
   font-size: 15px;
 }
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(400px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--hue) 22%, transparent), transparent 60%);
-  pointer-events: none;
-  z-index: 1;
-}
-/* The whole card is a button; its own links sit above it. */
-.card-open {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  border-radius: 28px;
-}
-.card .acts {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-}
-.card .acts a,
-.card .acts .as-link {
-  display: inline-flex;
-  margin-top: 16px;
-  color: var(--hue);
-  font: 600 15px var(--font-sans);
-  text-decoration: none;
-  min-height: 44px;
-  align-items: center;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-.csb {
-  display: inline-flex;
-  margin-top: 16px;
-  min-height: 44px;
-  align-items: center;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--hue);
-  background: transparent;
-  color: var(--paper);
-  font: 600 14px var(--font-sans);
-  cursor: pointer;
-}
-.csb:hover {
-  background: var(--hue);
-  color: var(--ink);
+@media (max-width: 760px) {
+  .wrow {
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+  }
+  .wtype {
+    grid-column: 2;
+    white-space: normal;
+  }
 }
 .sanad {
   aspect-ratio: 16 / 10;
@@ -1318,43 +1357,6 @@ section[tabindex="-1"]:focus {
   font-size: 13px;
   color: var(--mut);
 }
-.arrows {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-}
-.arrows > button:not(.filter-chip) {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--paper);
-  font-size: 20px;
-  cursor: pointer;
-}
-.arrows > button:not(.filter-chip):hover {
-  background: #ffffff14;
-}
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--gold);
-  background: #e2b04a1a;
-  color: var(--paper);
-  font: 14px var(--font-sans);
-  cursor: pointer;
-}
-.filter-chip b {
-  color: var(--gold);
-}
-
 /* ── Case study (src/components/CaseStudy.tsx) ── */
 .cs-dialog {
   max-width: min(92vw, 720px);
@@ -1878,8 +1880,7 @@ section[tabindex="-1"]:focus {
   height: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  .cert,
-  .card {
+  .cert {
     opacity: 1;
     translate: 0 0;
   }

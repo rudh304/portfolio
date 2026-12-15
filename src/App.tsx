@@ -10,7 +10,7 @@ import { SanaSpark } from "./components/SanaSpark";
 import { DataSection, GoldenPoints } from "./components/Story";
 import { TopBar } from "./components/TopBar";
 import { SkillsOrbit } from "./components/SkillsOrbit";
-import { WorkGallery } from "./components/WorkGallery";
+import { WorkList } from "./components/WorkList";
 import { WorkModal } from "./components/WorkModal";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
@@ -32,7 +32,7 @@ export default function App() {
         <Hero />
         <GoldenPoints />
         <DataSection />
-        <WorkGallery />
+        <WorkList />
         <SkillsOrbit />
         <Credentials />
         <Contact />

@@ -132,21 +132,17 @@ export const en: Dict = {
   work: {
     code: "SELECT * FROM works → ",
     title: "Work",
-    next: "Next",
-    prev: "Previous",
-    rail: "Works gallery: swipe or use the arrow keys",
+    all: "All",
+    filters: "Filter the works",
     openWork: "Open the work →",
-    openViewer: "Open the viewer →",
     viewerFor: "Open the viewer: ",
-    caseStudy: "Read the case study",
-    showing: "Showing: ",
-    showAll: "Show all",
+    caseStudy: "Case study",
     cover: {
       weeks: "weeks",
       sar: "SAR",
       risks: "risks",
     },
-    scene: "Faint colored dust drifts behind the works gallery.",
+    scene: "Faint colored dust drifts behind the list of works.",
   },
   works: {
     "ai-journey": {

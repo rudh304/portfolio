@@ -7,7 +7,7 @@
 // It writes beside itself, as text on the page (paper, with an ink shadow, no bubble):
 //   • a welcome 2 s after the intro: «هل أعرّفك على أعمالها؟» (gone after 6 s or the first scroll)
 //   • the tour: it flies to each section (4 s each) and writes that section's line; any scroll, key or touch stops it
-//   • a hint: after 6 s on the rose farms or Rasin work, it flies beside it: «تبي أعرّفك على اكتشافه؟» (twice per
+//   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «تبي أعرّفك على اكتشافه؟» (twice per
 //     session at most, never during the tour, never again once closed)
 // Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
 
@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { usePage } from "../lib/page";
 import { openSana, closeSana, setTourStep, sparkPos, useSana, type Point } from "../lib/sana";
-import { REVEAL, useScene, useStage } from "../lib/scene";
+import { REVEAL, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
 import { Spark, type SparkState } from "./Spark";
 
@@ -23,7 +23,6 @@ const TOUR = ["hero", "gold", "data", "work", "skills", "certs", "contact"] as c
 const STEP_MS = 4000;
 const HINT_WORKS = ["taif-rose", "rasin-center"] as const;
 type HintWork = (typeof HINT_WORKS)[number];
-const HINT_MS = 6000;
 const HINT_MAX = 2;
 const HINT_COUNT = "sana-hint-count";
 const HINT_OFF = "sana-hint-off";
@@ -82,7 +81,6 @@ export function SanaSpark() {
   const { s, dir } = useLang();
   const { open, tour, anchor } = useSana();
   const stage = useStage();
-  const scene = useScene();
   const { scrollTo } = usePage();
   const [state, setState] = useState<SparkState>("calm");
   const [near, setNear] = useState(false);
@@ -266,39 +264,21 @@ export function SanaSpark() {
     };
   }, [touring]);
 
-  // The hint: the rose farms or Rasin work mostly on screen for 6 s.
+  // The hint: 6 s on the rose farms or Rasin in the works list (hovered, or opened on a phone).
   useEffect(() => {
-    if (scene !== "work" || touring || open || say?.kind === "hint") return;
-    if (hintShown.current >= HINT_MAX || readStore("session", HINT_OFF) === "1") return;
-    const timers = new Map<HintWork, ReturnType<typeof setTimeout>>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const id = (e.target as HTMLElement).dataset.work as HintWork;
-          clearTimeout(timers.get(id));
-          if (e.isIntersecting)
-            timers.set(id, setTimeout(() => {
-              if (document.querySelector("dialog[open]")) return;
-              hintShown.current += 1;
-              writeStore("session", HINT_COUNT, String(hintShown.current));
-              const name = e.target.querySelector("[data-name]") ?? e.target;
-              fixed.current = mode() === "follow" ? besideText(name, rtl) : null;
-              setSay({ kind: "hint", text: s.sana.hint, work: id });
-            }, HINT_MS));
-        }
-      },
-      { threshold: 0.6 },
-    );
-    HINT_WORKS.forEach((id) => {
-      const el = document.querySelector(`[data-work="${id}"]`);
-      if (el) io.observe(el);
-    });
-    return () => {
-      io.disconnect();
-      timers.forEach(clearTimeout);
+    const on = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail as HintWork;
+      if (!HINT_WORKS.includes(id) || tour !== null || open || say?.kind === "hint" || document.querySelector("dialog[open]")) return;
+      if (hintShown.current >= HINT_MAX || readStore("session", HINT_OFF) === "1") return;
+      hintShown.current += 1;
+      writeStore("session", HINT_COUNT, String(hintShown.current));
+      fixed.current = mode() === "follow" ? besideText(document.querySelector(`[data-work="${id}"] [data-name]`), rtl) : null;
+      setSay({ kind: "hint", text: s.sana.hint, work: id });
     };
+    addEventListener("sana-dwell", on);
+    return () => removeEventListener("sana-dwell", on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, touring, open, say?.kind]);
+  }, [tour, open, say?.kind, rtl, s]);
 
   // A hint leaves with the tour or the conversation, or after a while.
   useEffect(() => {
