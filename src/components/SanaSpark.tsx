@@ -4,26 +4,23 @@
 //   it moves aside to the nearest empty space.
 //   Phone (and touch screens): rests at the end of the bottom strip, floating gently up and down.
 //   Reduced motion: still, in the corner.
+// (The tour has its own caption bar: src/components/SanaTour.tsx.)
 // It writes beside itself, as text on the page (paper, with an ink shadow, no bubble):
 //   • a welcome, only while the visitor is in the hero, 2 s after the site has appeared: «هل أعرّفك على أعمالها؟»
 //     (gone after 6 s, the first scroll, or leaving the hero)
 // On phones these words sit above the spark, or under the top bar, wherever no text or label lies; the welcome
 // is simply left out when neither place is free.
-//   • the tour: it flies to each section (4 s each) and writes that section's line; any scroll, key or touch stops it
 //   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «هل أعرّفك على ما يكشفه هذا العمل؟» (twice per
 //     session at most, never during the tour, never again once closed)
 // Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { usePage } from "../lib/page";
-import { openSana, closeSana, setTourStep, sparkPos, useSana, type Point } from "../lib/sana";
+import { openSana, closeSana, sparkPos, useSana, type Point } from "../lib/sana";
 import { REVEAL, useScene, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
 import { Spark, type SparkState } from "./Spark";
 
-const TOUR = ["hero", "gold", "data", "work", "skills", "certs", "contact"] as const;
-const STEP_MS = 4000;
 const HINT_WORKS = ["taif-rose", "rasin-center"] as const;
 type HintWork = (typeof HINT_WORKS)[number];
 const HINT_MAX = 2;
@@ -34,7 +31,7 @@ const EASE = 0.08;
 const NEAR = 48;
 const OFFSET = 28;
 
-type Say = { kind: "hello" | "tour" | "hint"; text: string; work?: HintWork; step?: number } | null;
+type Say = { kind: "hello" | "hint"; text: string; work?: HintWork } | null;
 
 /** True when visible text lies under the box around a point. */
 function textUnder(p: Point, r = 16): boolean {
@@ -84,7 +81,6 @@ export function SanaSpark() {
   const { s, dir } = useLang();
   const { open, tour, anchor } = useSana();
   const stage = useStage();
-  const { scrollTo } = usePage();
   const [state, setState] = useState<SparkState>("calm");
   const [near, setNear] = useState(false);
   const scene = useScene();
@@ -92,7 +88,7 @@ export function SanaSpark() {
   const btn = useRef<HTMLButtonElement>(null);
   const sayRef = useRef<HTMLDivElement>(null);
   const cur = useRef<Point>({ x: -100, y: -100 });
-  const fixed = useRef<Point | null>(null); // a place to fly to and stay (conversation, tour, hint)
+  const fixed = useRef<Point | null>(null); // a place to fly to and stay (conversation, hint)
   const hintShown = useRef(Number(readStore("session", HINT_COUNT) ?? 0));
   const shown = stage >= REVEAL.spark;
   const rtl = dir === "rtl";
@@ -240,44 +236,6 @@ export function SanaSpark() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, inHero]);
 
-  // The tour: scroll to the section, then fly beside its title and write its line.
-  useEffect(() => {
-    if (tour === null) {
-      setSay((x) => (x?.kind === "tour" ? null : x));
-      if (!open) fixed.current = null;
-      return;
-    }
-    const id = TOUR[tour];
-    scrollTo(id);
-    const land = setTimeout(() => {
-      const title = document.querySelector(id === "hero" ? "#hero .name" : id === "data" ? "#data .big" : `#${id} h2`);
-      fixed.current = mode() === "follow" ? besideText(title, rtl) : null;
-      setSay({ kind: "tour", text: s.tour.steps[id], step: tour });
-    }, 700);
-    const next = setTimeout(() => setTourStep(tour + 1 < TOUR.length ? tour + 1 : null), STEP_MS);
-    return () => {
-      clearTimeout(land);
-      clearTimeout(next);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tour]);
-
-  // Any scroll, key or touch from the visitor stops the tour (its own scrolling fires none of these).
-  const touring = tour !== null;
-  useEffect(() => {
-    if (!touring) return;
-    const stop = () => setTourStep(null);
-    const opts = { passive: true } as const;
-    addEventListener("wheel", stop, opts);
-    addEventListener("touchstart", stop, opts);
-    addEventListener("keydown", stop);
-    return () => {
-      removeEventListener("wheel", stop);
-      removeEventListener("touchstart", stop);
-      removeEventListener("keydown", stop);
-    };
-  }, [touring]);
-
   // The hint: 6 s on the rose farms or Rasin in the works list (hovered, or opened on a phone).
   useEffect(() => {
     const on = (e: Event) => {
@@ -366,14 +324,6 @@ export function SanaSpark() {
             </button>
           ) : (
             <p>{say.text}</p>
-          )}
-          {say.kind === "tour" && (
-            <p className="say-links">
-              <span className="num">{(say.step ?? 0) + 1}/{TOUR.length}</span> ·{" "}
-              <button type="button" className="tl gold" onClick={() => setTourStep(null)}>
-                {s.tour.stop}
-              </button>
-            </p>
           )}
           {say.kind === "hint" && (
             <p className="say-links">
