@@ -273,7 +273,17 @@ export const SECTIONS: { id: string; name: Bi; keywords: string[] }[] = [
 export const SANA = {
   name: { ar: "سَنا", en: "Sana" },
   line: fromCopy((d) => d.sana.line),
-  aliases: ["سنا", "sana", "من انتي", "من انت", "مين انتي", "مين انت", "who are you", "your name", "اسمك"],
+  // Who she is, why her name, where the idea came from (intent about_sana). MSA, dialect and English.
+  aliases: [
+    "سنا", "sana", "من انتي", "من انت", "مين انتي", "مين انت", "اسمك", "ليش اسمك", "ليه اسمك", "لماذا اسمك", "معنى اسمك",
+    "وش فكرتك", "ما فكرتك", "فكرتك", "من وين جات الفكره", "من اين جاءت الفكره", "من وين جت الفكره", "وش قصتك", "ما قصتك",
+    "who are you", "your name", "why sana", "why the name", "what are you", "your idea", "where did the idea",
+  ],
+  /** Her answer about herself: inspired by (never part of) the Crown Prince's directive; she understands dialect. */
+  about: {
+    ar: "أنا سَنا، وكيل ملف رغد. اسمي من سَنا البرق، أي لمعانه، لأني ومضة تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
+    en: "I'm Sana, the agent of Raghd's portfolio. My name comes from “sana al-barq”, the gleam of lightning, because I'm a flash that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
+  },
 };
 
 /**

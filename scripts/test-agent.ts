@@ -30,7 +30,7 @@ const CHECKS: Check[] = [
   // v3 additions: case study and Sana herself
   { q: "ماذا اكتشفت في مبيعات الورد؟", intent: "case_study", card: "taif-rose" },
   { q: "وش طلع معها في سجل مخاطر رصين؟", intent: "case_study", card: "rasin-center" },
-  { q: "من أنتِ؟", intent: "sana" },
+  { q: "من أنتِ؟", intent: "about_sana" },
   { q: "What did she find in the rose sales?", intent: "case_study", card: "taif-rose", lang: "en" },
 ];
 

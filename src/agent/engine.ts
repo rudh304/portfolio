@@ -62,21 +62,16 @@ const INTENTS: Intent[] = [
     weight: 0.6,
     answer: ({ lang }) => ({
       text: lang === "ar"
-        ? `أهلًا بك! ${SANA.line.ar} اسألني عن ${PROFILE.name.ar}: نقاط قوتها أو أعمالها، أو اطلب مني فتح أي قسم.`
-        : `Hi! ${SANA.line.en} Ask me about ${PROFILE.name.en}: her strengths or her work, or ask me to open any section.`,
+        ? `أهلًا بك! ${SANA.line.ar} اسألني بالفصحى أو باللهجة عن ${PROFILE.name.ar}: نقاط قوتها أو أعمالها، أو اطلب مني فتح أي قسم.`
+        : `Hi! ${SANA.line.en} Ask me, in English or Arabic (dialect too), about ${PROFILE.name.en}: her strengths or her work, or ask me to open any section.`,
       projectIds: [], actions: [],
     }),
   },
   {
-    id: "sana",
+    id: "about_sana",
     keywords: SANA.aliases,
     weight: 2,
-    answer: ({ lang }) => ({
-      text: lang === "ar"
-        ? `${SANA.line.ar} أعرف ملف ${PROFILE.name.ar} كاملًا، وأجيب منه وحده: أعمالها ومهاراتها وشهاداتها وطرق التواصل معها.`
-        : `${SANA.line.en} I know ${PROFILE.name.en}'s portfolio and answer only from it: her work, skills, certificates, and how to reach her.`,
-      projectIds: [], actions: [],
-    }),
+    answer: ({ lang }) => ({ text: L(SANA.about, lang), projectIds: [], actions: [] }),
   },
   {
     id: "thanks",
@@ -267,7 +262,7 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   }
 
   // Strong non-entity intents win outright (CV, contact, COOP, why-hire, certificates…).
-  const entityFree = ["sana", "logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
+  const entityFree = ["about_sana", "logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
   if (top.s >= 1 && entityFree.includes(top.i.id) && !(ents.projects.length && top.i.id !== "strengths")) {
     return reply(top.i.answer(ctx), top.i.id);
   }

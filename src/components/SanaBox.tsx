@@ -99,6 +99,7 @@ export function SanaBox({ visible = true }: { visible?: boolean }) {
           )}
         </span>
       </label>
+      <p className="inspired">{s.sana.inspired}</p>
       <form onSubmit={onSubmit}>
         <input
           id="sana-q"

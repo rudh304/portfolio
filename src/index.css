@@ -587,6 +587,12 @@ body.intro .bottom-nav {
   color: #d9d4ca;
   font-weight: 400;
 }
+.inspired {
+  margin: 6px 0 0;
+  color: #9aa3ad;
+  font-size: 13px;
+  line-height: 1.7;
+}
 .ask label b {
   color: var(--teal);
   font-weight: 800;
