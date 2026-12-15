@@ -492,14 +492,14 @@ export const en: Dict = {
         title: "AI Fundamentals",
         body: "SDAIA, as part of the One Million Saudis in AI initiative.",
         link: "View certificate →",
-        previewAlt: "SDAIA certificate for the AI Fundamentals course, awarded to Raghad Nasser Shuqayr Alotaibi on 25 September 2025.",
+        previewAlt: "SDAIA Artificial Intelligence Fundamentals certificate",
       },
       datasci: {
         small: "Certificate of completion · 12 training hours · 2026",
         title: "Introduction to Data Science",
         body: "Beyond AI Initiative, Center of Advanced Studies in AI (Thakaa), King Saud University.",
         link: "View certificate →",
-        previewAlt: "Certificate of completion for the Introduction to Data Science program (12 training hours) from the Center of Advanced Studies in AI (Thakaa) at King Saud University, Beyond AI Initiative, awarded to Raghd Nasser Shuqayr Almrshdi.",
+        previewAlt: "Introduction to Data Science certificate, Beyond AI Initiative, King Saud University",
       },
       bi: {
         small: "Workshop · 11/2024",
