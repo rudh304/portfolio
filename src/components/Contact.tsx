@@ -26,6 +26,7 @@ export function Contact() {
           {s.contact.cv} <span>PDF</span>
         </a>
       </div>
+      <div className="scene-slot" aria-hidden="true" />
     </section>
   );
 }

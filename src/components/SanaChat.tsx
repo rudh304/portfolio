@@ -19,7 +19,7 @@ import { useLang } from "../lib/i18n";
 import { filterLabel, usePage } from "../lib/page";
 import { closeSana, openSana, startTour, takePending, useSana } from "../lib/sana";
 import { readStore, writeStore } from "../lib/storage";
-import { canListen, listen, speak, stopSpeaking, useVoices, voiceFor } from "../lib/voice";
+import { canListen, listen } from "../lib/voice";
 import { NAV_IDS } from "./TopBar";
 import { Spark } from "./Spark";
 import { WorkImage } from "./WorkImage";
@@ -92,7 +92,6 @@ export function SanaChat() {
   const [fresh, setFresh] = useState<number | null>(null); // the answer being typed in
   const [listening, setListening] = useState(false);
   const [micNote, setMicNote] = useState(false);
-  const [speaking, setSpeaking] = useState<number | null>(null);
   const [box, setBox] = useState<{ left: number; top: number; maxH: number } | null>(null);
   const [peek, setPeek] = useState<Peek>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -100,7 +99,6 @@ export function SanaChat() {
   const nextId = useRef(Math.max(0, ...msgs.map((m) => m.id)) + 1);
   const stopMic = useRef<() => void>(() => {});
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useVoices();
 
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -260,8 +258,6 @@ export function SanaChat() {
   };
 
   const newChat = () => {
-    stopSpeaking();
-    setSpeaking(null);
     setMsgs([]);
     inputRef.current?.focus();
   };
@@ -277,14 +273,6 @@ export function SanaChat() {
       setListening(false);
       inputRef.current?.focus();
     });
-  };
-
-  const readAloud = (id: number, text: string, l: "ar" | "en") => {
-    if (speaking === id) {
-      stopSpeaking();
-      return setSpeaking(null);
-    }
-    if (speak(text, l, () => setSpeaking((x) => (x === id ? null : x)))) setSpeaking(id);
   };
 
   const onSubmit = (e: FormEvent) => {
@@ -343,7 +331,6 @@ export function SanaChat() {
             const r = m.kind === "reply" ? m.reply : m.result;
             const actions = m.kind === "match" ? m.result.actions : m.reply.auto ? [] : m.reply.actions;
             const follow = m.kind === "reply" && m.id === last ? m.reply.followUps : [];
-            const hasVoice = !!voiceFor(r.lang);
             return (
               <div key={m.id} className={"sc-ans" + old + (m.id === fresh ? " flash" : "")} dir={r.lang === "ar" ? "rtl" : "ltr"} lang={r.lang}>
                 <p className="txt">
@@ -355,13 +342,8 @@ export function SanaChat() {
                   </p>
                 )}
                 {r.projectIds.length > 0 && <WorkLinks ids={r.projectIds} onOpen={(id) => doAction({ type: "open", projectId: id }, m.id)} onPeek={setPeek} />}
-                {(actions.length > 0 || hasVoice) && (
-                  <Dots
-                    items={[
-                      ...actions.map((a, i) => ({ key: `a${i}`, label: label(a), cls: "gold", onClick: () => doAction(a, m.id) })),
-                      ...(hasVoice ? [{ key: "read", label: speaking === m.id ? s.sana.stopReading : s.sana.readAloud, onClick: () => readAloud(m.id, r.text, r.lang) }] : []),
-                    ]}
-                  />
+                {actions.length > 0 && (
+                  <Dots items={actions.map((a, i) => ({ key: `a${i}`, label: label(a), cls: "gold", onClick: () => doAction(a, m.id) }))} />
                 )}
                 {follow.length > 0 && <Dots items={follow.map((q) => ({ key: q, label: q, onClick: () => submit(q) }))} />}
               </div>

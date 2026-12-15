@@ -141,6 +141,7 @@ body:has(dialog[open]) {
 .sec {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   padding: 96px clamp(16px, 5vw, 72px);
   display: flex;
   flex-direction: column;
@@ -400,6 +401,7 @@ body.intro .bottom-nav {
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100svh;
   z-index: 0;
   pointer-events: none;
 }
@@ -610,10 +612,58 @@ body.intro .bottom-nav {
     transform: translateY(8px);
   }
 }
+/* The drawing's own place on phones (see below); none on wider screens. */
+.scene-slot {
+  display: none;
+}
+/* Phones: scene sections (hero, golden points, data, contact) start with their text just under the top bar, then
+   leave an empty place for the drawing (.scene-slot, at least 300 px) that ends above the bottom strip. The
+   particle field draws inside that place only (ParticleField.tsx). Too little room: the section grows. */
 @media (max-width: 760px) {
+  .sec {
+    padding-top: 12px;
+    padding-bottom: 64px; /* the bottom strip (56) + 8 */
+  }
+  .sec h2 {
+    line-height: 1.2;
+    margin: 0.1em 0 0.15em;
+  }
+  .big {
+    font-size: 64px;
+  }
+  .hero,
+  .sec-gold,
+  .sec-data,
+  .sec-contact {
+    justify-content: flex-start;
+    /* Reached from the bars, a section starts under the top bar (72 px): its own height fits what is left. */
+    min-height: calc(100vh - 72px);
+    min-height: calc(100svh - 72px);
+  }
   .hero {
-    justify-content: flex-end;
-    padding-bottom: 110px;
+    padding-top: 88px; /* at the top of the page, under the top bar */
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  .scene-slot {
+    display: block;
+    flex: 1 0 300px;
+    align-self: stretch; /* full width even where the section aligns its text to the start */
+    min-height: 300px;
+    margin-top: 10px;
+  }
+  .hint {
+    display: none;
+  }
+  /* Field names under the columns: smaller so whole words fit their column; a word breaks only if it cannot. */
+  #labels span.data {
+    font-size: 10px;
+    overflow-wrap: break-word;
+  }
+  /* The top bar stays one line (name and «اسأل سَنا» never wrap). */
+  .topbar .brand span,
+  .ask-btn {
+    white-space: nowrap;
   }
 }
 

@@ -15,7 +15,7 @@ export const ar = {
       contact: "تواصل",
     },
     // Bottom strip on phones: shorter where the full name would be cut.
-    short: { gold: "الذهبية" },
+    short: { gold: "الذهبية", certs: "الشهادات" },
     home: "الواجهة",
     primary: "التنقل الرئيسي",
     sectionMap: "خريطة الأقسام",
@@ -76,8 +76,6 @@ export const ar = {
     writeHer: "راسلها",
     openCase: "افتح دراسة الحالة",
     open: "افتح",
-    readAloud: "اقرئي الإجابة",
-    stopReading: "أوقفي القراءة",
     mic: "تحدّث بدل الكتابة",
     micStop: "إيقاف الاستماع",
     micNote: "عند استخدام الصوت قد يعالج متصفحك الصوت عبر خدمته.",

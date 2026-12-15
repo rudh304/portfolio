@@ -132,6 +132,7 @@ export function Hero() {
           <a className="btn" href="#contact">{s.hero.ctaContact}</a>
         </div>
       </div>
+      <div className="scene-slot" aria-hidden="true" />
       <p className="sr-only">{s.hero.scene}</p>
       <div className={scene === "hero" && stage >= REVEAL.spark ? "hint" : "hint off"} aria-hidden="true">{touch ? s.hero.hintTouch : s.hero.hint}</div>
     </section>

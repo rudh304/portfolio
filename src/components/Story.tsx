@@ -1,5 +1,6 @@
 // «النقاط الذهبية» and «البيانات»: text sections over the particle scenes (src/components/ParticleField.tsx).
-// Each carries a readable text alternative of what the canvas draws.
+// Each carries a readable text alternative of what the canvas draws. On phones the drawing has its own place
+// under the text (.scene-slot), so it never sits on the words.
 
 import { useEffect, useRef, useState } from "react";
 import { WORKS } from "../data/projects";
@@ -22,6 +23,7 @@ export function GoldenPoints() {
         <em>{s.gold.leadGold}</em>
         {s.gold.leadPost}
       </p>
+      <div className="scene-slot" aria-hidden="true" />
       <div className="sr-only">
         <p>{s.gold.scene}</p>
         <ul>
@@ -71,6 +73,7 @@ export function DataSection() {
       </p>
       <p className="lead rv">{s.data.lead}</p>
       <p className="rv note">{s.data.note}</p>
+      <div className="scene-slot" aria-hidden="true" />
       <div className="sr-only">
         <p>{s.data.scene}</p>
         <ul>
