@@ -225,7 +225,7 @@ export const JOB_SYNONYMS: Record<string, string[]> = {
   design: ["graphic design", "visual design", "تصميم جرافيك", "التصميم البصري", "canva", "كانفا"],
   presenting: ["presentation skills", "presentations", "presenting", "public speaking", "العروض التقديميه", "مهارات العرض", "مهارات التقديم", "الالقاء"],
   "learning-design": ["instructional design", "e learning", "elearning", "learning experience", "التصميم التعليمي", "التعليم الالكتروني"],
-  prompting: ["prompt engineering", "prompting", "chatgpt", "هندسه الاوامر"],
+  prompting: ["prompt engineering", "prompting", "ادوات الذكاء الاصطناعي", "AI tools", "هندسه الاوامر"],
 };
 
 /** Skills Raghd lists but has no portfolio project proving yet. */
@@ -284,7 +284,7 @@ export const BEYOND: BeyondSkill[] = [
   {
     id: "prompting",
     name: { ar: "التعامل مع الذكاء الاصطناعي وكتابة الأوامر", en: "AI prompting" },
-    aliases: ["برومبت", "prompt", "prompting", "هندسه الاوامر", "اوامر الذكاء", "chatgpt", "claude"],
+    aliases: ["برومبت", "prompt", "prompting", "هندسه الاوامر", "اوامر الذكاء", "ادوات الذكاء الاصطناعي", "AI tools"],
     evidence: [
       { ar: "بنت وكيل «بوصلة» للإرشاد الوظيفي.", en: "Built the Bosla career-guidance agent." },
       { ar: "شهادة مبادئ الذكاء الاصطناعي من سدايا (09/2025).", en: "SDAIA AI Fundamentals certificate (09/2025)." },
@@ -315,8 +315,8 @@ export const SANA = {
   ],
   /** Her answer about herself: inspired by (never part of) the Crown Prince's directive; she understands dialect. */
   about: {
-    ar: "أنا سَنا، وكيل ملف رغد. اسمي من سَنا البرق، أي لمعانه، لأني ومضة تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
-    en: "I'm Sana, the agent of Raghd's portfolio. My name comes from “sana al-barq”, the gleam of lightning, because I'm a flash that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
+    ar: "أنا سَنا، وكيل ملف رغد. اسمي «سَنا»، والسَّنا في لغتنا الضوء الساطع؛ يبدّد العتمة فيتبيّن به الطريق، وأنا ومضةٌ منه تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
+    en: "I'm Sana, the agent of Raghd's portfolio. My name is Sana. In Arabic, sana is a bright light that clears the dark so the path can be seen, and I am a small flash of it that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
   },
 };
 
@@ -353,6 +353,7 @@ export const PROFILE = {
   languages: { ar: "العربية (اللغة الأم) والإنجليزية (مستوى مهني).", en: "Arabic (native) and English (professional)." },
   certificates: [
     { ar: "مبادئ الذكاء الاصطناعي — سدايا، ضمن مبادرة مليون سعودي للذكاء الاصطناعي (09/2025)", en: "AI Fundamentals — SDAIA, part of the One Million Saudis in AI initiative (09/2025)" },
+    { ar: "مقدمة في علم البيانات — مبادرة Beyond AI، مركز الدراسات المتقدمة في الذكاء الاصطناعي (ذكاء) بجامعة الملك سعود (شهادة إتمام، 12 ساعة تدريبية، 2026)", en: "Introduction to Data Science — Beyond AI Initiative, Center of Advanced Studies in AI (Thakaa), King Saud University (certificate of completion, 12 training hours, 2026)" },
     { ar: "ورشة ذكاء الأعمال — جامعة الطائف (11/2024)", en: "Business Intelligence Workshop — Taif University (11/2024)" },
     { ar: "تطوع في SPE International منذ 2025: عضوة في لجنة كتابة المحتوى ولجنة التصميم", en: "Volunteer at SPE International since 2025: Content Writing and Design committees" },
     { ar: "تقديم فعالية تعريفية (10/2025): عرّفت طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية", en: "Hosted an introductory event (10/2025) presenting the MIS major to College of Business students" },

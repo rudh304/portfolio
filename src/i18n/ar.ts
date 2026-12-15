@@ -22,9 +22,9 @@ export const ar = {
     skipToContent: "تخطَّ إلى المحتوى",
   },
   // Lines typed by the intro (inside <p>…</p>), shortened from hero.tagline and hero.sub.
+  // Values typed by the intro's code (src/components/Intro.tsx); the name and major come from her profile.
   intro: {
-    tag: "في كل بيانات نقطة تغيّر القصة…",
-    sub: "من الرقم إلى المعنى…",
+    builds: ["منصات تفاعلية", "وكيل ذكي"],
   },
   hero: {
     tagline: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",
@@ -38,7 +38,7 @@ export const ar = {
     },
     available: "متاحة لتدريب تعاوني · يناير 2027",
     ctaWork: "استعرض الأعمال",
-    ctaContact: "تواصل معي",
+    ctaContact: "لنصنع شيئًا معًا",
     hint: "مرّر المؤشر فوق الوردة، ثم تابع للأسفل ↓",
     hintTouch: "المس الوردة وحرّك إصبعك، ثم تابع للأسفل ↓",
     scene: "خلف العنوان وردة من نقاط ملوّنة تتفتح باثنتي عشرة بتلة، إحداها ذهبية.",
@@ -49,7 +49,8 @@ export const ar = {
     lineName: "«سَنا»",
     // Inspired by, never part of: Sana belongs to no initiative or body.
     inspired: "قبل أن أكون ومضة، كنتُ فكرةً أشعلها توجيه سمو ولي العهد في 25 نوفمبر 2026: لكل مواطن ومقيم وزائر وكيلٌ ذكي.",
-    placeholder: "اسأل سَنا… مثلًا: ما أبرز أعمالها في البيانات؟",
+    ask: "اسألني… ▍",
+    label: "محادثة مع سَنا",
     send: "اسأل",
     chips: ["ما أبرز نقاط قوتها؟", "أرني لوحات البيانات", "ما المنصات التي بنتها؟"],
     goSection: "انتقل إلى",
@@ -79,8 +80,10 @@ export const ar = {
     micStop: "إيقاف الاستماع",
     micNote: "عند استخدام الصوت قد يعالج متصفحك الصوت عبر خدمته.",
     next: "اسأل أيضًا",
-    // Floating button and its bubbles
-    hint: "تبي أعرّفك على اكتشاف هذا العمل؟",
+    // Words the spark writes beside itself (no bubble)
+    hello: "هل أعرّفك على أعمالها؟",
+    helloQ: "اعرض كل أعمالها",
+    hint: "هل أعرّفك على ما يكشفه هذا العمل؟",
     hintYes: "نعم",
     hintClose: "إغلاق",
     hintQ: {
@@ -132,21 +135,17 @@ export const ar = {
   work: {
     code: "SELECT * FROM works → ",
     title: "الأعمال",
-    next: "التالي",
-    prev: "السابق",
-    rail: "معرض الأعمال: اسحب أو استخدم الأسهم",
+    all: "الكل",
+    filters: "تصفية الأعمال",
     openWork: "افتح العمل ←",
-    openViewer: "العارض داخل الموقع ←",
     viewerFor: "افتح العارض: ",
-    caseStudy: "اقرأ دراسة الحالة",
-    showing: "معروض: ",
-    showAll: "عرض الكل",
+    caseStudy: "دراسة الحالة",
     cover: {
       weeks: "أسبوعًا",
       sar: "ريال",
       risks: "مخاطر",
     },
-    scene: "غبار ملوّن خافت يطفو خلف معرض الأعمال.",
+    scene: "غبار ملوّن خافت يطفو خلف قائمة الأعمال.",
   },
   works: {
     "ai-journey": {
@@ -496,7 +495,14 @@ export const ar = {
         title: "مبادئ الذكاء الاصطناعي",
         body: "سدايا، ضمن مبادرة مليون سعودي للذكاء الاصطناعي.",
         link: "عرض الشهادة ←",
-        previewAlt: "شهادة اجتياز دورة مبادئ الذكاء الاصطناعي من سدايا باسم رغد ناصر شقير العتيبي، بتاريخ 25 سبتمبر 2025.",
+        previewAlt: "شهادة مبادئ الذكاء الاصطناعي من سدايا",
+      },
+      datasci: {
+        small: "شهادة إتمام · 12 ساعة تدريبية · 2026",
+        title: "مقدمة في علم البيانات",
+        body: "مبادرة Beyond AI، مركز الدراسات المتقدمة في الذكاء الاصطناعي (ذكاء) بجامعة الملك سعود.",
+        link: "عرض الشهادة ←",
+        previewAlt: "شهادة مقدمة في علم البيانات من مبادرة Beyond AI بجامعة الملك سعود",
       },
       bi: {
         small: "ورشة · 11/2024",

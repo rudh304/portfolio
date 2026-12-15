@@ -1,5 +1,5 @@
-// «الشهادات والتطوع»: four simple cards that rise in one after another (design/prototype-v3.html).
-// The SDAIA certificate links to its PDF with a first-page preview.
+// «الشهادات والتطوع»: five simple cards that rise in one after another (design/prototype-v3.html).
+// The SDAIA and data science certificates link to their PDFs with a first-page preview.
 
 import type { CSSProperties } from "react";
 import { CREDENTIALS } from "../data/certificates";

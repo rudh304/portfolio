@@ -273,11 +273,18 @@ const INTENTS: Intent[] = [
   },
   {
     id: "certificates",
-    keywords: ["شهادات", "شهاده", "certificate", "certification", "دورات", "دوره", "course", "سدايا", "sdaia"],
-    answer: ({ lang }) => ({
-      text: (lang === "ar" ? "شهاداتها ودوراتها:\n" : "Her certificates and training:\n") + PROFILE.certificates.map((c) => "• " + L(c, lang)).join("\n"),
-      projectIds: [], actions: [{ type: "scroll", target: "certs" }],
-    }),
+    keywords: ["شهادات", "شهاده", "certificate", "certification", "دورات", "دوره", "course", "سدايا", "sdaia", "beyond ai", "ذكاء جامعه الملك سعود"],
+    answer: ({ q, t, lang }) => {
+      // Asked about data science: that certificate first, then the rest.
+      const ds = ["علم البيانات", "علوم البيانات", "data science"].some((k) => hasKeyword(q, t, k));
+      const all = PROFILE.certificates.map((c) => "• " + L(c, lang)).join("\n");
+      return {
+        text: ds
+          ? (lang === "ar" ? `نعم، لديها شهادة «مقدمة في علم البيانات» من مبادرة Beyond AI بمركز الدراسات المتقدمة في الذكاء الاصطناعي (ذكاء) بجامعة الملك سعود: شهادة إتمام، 12 ساعة تدريبية، 2026.\n\nوشهاداتها كلها:\n` : `Yes. She has an Introduction to Data Science certificate from the Beyond AI Initiative at the Center of Advanced Studies in AI (Thakaa), King Saud University: a certificate of completion, 12 training hours, 2026.\n\nAll her certificates:\n`) + all
+          : (lang === "ar" ? "شهاداتها ودوراتها:\n" : "Her certificates and training:\n") + all,
+        projectIds: [], actions: [{ type: "scroll", target: "certs" }],
+      };
+    },
   },
   {
     id: "languages",

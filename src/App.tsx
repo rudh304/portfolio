@@ -5,12 +5,12 @@ import { Credentials } from "./components/Credentials";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
-import { SanaFab } from "./components/SanaFab";
-import { SanaPanel } from "./components/SanaPanel";
+import { SanaChat } from "./components/SanaChat";
+import { SanaSpark } from "./components/SanaSpark";
 import { DataSection, GoldenPoints } from "./components/Story";
 import { TopBar } from "./components/TopBar";
 import { SkillsOrbit } from "./components/SkillsOrbit";
-import { WorkGallery } from "./components/WorkGallery";
+import { WorkList } from "./components/WorkList";
 import { WorkModal } from "./components/WorkModal";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
@@ -32,7 +32,7 @@ export default function App() {
         <Hero />
         <GoldenPoints />
         <DataSection />
-        <WorkGallery />
+        <WorkList />
         <SkillsOrbit />
         <Credentials />
         <Contact />
@@ -40,8 +40,8 @@ export default function App() {
       <Footer />
       <WorkModal />
       <CaseStudyDialog />
-      <SanaFab />
-      <SanaPanel />
+      <SanaChat />
+      <SanaSpark />
       <Intro />
     </PageProvider>
   );

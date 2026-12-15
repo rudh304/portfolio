@@ -1,15 +1,16 @@
 // Which section is on screen ("scene"), shared by the particle field and the navigation.
 // Sections opt in with data-s="<scene>"; when one is ≥45% visible it becomes the scene and gets the
 // class "in" (which plays its entrance, see .rv in index.css). Also holds the intro's progress (src/components/
-// Intro.tsx): `stage` = how many of its code lines are typed, each one revealing a part of the hero, and `ready`
-// once the intro is over. Returning visitors this session and reduced motion start at the end.
+// Intro.tsx): once its code has gone, `stage` walks through REVEAL, showing the site part by part, and `ready`
+// once all of it is shown. Returning visitors this session and reduced motion start at the end.
 
 import { useEffect, useSyncExternalStore } from "react";
 import { readStore } from "./storage";
 
 export type Scene = "hero" | "gold" | "data" | "work" | "skills" | "certs" | "contact";
 
-/** Intro lines: name, main line, second line, rose, Sana, counters. */
+/** The order the site appears in after the intro (stage numbers). */
+export const REVEAL = { rose: 1, name: 2, lines: 3, stats: 4, bars: 5, spark: 6 } as const;
 export const STAGES = 6;
 export const INTRO_KEY = "intro-seen";
 
