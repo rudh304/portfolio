@@ -4,7 +4,8 @@
 //   description fades in under the name, and the work's picture (~360×225, 12 px corners, no frame) follows the
 //   cursor with soft easing, tilting with the motion and growing as it appears. Sanadak has no picture: its three
 //   numbers follow instead. Reduced motion: the picture moves without easing or tilt.
-//   Phone: a row opens in place (accordion): the picture at full width, the description, «افتح العمل» and
+//   Every row keeps room for the picture: names wrap onto two lines rather than reach into it.
+//   Below 900 px (and on touch screens): a row opens in place (accordion): the picture at full width, the description, «افتح العمل» and
 //   «دراسة الحالة» when there is one. No following picture.
 // Clicking a row opens the viewer (the case study is a tab there). Filters above: text links separated by «·»,
 // the chosen one in gold. Staying 6 s on the rose farms or Rasin tells Sana (event "sana-dwell", SanaSpark.tsx).
@@ -18,7 +19,7 @@ import { WorkImage } from "./WorkImage";
 
 const DWELL_MS = 6000;
 const PIC = [360, 225] as const;
-const PIC_SMALL = [280, 175] as const; // at 1024 and below 1100
+const PIC_SMALL = [240, 150] as const; // up to 1100 px (1024)
 const media = (q: string) => typeof matchMedia !== "undefined" && matchMedia(q).matches;
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -27,7 +28,7 @@ export function WorkList() {
   const { filter, setFilter, openWork, openCase } = usePage();
   const [hover, setHover] = useState<string | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
-  const [fine] = useState(() => media("(hover: hover) and (pointer: fine)") && !media("(max-width: 760px)"));
+  const [fine] = useState(() => media("(hover: hover) and (pointer: fine)") && !media("(max-width: 899px)"));
   const [still] = useState(() => media("(prefers-reduced-motion: reduce)"));
   const pic = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -155,7 +156,7 @@ export function WorkList() {
         ))}
       </p>
 
-      <ol ref={listRef} className={"wlist rv" + (hover ? " hovering" : "")} onMouseLeave={() => setHover(null)}>
+      <ol ref={listRef} className={"wlist rv" + (fine ? " follow" : "") + (hover ? " hovering" : "")} onMouseLeave={() => setHover(null)}>
         {shown.map((w) => {
           const tx = s.works[w.id as keyof typeof s.works];
           const n = WORKS.indexOf(w) + 1;

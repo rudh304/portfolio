@@ -1208,7 +1208,7 @@ section[tabindex="-1"]:focus {
 .wrow {
   width: 100%;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 18px;
   padding: 18px 0;
@@ -1229,7 +1229,7 @@ section[tabindex="-1"]:focus {
 .wname {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(32px, 5vw, 64px);
+  font-size: clamp(30px, 4vw, 64px);
   line-height: 1.3;
   transition:
     translate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -1243,6 +1243,19 @@ section[tabindex="-1"]:focus {
 [dir="rtl"] .wlist li.on .wname,
 [dir="rtl"] .wlist li.open .wname {
   translate: -18px 0;
+}
+/* With the following picture, every name and description stops short of the picture's space (its width plus
+   margins), wrapping onto a second line if needed, so the picture fits beside every row. */
+.wlist.follow {
+  --pic-room: 408px; /* 360 + 48 */
+}
+@media (max-width: 1100px) {
+  .wlist.follow {
+    --pic-room: 288px; /* 240 + 48 */
+  }
+}
+.wlist.follow .wmain {
+  max-width: calc(100% - var(--pic-room));
 }
 .wdesc {
   max-height: 0;
@@ -1269,7 +1282,7 @@ section[tabindex="-1"]:focus {
   top: 0;
   left: 0;
   z-index: 5;
-  width: 360px; /* 280×175 at 1024 (set by WorkList) */
+  width: 360px; /* 240×150 up to 1100 px (set by WorkList) */
   height: 225px;
   border-radius: 12px;
   overflow: hidden;
