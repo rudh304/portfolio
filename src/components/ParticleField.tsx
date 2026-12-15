@@ -6,6 +6,9 @@
 // The mouse pushes points away, a click (or a touch) bursts them (Sana's spark, not a dot, follows the cursor:
 // src/components/SanaSpark.tsx). The rose stays unseen until the intro has gone (it is the first thing to appear).
 // Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
+// Phones (< 760 px): the hero, golden points, data and contact scenes are laid out inside their section's
+// .scene-slot (an empty place under the text) and move with it as the page scrolls, so no point or label ever
+// sits on the text or under the bottom strip.
 // In English (LTR) the layout mirrors so the rose stays opposite the text. The rose and the golden points are
 // fitted into the space beside each section's text (measured with getBoundingClientRect), never over it.
 
@@ -82,6 +85,12 @@ export function ParticleField() {
     }));
     const mouse = { x: -999, y: -999 };
     const mob = () => w < 760;
+    // Phones: the scene's place on the page, and where it was when the scene was laid out.
+    const slot = { el: null as HTMLElement | null, top: 0 };
+    const SLOT_SCENES = new Set<Scene>(["hero", "gold", "data", "contact"]);
+    const labelsEl = () => document.getElementById("labels");
+    /** How far the slot has scrolled since the layout: the whole scene follows it. */
+    const shift = () => (slot.el ? slot.el.getBoundingClientRect().top - slot.top : 0);
 
     function rose(cxp: number, cyp: number, R: number) {
       P.forEach((p, i) => {
@@ -101,7 +110,52 @@ export function ParticleField() {
     function targets() {
       const { s, dir } = live.current;
       const items: Label[] = [];
-      if (scene === "hero" || scene === "contact") {
+      slot.el = mob() && SLOT_SCENES.has(scene) ? document.querySelector<HTMLElement>(`#${scene} .scene-slot`) : null;
+      const sr = slot.el?.getBoundingClientRect();
+      if (sr) slot.top = sr.top;
+      if (sr && (scene === "hero" || scene === "contact")) {
+        // Phone: the rose fills its place under the text, at full strength.
+        rose(sr.left + sr.width / 2, sr.top + sr.height / 2, (Math.min(sr.width, sr.height) / 2 - 6) / REACH);
+      } else if (sr && scene === "gold") {
+        // Phone: five rows inside the place, labels alternating sides, each label above its point and inside the
+        // place; the teal cluster in the middle.
+        cx.font = "600 14px 'Alexandria Variable', sans-serif";
+        const LABEL_H = 36, ABOVE = 26, top = sr.top + ABOVE + LABEL_H + 4, bottom = sr.bottom - 10;
+        const step = (bottom - top) / 4, c0 = sr.left + sr.width / 2, c1 = sr.top + sr.height / 2;
+        const sd = Math.min(sr.width, sr.height) * 0.1;
+        P.forEach((p, i) => {
+          if (i < 5) {
+            const half = cx.measureText(s.gold.labels[GOLDEN_IDS[i]]).width / 2 + 15;
+            const lo = sr.left + 6 + half, hi = sr.right - 6 - half;
+            p.tx = i % 2 === 0 ? hi : lo;
+            if (lo > hi) p.tx = c0;
+            p.ty = top + i * step;
+            p.c = GOLD; p.ts = 6; p.ta = 1;
+            items.push({ x: p.tx, y: p.ty, text: s.gold.labels[GOLDEN_IDS[i]], kind: "gold" });
+          } else {
+            p.tx = Math.max(sr.left + 4, Math.min(sr.right - 4, c0 + p.g1 * sd * 1.3));
+            p.ty = Math.max(sr.top + 4, Math.min(sr.bottom - 4, c1 + p.g2 * sd));
+            p.c = p.r1 < 0.5 ? TEAL : "#3ad1c4"; p.ts = 1.1; p.ta = 0.75;
+          }
+        });
+      } else if (sr && scene === "data") {
+        // Phone: five columns inside the place, their names (wrapped) under them, still inside it.
+        const LABELS = 100;
+        const x0 = sr.left + 2, x1 = sr.right - 2, base = sr.bottom - LABELS, top = sr.top + 8;
+        const B = FIELDS.length, col = (x1 - x0) / B, bw = col * 0.62, tot = FIELDS.reduce((a, f) => a + f.count, 0);
+        const max = Math.max(...FIELDS.map((f) => f.count));
+        let i = 0;
+        FIELDS.forEach((f, bi) => {
+          const n = bi === B - 1 ? N - i : Math.round((f.count / tot) * N), cxp = x1 - (bi + 0.5) * col, colH = ((base - top) * f.count) / max;
+          items.push({ x: cxp, y: base + 10, text: s.data.fields[f.id], kind: "data", count: f.count, width: col - 4 });
+          for (let j = 0; j < n && i < N; j++, i++) {
+            const p = P[i];
+            p.tx = cxp + (p.r1 - 0.5) * bw;
+            p.ty = base - p.r2 * colH;
+            p.c = f.color; p.ts = 1.1; p.ta = 0.9;
+          }
+        });
+      } else if (scene === "hero" || scene === "contact") {
         const m = mob(), contact = scene === "contact";
         let R = Math.min(w, h) * (m ? 0.3 : 0.36) * (contact ? 0.7 : 1);
         let c0 = m ? w * 0.5 : w * 0.28;
@@ -197,19 +251,28 @@ export function ParticleField() {
     }
 
     const snap = () => P.forEach((p) => { p.x = p.tx; p.y = p.ty; p.a = p.ta; p.s = p.ts; });
+    const moveLabels = (dy: number) => {
+      const l = labelsEl();
+      if (l) l.style.transform = dy ? `translateY(${dy}px)` : "";
+    };
     const draw = () => {
+      const dy = shift();
       cx.clearRect(0, 0, w, h);
       for (const p of P) {
         cx.globalAlpha = p.a; cx.fillStyle = p.c;
-        cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.283); cx.fill();
+        cx.beginPath(); cx.arc(p.x, p.y + dy, p.s, 0, 6.283); cx.fill();
       }
       cx.globalAlpha = 1;
+      moveLabels(dy);
     };
 
     function size() {
       dpr = Math.min(2, devicePixelRatio || 1);
       w = innerWidth; h = innerHeight;
       cv.width = w * dpr; cv.height = h * dpr;
+      // The drawing surface is exactly the visible screen (svh/vh in CSS is only the first guess).
+      cv.style.width = `${w}px`;
+      cv.style.height = `${h}px`;
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       targets();
       if (RM) { snap(); draw(); }
@@ -229,27 +292,30 @@ export function ParticleField() {
           });
         }
       }
+      const dy = shift();
       cx.clearRect(0, 0, w, h);
       for (const p of P) {
         let tx = p.tx, ty = p.ty;
         if (scene === "work" || scene === "certs") { tx += Math.sin(t * 0.004 + p.r2 * 20) * 30; ty += Math.cos(t * 0.005 + p.r1 * 20) * 30; }
         else { tx += Math.sin(t * 0.02 + p.r1 * 30) * 1.5; ty += Math.cos(t * 0.02 + p.r2 * 30) * 1.5; }
         p.vx += (tx - p.x) * p.k; p.vy += (ty - p.y) * p.k;
-        const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
-        if (d2 < 12000) { const f = ((12000 - d2) / 12000) * 2.2, d = Math.sqrt(d2) || 1; p.vx += (dx / d) * f; p.vy += (dy / d) * f; }
+        const ex = p.x - mouse.x, ey = p.y + dy - mouse.y, d2 = ex * ex + ey * ey;
+        if (d2 < 12000) { const f = ((12000 - d2) / 12000) * 2.2, d = Math.sqrt(d2) || 1; p.vx += (ex / d) * f; p.vy += (ey / d) * f; }
         p.vx *= 0.86; p.vy *= 0.86; p.x += p.vx; p.y += p.vy;
         p.s += (p.ts - p.s) * 0.06; p.a += (p.ta - p.a) * 0.05;
         cx.globalAlpha = p.a; cx.fillStyle = p.c;
-        cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.283); cx.fill();
+        cx.beginPath(); cx.arc(p.x, p.y + dy, p.s, 0, 6.283); cx.fill();
       }
       cx.globalAlpha = 1;
+      moveLabels(dy);
       raf = document.hidden ? 0 : requestAnimationFrame(frame);
     }
 
     function burst(x: number, y: number) {
       if (RM) return;
+      const sy = shift();
       for (const p of P) {
-        const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1;
+        const dx = p.x - x, dy = p.y + sy - y, d = Math.hypot(dx, dy) || 1;
         if (d < 170) { const f = ((170 - d) / 170) * 14; p.vx += (dx / d) * f; p.vy += (dy / d) * f; }
       }
     }
@@ -269,6 +335,8 @@ export function ParticleField() {
     });
     retarget.current = () => { targets(); if (RM) { snap(); draw(); } };
 
+    const onScroll = () => { if (RM && slot.el) draw(); };
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", size);
     addEventListener("pointermove", onMove);
     document.documentElement.addEventListener("pointerleave", onLeave);
@@ -285,6 +353,7 @@ export function ParticleField() {
       cancelAnimationFrame(raf);
       clearTimeout(tt);
       unsub();
+      removeEventListener("scroll", onScroll);
       removeEventListener("resize", size);
       removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
