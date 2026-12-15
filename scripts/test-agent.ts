@@ -1,4 +1,5 @@
-import { ask, SUGGESTIONS } from "../src/agent";
+import { ask, matchJob, SUGGESTIONS } from "../src/agent/engine";
+import type { Action } from "../src/agent/knowledge";
 
 // ── 1. Broad sample (printed for review) ───────────────────
 const qs = [
@@ -13,7 +14,7 @@ for (const q of qs){const r=ask(q); if(!r.confident) fallbacks++; console.log(`\
 console.log(`\n${qs.length} questions, ${fallbacks} honest fallbacks`);
 
 // ── 2. Checked: 5 in Modern Standard Arabic, 5 in Saudi dialect ──
-type Check = { q: string; intent: string; card?: string; lang?: "ar" | "en" };
+type Check = { q: string; intent: string; card?: string; lang?: "ar" | "en"; action?: Action["type"]; auto?: boolean };
 const CHECKS: Check[] = [
   // الفصحى
   { q: "ما أبرز نقاط قوتها؟", intent: "strengths" },
@@ -32,6 +33,26 @@ const CHECKS: Check[] = [
   { q: "وش طلع معها في سجل مخاطر رصين؟", intent: "case_study", card: "rasin-center" },
   { q: "من أنتِ؟", intent: "about_sana" },
   { q: "What did she find in the rose sales?", intent: "case_study", card: "taif-rose", lang: "en" },
+  // v4: Sana about herself — MSA, dialect, English
+  { q: "لماذا اسمك سَنا؟", intent: "about_sana" },
+  { q: "ليش اسمك سَنا؟", intent: "about_sana" },
+  { q: "وش فكرتك؟", intent: "about_sana" },
+  { q: "من وين جات الفكرة؟", intent: "about_sana" },
+  { q: "Who are you?", intent: "about_sana", lang: "en" },
+  { q: "Why Sana?", intent: "about_sana", lang: "en" },
+  // v4: tour, filter, copy and other direct actions (run at once)
+  { q: "خذني في جولة", intent: "tour", action: "tour", auto: true },
+  { q: "عرّفيني على الموقع", intent: "tour", action: "tour", auto: true },
+  { q: "Take me on a tour", intent: "tour", action: "tour", auto: true, lang: "en" },
+  { q: "أعمال Power BI فقط", intent: "filter", action: "filter", auto: true, card: "taif-rose" },
+  { q: "بس مشاريع الأمن", intent: "filter", action: "filter", auto: true, card: "rasin-center" },
+  { q: "Only Power BI work", intent: "filter", action: "filter", auto: true, card: "ai-journey", lang: "en" },
+  { q: "انسخ الإيميل", intent: "copy_email", action: "copy", auto: true },
+  { q: "Copy her email", intent: "copy_email", action: "copy", auto: true, lang: "en" },
+  { q: "عندي وصف وظيفة", intent: "jobmatch", action: "match", auto: true },
+  { q: "افتح بوصلة", intent: "open_work", action: "open", auto: true, card: "bosla" },
+  { q: "افتح دراسة حالة الورد", intent: "open_case", action: "case", auto: true, card: "taif-rose" },
+  { q: "كيف أتواصل معها؟", intent: "contact", action: "link", auto: false },
 ];
 
 // Replies must be in Modern Standard Arabic, and never use removed wording.
@@ -47,6 +68,9 @@ for (const c of CHECKS) {
   if (!r.confident) problems.push("fallback");
   if (c.card && !r.projectIds.includes(c.card)) problems.push(`missing card ${c.card}`);
   if (r.lang !== (c.lang ?? "ar")) problems.push(`replied in ${r.lang}`);
+  if (c.action && !r.actions.some((a) => a.type === c.action)) problems.push(`no ${c.action} action`);
+  if (c.auto !== undefined && r.auto !== c.auto) problems.push(`auto ${r.auto} ≠ ${c.auto}`);
+  if (r.followUps.length !== 2) problems.push(`${r.followUps.length} follow-ups`);
   const d = r.text.match(DIALECT);
   if (d) problems.push(`dialect word «${d[2]}» in reply`);
   if (REMOVED.test(r.text)) problems.push("removed wording in reply");
@@ -62,6 +86,73 @@ for (const q of [...qs, ...CHECKS.map((c) => c.q)]) {
     console.log(`✗ reply to «${q}» contains ${d ? `«${d[2]}»` : "removed wording"}`);
     failed++;
   }
+}
+
+// Sana about herself: «مستلهمة من», never part of any initiative or body; she understands dialect.
+for (const lang of ["ar", "en"] as const) {
+  const t = ask(lang === "ar" ? "من أنتِ؟" : "Who are you?").text;
+  const ok = lang === "ar"
+    ? /مستلهمة من/.test(t) && /اللهجة/.test(t) && !/(جزء من|تابعة|ضمن مبادرة)/.test(t)
+    : /inspired by/i.test(t) && /dialect/i.test(t) && !/(part of|belongs to|official)/i.test(t);
+  if (!ok) { console.log(`✗ about_sana (${lang}) wording`); failed++; }
+}
+
+// Every follow-up question is itself answered (no fallback).
+console.log("\n── follow-ups ──");
+const followUps = new Set<string>();
+for (const q of [...qs, ...CHECKS.map((c) => c.q)]) for (const f of ask(q).followUps) followUps.add(f);
+for (const f of followUps) {
+  const r = ask(f);
+  if (!r.confident) { console.log(`✗ follow-up «${f}» falls back`); failed++; }
+}
+console.log(`✓ ${followUps.size} follow-up questions checked`);
+
+// ── 3. Recruiter mode: three job descriptions ──
+console.log("\n── job matching ──");
+const JOBS: { name: string; lang: "ar" | "en"; text: string; skills: string[]; cards: string[] }[] = [
+  {
+    name: "Data analyst",
+    lang: "en",
+    text: `Data Analyst Intern. You will build dashboards in Power BI, prepare and clean data with Power Query, write DAX measures,
+      and maintain Excel reports for management. Strong data visualization and presentation skills are a plus. SQL is nice to have.`,
+    skills: ["powerbi", "powerquery", "dax", "excel", "dataviz", "presenting"],
+    cards: ["taif-rose", "ai-journey"],
+  },
+  {
+    name: "محلل نظم",
+    lang: "ar",
+    text: `مطلوب متدرب/ة محلل نظم: جمع المتطلبات من أصحاب المصلحة وتحليلها، ونمذجة العمليات بـ BPMN، ورسم مخططات UML وحالات الاستخدام،
+      وتصميم قواعد البيانات، والمشاركة في إدارة المشاريع وتقييم المخاطر.`,
+    skills: ["requirements", "bpmn", "uml", "database", "pm", "risk"],
+    cards: ["jarir-loyalty", "sanadak", "rasin-center"],
+  },
+  {
+    name: "Web developer",
+    lang: "en",
+    text: `Junior Front-end Web Developer: HTML, CSS and JavaScript, React is a plus. You will turn Figma designs into accessible,
+      responsive interfaces with a strong eye for UI/UX.`,
+    skills: ["web", "uiux"],
+    cards: ["under-the-light", "bi-order", "rasin-night"],
+  },
+];
+for (const j of JOBS) {
+  const m = matchJob(j.text, j.lang);
+  const ids = m.skills.map((x) => x.id);
+  const problems: string[] = [];
+  for (const k of j.skills) if (!ids.includes(k)) problems.push(`missing skill ${k}`);
+  for (const c of j.cards) if (!m.projectIds.includes(c)) problems.push(`missing card ${c}`);
+  if (/%|٪/.test(m.text)) problems.push("shows a percentage");
+  if (/\bsql\b/i.test(m.text)) problems.push("lists SQL (no published work)");
+  if (!m.actions.some((a) => a.type === "download") || !m.actions.some((a) => a.type === "link")) problems.push("no CV / email buttons");
+  if (m.lang === "ar" && DIALECT.test(m.text)) problems.push("dialect in reply");
+  console.log(`${problems.length ? "✗" : "✓"} ${j.name}: ${m.skills.map((x) => x.name).join(", ")} → ${m.projectIds.join(", ")}${problems.length ? "   ← " + problems.join("; ") : ""}`);
+  if (problems.length) failed++;
+}
+{
+  const m = matchJob("Barista needed for morning shifts, coffee preparation and customer service.", "en");
+  const ok = m.skills.length === 0 && m.field !== null && m.projectIds.length > 0 && /closest/.test(m.text);
+  console.log(`${ok ? "✓" : "✗"} no match → closest field: ${m.field} (${m.projectIds.join(", ")})`);
+  if (!ok) failed++;
 }
 
 console.log(failed ? `\n${failed} problem(s)` : `\n✓ all ${CHECKS.length} checked questions answered correctly, all Arabic replies in Modern Standard Arabic`);
