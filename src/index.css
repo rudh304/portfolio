@@ -661,8 +661,7 @@ body.intro .bottom-nav {
     overflow-wrap: break-word;
   }
   /* The top bar stays one line (name and «اسأل سَنا» never wrap). */
-  .topbar .brand span,
-  .ask-btn {
+  .topbar .brand span {
     white-space: nowrap;
   }
 }
@@ -828,7 +827,6 @@ body.intro .bottom-nav {
 .links-nav a.on {
   color: var(--gold);
 }
-.ask-btn,
 .lang-btn {
   display: inline-flex;
   align-items: center;
@@ -843,24 +841,13 @@ body.intro .bottom-nav {
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
-.ask-btn {
-  border-color: #00b3a455;
-}
-.ask-btn kbd {
-  font: 500 11px var(--font-mono);
-  color: var(--mut);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 1px 6px;
-}
 .lang-btn {
   font-family: var(--font-mono);
   min-width: 44px;
   justify-content: center;
 }
 @media (max-width: 760px) {
-  .links-nav,
-  .ask-btn kbd {
+  .links-nav {
     display: none;
   }
   .topbar nav {
@@ -868,6 +855,178 @@ body.intro .bottom-nav {
   }
   .topbar .brand span {
     font-size: 16px;
+  }
+}
+
+/* ── Sana's place in the hero (src/components/SanaHero.tsx): no box, no frame, no background ── */
+.sana-hero {
+  /* Above the counters that follow it, so the suggestions menu covers them. */
+  position: relative;
+  z-index: 3;
+  max-width: 640px;
+  margin-top: 22px;
+  display: grid;
+  gap: 4px;
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.6s,
+    translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sana-hero.on {
+  opacity: 1;
+  translate: 0 0;
+}
+.sh-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 400 20px / 1.6 var(--font-sans);
+  color: var(--paper);
+}
+.sh-line b {
+  color: var(--teal);
+  font-weight: 700;
+}
+.sh-inspired {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #9aa3ad;
+}
+.ask-line {
+  position: relative;
+}
+.ask-line.big .sc-form {
+  margin-top: 10px;
+}
+.ask-line.big .sc-form input {
+  min-height: 52px;
+  font-size: 18px;
+}
+.sc-sugg {
+  flex: none;
+  min-width: 32px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.sc-sugg.on,
+.sc-sugg:hover {
+  color: var(--paper);
+}
+/* The suggestions: plain text under the writing line, on ink (no border or frame). */
+.sugg-menu {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 24px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ink);
+  box-shadow: 0 18px 50px -12px #000;
+  animation: fade-in 0.2s ease-out;
+}
+.sugg-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sugg-menu li .tl {
+  display: block;
+  padding: 5px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-decoration: none;
+  color: #d9d4ca;
+}
+.sugg-menu li .tl:hover,
+.sugg-menu li .tl:focus-visible {
+  color: var(--paper);
+  text-decoration: underline;
+}
+.sm-title {
+  margin: 0 0 2px;
+  color: var(--mut);
+  font-size: 12px;
+}
+@media (max-width: 560px) {
+  .sugg-menu {
+    grid-template-columns: 1fr;
+  }
+}
+/* «خذني في جولة» stands out in gold; matching is a smaller link beside it. */
+.sh-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin: 12px 0 0;
+}
+.sh-tour {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 700 15px var(--font-sans);
+  cursor: pointer;
+}
+.sh-tour:hover {
+  filter: brightness(1.08);
+}
+.sh-match {
+  font-size: 14px;
+  color: #d9d4ca;
+}
+.sh-answer {
+  display: grid;
+  gap: 6px;
+}
+.sh-answer:not(:empty) {
+  margin-top: 12px;
+}
+.sh-answer .sc-ans .txt {
+  font-size: 16px;
+}
+.sh-full {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--mut);
+}
+@media (max-width: 760px) {
+  .sh-line {
+    font-size: 17px;
+    gap: 10px;
+  }
+  .sh-line .spark {
+    width: 28px;
+    height: 28px;
+  }
+  /* Phones: the inspiration line waits for the conversation, so the hero stays near one screen. */
+  .sh-inspired {
+    display: none;
+  }
+  .ask-line.big .sc-form input {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sana-hero {
+    opacity: 1;
+    translate: 0 0;
   }
 }
 

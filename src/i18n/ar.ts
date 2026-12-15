@@ -52,6 +52,14 @@ export const ar = {
     // Inspired by, never part of: Sana belongs to no initiative or body.
     inspired: "قبل أن أكون ومضة، كنتُ فكرةً أشعلها توجيه سمو ولي العهد في 25 نوفمبر 2026: لكل مواطن ومقيم وزائر وكيلٌ ذكي.",
     ask: "اسألني… ▍",
+    // Sana's place in the hero: the example question changes every 4 s.
+    prompts: ["اسألني… ما أبرز نقاط قوتها؟", "اسألني… أرني لوحات البيانات", "اسألني… ما المنصات التي بنتها؟"],
+    // Phones: the same, where the field is narrow (the English ones are shorter there).
+    promptsPhone: ["اسألني… ما أبرز نقاط قوتها؟", "اسألني… أرني لوحات البيانات", "اسألني… ما المنصات التي بنتها؟"],
+    suggest: "اقتراحات",
+    questions: "أسئلة",
+    shortcuts: "اختصارات",
+    fullChat: "المحادثة كاملة",
     label: "محادثة مع سَنا",
     send: "اسأل",
     chips: ["ما أبرز نقاط قوتها؟", "أرني لوحات البيانات", "ما المنصات التي بنتها؟"],
@@ -81,8 +89,6 @@ export const ar = {
     micNote: "عند استخدام الصوت قد يعالج متصفحك الصوت عبر خدمته.",
     next: "اسأل أيضًا",
     // Words the spark writes beside itself (no bubble)
-    hello: "هل أعرّفك على أعمالها؟",
-    helloQ: "اعرض كل أعمالها",
     hint: "هل أعرّفك على ما يكشفه هذا العمل؟",
     hintYes: "نعم",
     hintClose: "إغلاق",
