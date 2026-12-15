@@ -315,8 +315,8 @@ export const SANA = {
   ],
   /** Her answer about herself: inspired by (never part of) the Crown Prince's directive; she understands dialect. */
   about: {
-    ar: "أنا سَنا، وكيل ملف رغد. اسمي من سَنا البرق، أي لمعانه، لأني ومضة تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
-    en: "I'm Sana, the agent of Raghd's portfolio. My name comes from “sana al-barq”, the gleam of lightning, because I'm a flash that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
+    ar: "أنا سَنا، وكيل ملف رغد. اسمي «سَنا»، والسَّنا في لغتنا الضوء الساطع؛ يبدّد العتمة فيتبيّن به الطريق، وأنا ومضةٌ منه تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
+    en: "I'm Sana, the agent of Raghd's portfolio. My name is Sana. In Arabic, sana is a bright light that clears the dark so the path can be seen, and I am a small flash of it that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
   },
 };
 
