@@ -1269,21 +1269,17 @@ section[tabindex="-1"]:focus {
   top: 0;
   left: 0;
   z-index: 5;
-  width: 360px;
+  width: 360px; /* 280×175 at 1024 (set by WorkList) */
   height: 225px;
   border-radius: 12px;
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
-  scale: 0.85;
-  transition:
-    opacity 0.3s,
-    scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.3s;
   will-change: transform;
 }
 .w-pic.on {
   opacity: 1;
-  scale: 1;
 }
 .w-pic img {
   width: 100%;
@@ -1292,15 +1288,16 @@ section[tabindex="-1"]:focus {
   object-position: top;
 }
 /* Sanadak has no picture: its three numbers, large, follow instead. */
+/* (inside its box, so it is held to the same space as a picture) */
 .w-pic:has(.w-nums) {
-  overflow: visible;
   display: grid;
   place-items: center;
 }
 .w-nums {
   margin: 0;
-  white-space: nowrap;
-  font: 700 clamp(22px, 2.4vw, 32px) / 1.3 var(--font-display);
+  padding: 0 8px;
+  text-align: center;
+  font: 700 clamp(20px, 2vw, 28px) / 1.5 var(--font-display);
   color: var(--paper);
   text-shadow:
     0 0 12px var(--ink),
@@ -1309,16 +1306,9 @@ section[tabindex="-1"]:focus {
 .w-nums .num {
   color: var(--teal);
 }
-/* Reduced motion: still, beside the list, by the hovered row. */
-.w-pic.still {
-  position: absolute;
-  inset-inline-end: clamp(16px, 5vw, 72px);
-  left: auto;
-  transform: none;
-  scale: 1;
-}
-[dir="ltr"] .w-pic.still {
-  right: clamp(16px, 5vw, 72px);
+/* No room beside the name at this height: hidden rather than over text. */
+.w-pic.on.blocked {
+  opacity: 0;
 }
 /* Phone: a row opens in place. */
 .wopen {

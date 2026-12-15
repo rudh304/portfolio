@@ -7,7 +7,7 @@
 // It writes beside itself, as text on the page (paper, with an ink shadow, no bubble):
 //   • a welcome 2 s after the intro: «هل أعرّفك على أعمالها؟» (gone after 6 s or the first scroll)
 //   • the tour: it flies to each section (4 s each) and writes that section's line; any scroll, key or touch stops it
-//   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «تبي أعرّفك على اكتشافه؟» (twice per
+//   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «هل أعرّفك على ما يكشفه هذا العمل؟» (twice per
 //     session at most, never during the tour, never again once closed)
 // Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
 

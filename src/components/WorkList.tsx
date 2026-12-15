@@ -3,7 +3,7 @@
 //   Computer: on hover the name slides in a little and takes the work's colour, the other names fade to 35%, the
 //   description fades in under the name, and the work's picture (~360×225, 12 px corners, no frame) follows the
 //   cursor with soft easing, tilting with the motion and growing as it appears. Sanadak has no picture: its three
-//   numbers follow instead. Reduced motion: the picture stays still beside the list.
+//   numbers follow instead. Reduced motion: the picture moves without easing or tilt.
 //   Phone: a row opens in place (accordion): the picture at full width, the description, «افتح العمل» and
 //   «دراسة الحالة» when there is one. No following picture.
 // Clicking a row opens the viewer (the case study is a tab there). Filters above: text links separated by «·»,
@@ -17,8 +17,8 @@ import { filterLabel, matchesFilter, usePage } from "../lib/page";
 import { WorkImage } from "./WorkImage";
 
 const DWELL_MS = 6000;
-const PIC_W = 360;
-const PIC_H = 225;
+const PIC = [360, 225] as const;
+const PIC_SMALL = [280, 175] as const; // at 1024 and below 1100
 const media = (q: string) => typeof matchMedia !== "undefined" && matchMedia(q).matches;
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -33,23 +33,88 @@ export function WorkList() {
   const listRef = useRef<HTMLOListElement>(null);
   const rtl = dir === "rtl";
 
-  // The picture follows the cursor: soft easing, a tilt from the motion.
+  // The picture lives in the empty space between the hovered row's name and its kind (left half of the row in
+  // Arabic, right in English): it follows the cursor up and down with soft easing and moves sideways only inside
+  // that space. Every name, description, kind and the filters are obstacles; each frame the picture's rectangle is
+  // checked against them (getBoundingClientRect) and it hides rather than touch one.
+  const hoverRef = useRef<string | null>(null);
+  hoverRef.current = hover;
   useEffect(() => {
-    if (!fine || still) return;
+    if (!fine) return;
     const m = { x: innerWidth / 2, y: innerHeight / 2 };
-    const p = { x: m.x, y: m.y };
+    const p = { x: -1, y: -1, s: 0.85 }; // s: grows in as it appears (inside the transform, around its centre)
+    const range = document.createRange();
     let raf = 0;
     const onMove = (e: PointerEvent) => {
       m.x = e.clientX;
       m.y = e.clientY;
     };
+    const textBox = (el: Element) => {
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+    };
     const frame = () => {
-      const tx = m.x + (rtl ? -(PIC_W / 2 + 40) : PIC_W / 2 + 40), ty = m.y;
-      const vx = (tx - p.x) * 0.1;
-      p.x += vx;
-      p.y += (ty - p.y) * 0.1;
-      const tilt = Math.max(-8, Math.min(8, vx * 0.35));
-      if (pic.current) pic.current.style.transform = `translate(${p.x - PIC_W / 2}px, ${p.y - PIC_H / 2}px) rotate(${tilt}deg)`;
+      const el = pic.current, id = hoverRef.current;
+      const row = id ? listRef.current?.querySelector<HTMLElement>(`[data-work="${id}"]`) : null;
+      if (!el || !row) {
+        p.x = -1;
+        p.s = 0.85;
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      const [W, H] = innerWidth <= 1100 ? PIC_SMALL : PIC;
+      el.style.width = `${W}px`;
+      el.style.height = `${H}px`;
+      const gap = 16; // clear of the text, including the slight tilt
+      const obstacles = [
+        ...[...document.querySelectorAll("#work .wname, #work .wtype, #work .w-filters")].map(textBox),
+        ...[...document.querySelectorAll("#work li.on .wdesc")].map(textBox),
+      ].filter((b) => b.width > 0);
+      // The space in the hovered row between its kind and its name (and description).
+      const name = textBox(row.querySelector(".wname")!), desc = row.querySelector(".wdesc"), kind = textBox(row.querySelector(".wtype")!);
+      const nameBox = desc && desc.textContent ? textBox(desc) : null;
+      const nameEdge = rtl ? Math.min(name.left, nameBox?.left ?? Infinity) : Math.max(name.right, nameBox?.right ?? -Infinity);
+      const rowBox = row.getBoundingClientRect();
+      /** The free span at a given height: the row's space, narrowed by any text at that height. */
+      const zone = (y: number) => {
+        let lo = rtl ? kind.right + gap : nameEdge + gap;
+        let hi = rtl ? nameEdge - gap : kind.left - gap;
+        for (const b of obstacles) {
+          if (b.bottom + gap <= y - H / 2 || b.top - gap >= y + H / 2) continue;
+          if ((b.left + b.right) / 2 > (lo + hi) / 2) hi = Math.min(hi, b.left - gap);
+          else lo = Math.max(lo, b.right + gap);
+        }
+        return [lo, hi] as const;
+      };
+      // The height nearest the cursor where it fits (still beside the hovered row); then ease toward it.
+      let goal: number | null = null;
+      for (let d = 0; d <= H && goal === null; d += 12)
+        for (const y of d ? [m.y + d, m.y - d] : [m.y]) {
+          if (y - H / 2 > rowBox.bottom - 12 || y + H / 2 < rowBox.top + 12) continue;
+          const [a, b] = zone(y);
+          if (b - a >= W) {
+            goal = y;
+            break;
+          }
+        }
+      const fits = goal !== null;
+      let ty = goal ?? m.y;
+      if (fits && !(p.x < 0 || still)) {
+        const eased = p.y + (ty - p.y) * 0.1;
+        const [a, b] = zone(eased);
+        if (b - a >= W) ty = eased; // easing never carries it into text
+      }
+      const [lo, hi] = zone(ty);
+      const tx = fits ? Math.max(lo, Math.min(hi - W, m.x - W / 2)) : lo;
+      const first = p.x < 0 || still;
+      let x = first ? tx : p.x + (tx - p.x) * 0.1;
+      if (x < lo || x + W > hi) x = tx; // easing never carries it into text
+      const tilt = still ? 0 : Math.max(-2.5, Math.min(2.5, (x - p.x) * 0.3));
+      p.x = x;
+      p.y = ty;
+      el.classList.toggle("blocked", !fits);
+      p.s = still ? 1 : p.s + (1 - p.s) * 0.15;
+      el.style.transform = `translate(${x}px, ${ty - H / 2}px) rotate(${tilt}deg) scale(${p.s})`;
       raf = requestAnimationFrame(frame);
     };
     addEventListener("pointermove", onMove);
@@ -72,7 +137,6 @@ export function WorkList() {
   const cats = Object.keys(CATEGORIES) as Category[];
   const skillFilter = filter && !(filter in CATEGORIES) ? filter : null;
   const hovered = hover ? WORKS.find((w) => w.id === hover) : null;
-  const rowTop = (id: string) => (listRef.current?.querySelector<HTMLElement>(`[data-work="${id}"]`)?.offsetTop ?? 0);
 
   return (
     <section id="work" data-s="work" className="sec sec-work" aria-labelledby="work-h" tabIndex={-1}>
@@ -123,8 +187,7 @@ export function WorkList() {
       {fine && (
         <div
           ref={pic}
-          className={"w-pic" + (hovered ? " on" : "") + (still ? " still" : "")}
-          style={still && hovered ? { top: rowTop(hovered.id) } : undefined}
+          className={"w-pic" + (hovered ? " on" : "")}
           aria-hidden="true"
         >
           {hovered && <PicOf work={hovered} />}

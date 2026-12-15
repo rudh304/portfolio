@@ -80,7 +80,7 @@ export const en: Dict = {
     next: "Ask next",
     hello: "Shall I show you her work?",
     helloQ: "Show all her work",
-    hint: "Want me to show you what it found?",
+    hint: "Shall I show you what this work reveals?",
     hintYes: "Yes",
     hintClose: "Close",
     hintQ: {

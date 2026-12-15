@@ -83,7 +83,7 @@ export const ar = {
     // Words the spark writes beside itself (no bubble)
     hello: "هل أعرّفك على أعمالها؟",
     helloQ: "اعرض كل أعمالها",
-    hint: "تبي أعرّفك على اكتشافه؟",
+    hint: "هل أعرّفك على ما يكشفه هذا العمل؟",
     hintYes: "نعم",
     hintClose: "إغلاق",
     hintQ: {
