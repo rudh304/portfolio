@@ -5,7 +5,8 @@
 //   skills → three orbiting rings · contact → the rose again, smaller
 // The mouse pushes points away, a click (or a touch) bursts them; the visitor's own gold dot follows the cursor
 // on devices with a mouse. Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
-// In English (LTR) the layout mirrors so the rose stays opposite the text.
+// In English (LTR) the layout mirrors so the rose stays opposite the text. The rose and the golden points are
+// fitted into the space beside each section's text (measured with getBoundingClientRect), never over it.
 
 import { useEffect, useRef, useState } from "react";
 import { BEYOND, CATEGORIES, type Category } from "../agent/knowledge";
@@ -47,6 +48,25 @@ const gauss = () => {
   while (!v) v = Math.random();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
+
+/** Where a section's text starts, as an x in RTL page terms (mirrored for LTR): the space before it is free. */
+function textEdge(selector: string, w: number, ltr: boolean): number | null {
+  let l = Infinity, r = -Infinity;
+  document.querySelectorAll(selector).forEach((el) => {
+    // Inline text: the box of the text itself (a heading with max-width may be narrower than its element).
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const b = el.matches(".who") ? el.getBoundingClientRect() : range.getBoundingClientRect();
+    if (!b.width) return;
+    l = Math.min(l, b.left);
+    r = Math.max(r, b.right);
+  });
+  if (l === Infinity) return null;
+  return ltr ? w - r : l;
+}
+
+const REACH = 1.18; // the longest petal (1.15) plus its drift
+const MIN_ROSE = 110; // below this radius the rose would be a smudge: it moves behind the text, faded
 
 export function ParticleField() {
   const { s, dir } = useLang();
@@ -98,17 +118,48 @@ export function ParticleField() {
       const { s, dir } = live.current;
       const items: Label[] = [];
       if (scene === "hero" || scene === "contact") {
-        const m = mob(), R = Math.min(w, h) * (m ? 0.3 : 0.36) * (scene === "contact" ? 0.7 : 1);
-        rose(m ? w * 0.5 : w * 0.28, m ? h * 0.32 : h * 0.52, R);
-        // Narrow screens: the rose stays behind the text, at 0.35.
-        if (m) P.forEach((p) => (p.ta = 0.35));
+        const m = mob(), contact = scene === "contact";
+        let R = Math.min(w, h) * (m ? 0.3 : 0.36) * (contact ? 0.7 : 1);
+        let c0 = m ? w * 0.5 : w * 0.28;
+        let alpha = 1;
+        const edge = m ? null : textEdge(contact ? "#contact .k, #contact h2, #contact .coop, #contact .links a" : "#hero .who, #hero .name", w, dir === "ltr");
+        if (edge !== null) {
+          const free = edge - 24;
+          if (c0 + R * REACH > free) {
+            R = Math.min(R, free / (2 * REACH));
+            c0 = free / 2;
+          }
+          if (R < MIN_ROSE) {
+            R = Math.min(w, h) * 0.3 * (contact ? 0.7 : 1);
+            c0 = w * 0.28;
+            alpha = contact ? 0.3 : 0.35;
+          }
+        } else if (m) alpha = contact ? 0.3 : 0.35; // narrow screens: behind the text, faded
+        rose(c0, m ? h * 0.32 : h * 0.52, R);
+        if (alpha < 1) P.forEach((p) => (p.ta = alpha));
       } else if (scene === "gold") {
-        const m = mob(), c0 = m ? w * 0.5 : w * 0.27, c1 = m ? h * 0.66 : h * 0.55, sd = Math.min(w, h) * 0.08;
         const out = [[0.62, -0.7], [-0.85, -0.35], [0.9, 0.45], [-0.55, 0.8], [0.2, 1]];
+        const edge = mob() ? null : textEdge("#gold .k, #gold h2, #gold .lead", w, dir === "ltr");
+        const m = edge === null || edge < 380;
+        let c0 = m ? w * 0.5 : w * 0.27;
+        const c1 = m ? h * 0.66 : h * 0.55, sd = Math.min(w, h) * 0.08;
         const D = Math.min(w, h) * (m ? 0.34 : 0.38);
+        let Dx = D * (m ? 0.75 : 0.7);
+        if (!m) {
+          // Keep every label (centred on its point) inside the free space before the text.
+          const free = edge - 24;
+          c0 = Math.min(c0, free / 2);
+          cx.font = "600 14px 'Alexandria Variable', sans-serif";
+          GOLDEN_IDS.forEach((id, i) => {
+            const half = cx.measureText(s.gold.labels[id]).width / 2 + 14, ox = out[i][0];
+            if (ox > 0) Dx = Math.min(Dx, (free - 12 - half - c0) / ox);
+            else if (ox < 0) Dx = Math.min(Dx, (c0 - 12 - half) / -ox);
+          });
+          Dx = Math.max(0, Dx);
+        }
         P.forEach((p, i) => {
           if (i < 5) {
-            p.tx = c0 + out[i][0] * D * (m ? 0.75 : 0.7);
+            p.tx = c0 + out[i][0] * Dx;
             p.ty = c1 + out[i][1] * D * 0.8;
             p.c = GOLD; p.ts = 7; p.ta = 1;
             items.push({ x: p.tx, y: p.ty, text: s.gold.labels[GOLDEN_IDS[i]], kind: "gold" });
@@ -253,6 +304,7 @@ export function ParticleField() {
     addEventListener("mousedown", onDown);
     document.addEventListener("visibilitychange", onVisible);
     size();
+    document.fonts?.ready.then(() => retarget.current());
     if (RM) { bloom = 1; targets(); snap(); draw(); } else raf = requestAnimationFrame(frame);
 
     return () => {

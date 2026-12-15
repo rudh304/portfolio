@@ -1,5 +1,6 @@
 // Top bar, from design/prototype-v3.html: logo and name, «اسأل سَنا» (also Ctrl/⌘ K or "/"), section links
-// (the current one turns gold), and the language button. Known commands run instantly; anything else is
+// (the current one turns gold), and the language button. Transparent at the top; after 40 px of scrolling it gets
+// its own blurred background so headings pass under it, not through it. Known commands run instantly; anything else is
 // answered by Sana (src/agent), with the works she relied on as cards and her page actions as buttons.
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
@@ -26,6 +27,7 @@ export function TopBar() {
   const { run, label: actionLabel } = useAgentActions();
   const scene = useScene();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [input, setInput] = useState("");
   const [chat, setChat] = useState<Exchange[]>([]);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -58,6 +60,13 @@ export function TopBar() {
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 40);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -112,7 +121,7 @@ export function TopBar() {
   };
 
   return (
-    <div ref={rootRef} className="topbar">
+    <div ref={rootRef} className={scrolled ? "topbar scrolled" : "topbar"}>
       <nav aria-label={s.nav.primary}>
         <a href="#hero" className="brand" aria-label={t(PROFILE.name)}>
           <Logo size={24} bloom />

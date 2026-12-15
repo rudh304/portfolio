@@ -50,7 +50,7 @@
     background: var(--ink);
     color: var(--paper);
     scroll-behavior: smooth;
-    scroll-padding-top: 4rem;
+    scroll-padding-top: 72px;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -153,6 +153,14 @@ body:has(dialog[open]) {
   line-height: 1.02;
   margin: 0.2em 0 0.25em;
   letter-spacing: -0.01em;
+}
+/* A light ink shadow keeps headings readable over the points. */
+.name,
+.tag,
+.sec h2 {
+  text-shadow:
+    0 2px 14px rgb(14 17 22 / 0.85),
+    0 0 3px rgb(14 17 22 / 0.6);
 }
 .lead {
   max-width: 34ch;
@@ -789,7 +797,16 @@ body:not(.ready) .ask {
   align-items: center;
   gap: 20px;
   padding: 14px clamp(16px, 4vw, 48px);
-  background: linear-gradient(#0e1116ee, #0e111600);
+  border-bottom: 1px solid transparent;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.topbar.scrolled nav {
+  background: rgba(14, 17, 22, 0.8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
 }
 .topbar .brand {
   display: flex;
