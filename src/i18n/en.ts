@@ -40,6 +40,7 @@ export const en: Dict = {
       fields: "fields",
       platforms: "live platforms",
     },
+    available: "Open to a co-op internship · January 2027",
     ctaWork: "Explore the work",
     ctaContact: "Get in touch",
     hint: "Move your cursor over the rose, then scroll down ↓",
@@ -60,7 +61,7 @@ export const en: Dict = {
     goContact: "Contact Raghd",
   },
   gold: {
-    code: "dataset.outliers()",
+    code: "dataset.goldenPoints()",
     title: "Golden Points",
     leadPre: "845 points stand for my major, and ",
     leadGold: "five golden points",
@@ -476,6 +477,7 @@ export const en: Dict = {
   contact: {
     code: "contact.send()",
     title: "Have an idea, or data waiting to be understood? Let's talk.",
+    coop: "I'm looking for a co-op internship starting January 2027, for 4 to 6 months.",
     email: "Email",
     cv: "CV",
   },

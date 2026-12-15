@@ -5,3 +5,8 @@ dist
 
 # OCR language data cached by scripts/privacy-scan.mjs
 *.traineddata
+
+# Local design notes and prototype (not part of the site)
+design/
+PORTFOLIO_V3.md
+PORTFOLIO_PROMPT.md

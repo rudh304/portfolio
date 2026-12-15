@@ -38,6 +38,7 @@ export const ar = {
       fields: "مجالات",
       platforms: "منصات منشورة",
     },
+    available: "متاحة لتدريب تعاوني · يناير 2027",
     ctaWork: "استعرض الأعمال",
     ctaContact: "تواصل معي",
     hint: "مرّر المؤشر فوق الوردة، ثم تابع للأسفل ↓",
@@ -58,7 +59,7 @@ export const ar = {
     goContact: "تواصل مع رغد",
   },
   gold: {
-    code: "dataset.outliers()",
+    code: "dataset.goldenPoints()",
     title: "النقاط الذهبية",
     leadPre: "845 نقطة تمثّل تخصصي، و",
     leadGold: "خمس نقاط ذهبية",
@@ -474,6 +475,7 @@ export const ar = {
   contact: {
     code: "contact.send()",
     title: "لديك فكرة أو بيانات تنتظر من يفهمها؟ لنتحدث.",
+    coop: "أبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر.",
     email: "البريد",
     cv: "السيرة الذاتية",
   },

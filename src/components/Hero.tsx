@@ -98,6 +98,10 @@ export function Hero() {
             <Stat key={st.key} value={st.value} decimals={st.decimals} label={s.hero.stats[st.key]} start={counting} />
           ))}
         </div>
+        <p className="avail">
+          <i aria-hidden="true" />
+          {s.hero.available}
+        </p>
         <div className="cta">
           <a className="btn p" href="#work">{s.hero.ctaWork}</a>
           <a className="btn" href="#contact">{s.hero.ctaContact}</a>

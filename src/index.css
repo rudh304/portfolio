@@ -219,6 +219,10 @@ body:has(dialog[open]) {
 .sec-contact h2 {
   max-width: 13ch;
 }
+.sec-contact .coop {
+  margin: 14px 0 0;
+  color: var(--mut);
+}
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -554,10 +558,36 @@ body:has(dialog[open]) {
   color: var(--mut);
   font-size: 14px;
 }
+/* Co-op availability, under the counters */
+.avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--mut);
+  font-size: 13px;
+  opacity: 0;
+  animation: fade 1s 2.7s forwards;
+}
+.avail i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
 .cta {
   display: flex;
   gap: 12px;
-  margin-top: 36px;
+  margin-top: 28px;
   flex-wrap: wrap;
   opacity: 0;
   animation: fade 1s 2.9s forwards;
@@ -704,6 +734,7 @@ body:not(.ready) .tag,
 body:not(.ready) .tag em::after,
 body:not(.ready) .sub,
 body:not(.ready) .stats,
+body:not(.ready) .avail,
 body:not(.ready) .cta,
 body:not(.ready) .ask {
   animation-play-state: paused;
@@ -731,6 +762,7 @@ body:not(.ready) .ask {
   .tag,
   .sub,
   .stats,
+  .avail,
   .cta,
   .ask {
     opacity: 1;
@@ -739,6 +771,9 @@ body:not(.ready) .ask {
   }
   .tag em::after {
     transform: none;
+  }
+  .avail i {
+    animation: none;
   }
 }
 
