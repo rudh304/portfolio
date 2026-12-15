@@ -1,133 +1,106 @@
-// Welcome screen, ported from design/prototype-v3.html. An ink screen types three lines of code (3 characters
-// every 16 ms, blinking teal cursor), the code blurs away, three welcome lines appear for 2.7 s, then the screen
-// fades and the page comes alive (setReady). 4–5 s in total; "Skip" is always there; once per session;
-// with prefers-reduced-motion only the welcome lines show, for 2 s, without typing.
+// The intro: «الكود يبني الموقع». No separate screen: the hero starts empty and a see-through code panel types six
+// lines over it (3 characters every 16 ms). As each line is complete, the part it describes appears in its final
+// place (setStage, read by the hero and the particle field): the name, the main line, the second line, the rose,
+// Sana's box, the counters. Then the panel fades (last 400 ms) and the page is ready. About 4.5 s in total.
+// Once per session; none with reduced motion (both handled in src/lib/scene.ts). Scrolling, a key, or a touch
+// during it finishes it at once (everything shown) without blocking the scroll.
 
-import { useCallback, useEffect, useRef, useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
+import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
-import { setReady } from "../lib/scene";
-import { readStore, writeStore } from "../lib/storage";
+import { getStage, INTRO_KEY, setReady, setStage, STAGES } from "../lib/scene";
+import { writeStore } from "../lib/storage";
 
-const SEEN_KEY = "intro-seen";
+const START = 250; // ms before the first character
+const TICK = 16; // ms per 3 characters
+const GAP = 120; // ms between lines
+const FADE = 400; // the panel fades in the last 400 ms
+/** Time each part takes to appear after its line, before the next line starts (the rose blooms longest). */
+const HOLD = [400, 450, 300, 850, 350, 300];
 
-// Each line: [plain text typed out, highlighted HTML-free segments with their colour class]
-type Seg = [text: string, cls?: "kw" | "fn" | "st" | "ok"];
-const LINES: Seg[][] = [
-  [["const", "kw"], [" visitor = "], ["connect", "fn"], ["();"]],
-  [["await", "kw"], [" portfolio."], ["load", "fn"], ["("], ['"raghd"', "st"], [");   "], ["✓ ready", "ok"]],
-  [["visitor."], ["welcome", "fn"], ["();"]],
-];
-const plain = (line: Seg[]) => line.map(([s]) => s).join("");
-
-type Phase = "typing" | "fading" | "hello" | "out" | "gone";
-
-const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** A line split into tags and text, for colouring. */
+const parts = (line: string) => line.split(/(<[^>]+>)/).filter(Boolean);
 
 export function Intro() {
-  const { s } = useLang();
-  const [seen] = useState(() => readStore("session", SEEN_KEY) === "1");
-  const [rm] = useState(reducedMotion);
-  const [phase, setPhase] = useState<Phase>(seen ? "gone" : rm ? "hello" : "typing");
+  const { s, t } = useLang();
+  const [active] = useState(() => getStage() < STAGES);
   const [line, setLine] = useState(0); // lines fully typed
   const [chars, setChars] = useState(0); // characters typed in the current line
+  const [fading, setFading] = useState(false);
+  const [gone, setGone] = useState(!active);
   const done = useRef(false);
 
-  const finish = useCallback(() => {
+  const LINES = [`<h1>${t(PROFILE.name)}</h1>`, `<p>${s.intro.tag}</p>`, `<p>${s.intro.sub}</p>`, "<rose bloom />", "<sana />", "<stats />"];
+
+  const finish = (instant: boolean) => {
     if (done.current) return;
     done.current = true;
-    writeStore("session", SEEN_KEY, "1");
+    writeStore("session", INTRO_KEY, "1");
     setReady();
-    setPhase("out");
-    setTimeout(() => setPhase("gone"), 900);
-  }, []);
+    document.body.classList.remove("intro");
+    setFading(true);
+    setTimeout(() => setGone(true), instant ? 250 : FADE);
+  };
 
-  // Returning visitors this session: no welcome screen at all.
   useEffect(() => {
-    if (seen) setReady();
-  }, [seen]);
+    if (!active) return;
+    document.body.classList.add("intro");
+    // The visitor moves on: show everything now, and let the scroll happen.
+    const now = () => finish(true);
+    const opts = { passive: true } as const;
+    addEventListener("wheel", now, opts);
+    addEventListener("touchmove", now, opts);
+    addEventListener("scroll", now, opts);
+    addEventListener("keydown", now);
+    return () => {
+      removeEventListener("wheel", now);
+      removeEventListener("touchmove", now);
+      removeEventListener("scroll", now);
+      removeEventListener("keydown", now);
+      document.body.classList.remove("intro");
+    };
+  }, [active]);
 
-  // Reduced motion: the welcome lines alone, for 2 s.
+  // Typing, line by line; a finished line reveals its part, which gets its moment before the next line.
   useEffect(() => {
-    if (!rm || seen) return;
-    const id = setTimeout(finish, 2000);
-    return () => clearTimeout(id);
-  }, [rm, seen, finish]);
-
-  // Typing: three characters every 16 ms; 150 ms between lines; starts after 300 ms.
-  useEffect(() => {
-    if (phase !== "typing") return;
+    if (!active || done.current) return;
     let id: ReturnType<typeof setTimeout>;
     if (line >= LINES.length) {
-      id = setTimeout(() => setPhase("fading"), 250);
+      id = setTimeout(() => setFading(true), HOLD[STAGES - 1]);
+    } else if (chars < LINES[line].length) {
+      id = setTimeout(() => setChars((c) => c + 3), line === 0 && chars === 0 ? START : TICK);
     } else {
-      const len = plain(LINES[line]).length;
-      const first = line === 0 && chars === 0;
-      if (chars < len) id = setTimeout(() => setChars((c) => c + 3), first ? 300 : 16);
-      else
-        id = setTimeout(() => {
-          setLine((l) => l + 1);
-          setChars(0);
-        }, 150);
+      setStage(line + 1);
+      id = setTimeout(() => {
+        setLine((l) => l + 1);
+        setChars(0);
+      }, line === LINES.length - 1 ? 0 : HOLD[line] + GAP);
     }
     return () => clearTimeout(id);
-  }, [phase, line, chars]);
+  }, [active, line, chars, LINES.length]);
 
-  // Code blurs away (0.4 s), then the welcome lines stay 2.7 s.
   useEffect(() => {
-    if (phase === "fading") {
-      const id = setTimeout(() => setPhase("hello"), 400);
-      return () => clearTimeout(id);
-    }
-    if (phase === "hello" && !rm) {
-      const id = setTimeout(finish, 2700);
-      return () => clearTimeout(id);
-    }
-  }, [phase, rm, finish]);
+    if (!fading || done.current) return;
+    const id = setTimeout(() => finish(false), FADE);
+    return () => clearTimeout(id);
+  }, [fading]);
 
-  // Esc skips too.
-  useEffect(() => {
-    if (phase === "gone" || phase === "out") return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && finish();
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, [phase, finish]);
-
-  if (phase === "gone") return null;
-
-  const typed = LINES.slice(0, line);
-  const current = line < LINES.length ? plain(LINES[line]).slice(0, chars) : null;
-  const helloOn = phase === "hello" || phase === "out";
+  if (gone) return null;
 
   return (
-    <div id="intro" className={phase === "out" ? "out" : ""} aria-live="polite">
-      {!rm && (
-        <div id="code" className={phase === "typing" ? "" : "gone"} aria-hidden="true">
-          {typed.map((l, i) => (
-            <span key={i}>
-              {l.map(([s, cls], j) => (
-                <span key={j} className={cls}>
-                  {s}
-                </span>
-              ))}
+    <div id="intro" className={fading ? "out" : undefined} aria-hidden="true">
+      <pre id="code">
+        {LINES.slice(0, Math.min(line + 1, LINES.length)).map((l, i) => {
+          const text = i < line ? l : l.slice(0, chars);
+          return (
+            <span key={i} className="ln" dir="ltr">
+              {parts(text).map((p, j) => (p.startsWith("<") ? <span key={j} className="tg">{p}</span> : <bdi key={j}>{p}</bdi>))}
+              {i === line && !fading && <i />}
               {"\n"}
             </span>
-          ))}
-          {current !== null && <span>{current}</span>}
-          {phase === "typing" && <i />}
-        </div>
-      )}
-      <div id="hello" className={helloOn ? "on" : ""} aria-hidden={!helloOn}>
-        <b>{s.intro.title}</b>
-        <span className="l1">{s.intro.line1}</span>
-        <span className="l2">
-          {s.intro.line2}
-          <em>{s.intro.line2Gold}</em>.
-        </span>
-      </div>
-      <button id="skip" type="button" onClick={finish}>
-        {s.intro.skip}
-      </button>
+          );
+        })}
+      </pre>
     </div>
   );
 }

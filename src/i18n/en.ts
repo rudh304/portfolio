@@ -24,11 +24,8 @@ export const en: Dict = {
     skipToContent: "Skip to content",
   },
   intro: {
-    skip: "Skip",
-    title: "Welcome.",
-    line1: "You arrived at just the right moment;",
-    line2: "the data is about to ",
-    line2Gold: "reveal its secret",
+    tag: "Every dataset has a point that changes the story…",
+    sub: "From numbers to meaning…",
   },
   hero: {
     tagline: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",

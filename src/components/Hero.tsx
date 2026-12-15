@@ -1,13 +1,13 @@
 // The hero, from design/prototype-v3.html: the name word by word (never letter by letter, so connected Arabic
-// letters stay whole), the two lines, Sana's box, the counters, the two buttons. Nothing moves before the
-// welcome screen ends (body.ready, see index.css).
+// letters stay whole), the two lines, Sana's box, the counters, the two buttons. Each part appears when the intro
+// types its line (useStage, src/components/Intro.tsx); the counters only start once theirs is typed.
 
 import { useEffect, useState } from "react";
 import { PROJECTS } from "../agent/knowledge";
 import { PROFILE } from "../data/profile";
 import { WORKS } from "../data/projects";
 import { fmt, useLang } from "../lib/i18n";
-import { useReady, useScene } from "../lib/scene";
+import { useScene, useStage } from "../lib/scene";
 import { FIELDS } from "./ParticleField";
 import { SanaBox } from "./SanaBox";
 
@@ -53,17 +53,11 @@ function Stat({ value, decimals, label, start }: { value: number; decimals: numb
 
 export function Hero() {
   const { s, t } = useLang();
-  const ready = useReady();
+  const stage = useStage();
   const scene = useScene();
-  const [counting, setCounting] = useState(false);
   const [touch] = useState(() => matchMedia("(hover: none)").matches);
-
-  // Counters start 2.5 s after the page comes alive (with the stats fade-in).
-  useEffect(() => {
-    if (!ready) return;
-    const id = setTimeout(() => setCounting(true), reducedMotion() ? 0 : 2500);
-    return () => clearTimeout(id);
-  }, [ready]);
+  const on = (n: number, cls: string) => (stage >= n ? `${cls} on` : cls);
+  const counting = stage >= 6;
 
   const name = t(PROFILE.name);
   const tag = s.hero.tagline;
@@ -73,14 +67,14 @@ export function Hero() {
   return (
     <section id="hero" data-s="hero" className="sec hero" aria-labelledby="nm" tabIndex={-1}>
       <div className="who">
-        <h1 className="name" id="nm" aria-label={name}>
+        <h1 className={on(1, "name")} id="nm" aria-label={name}>
           {name.split(" ").map((word, j) => (
-            <span key={j} aria-hidden="true" style={{ animationDelay: `${0.25 + j * 0.35}s` }}>
+            <span key={j} aria-hidden="true">
               {word}
             </span>
           ))}
         </h1>
-        <p className="tag">
+        <p className={on(2, "tag")}>
           {at < 0 ? tag : (
             <>
               {tag.slice(0, at)}
@@ -89,26 +83,26 @@ export function Hero() {
             </>
           )}
         </p>
-        <p className="sub">{s.hero.sub}</p>
+        <p className={on(3, "sub")}>{s.hero.sub}</p>
 
-        <SanaBox />
+        <SanaBox visible={stage >= 5} />
 
-        <div className="stats">
+        <div className={on(6, "stats")}>
           {STATS.map((st) => (
             <Stat key={st.key} value={st.value} decimals={st.decimals} label={s.hero.stats[st.key]} start={counting} />
           ))}
         </div>
-        <p className="avail">
+        <p className={on(6, "avail")}>
           <i aria-hidden="true" />
           {s.hero.available}
         </p>
-        <div className="cta">
+        <div className={on(6, "cta")}>
           <a className="btn p" href="#work">{s.hero.ctaWork}</a>
           <a className="btn" href="#contact">{s.hero.ctaContact}</a>
         </div>
       </div>
       <p className="sr-only">{s.hero.scene}</p>
-      <div className={scene === "hero" ? "hint" : "hint off"} aria-hidden="true">{touch ? s.hero.hintTouch : s.hero.hint}</div>
+      <div className={scene === "hero" && stage >= 6 ? "hint" : "hint off"} aria-hidden="true">{touch ? s.hero.hintTouch : s.hero.hint}</div>
     </section>
   );
 }

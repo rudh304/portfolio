@@ -21,12 +21,10 @@ export const ar = {
     langLabel: "Switch to English",
     skipToContent: "تخطَّ إلى المحتوى",
   },
+  // Lines typed by the intro (inside <p>…</p>), shortened from hero.tagline and hero.sub.
   intro: {
-    skip: "تخطَّ",
-    title: "أهلًا بك.",
-    line1: "جئتَ في الوقت المناسب؛",
-    line2: "فالبيانات على وشك أن ",
-    line2Gold: "تبوح بسرّها",
+    tag: "في كل بيانات نقطة تغيّر القصة…",
+    sub: "من الرقم إلى المعنى…",
   },
   hero: {
     tagline: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",

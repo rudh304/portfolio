@@ -300,129 +300,60 @@ body:has(dialog[open]) {
   color: var(--mut);
 }
 
-/* ── Welcome screen (src/components/Intro.tsx) ──────────── */
+/* ── Intro (src/components/Intro.tsx): a see-through code panel over the empty hero ── */
 #intro {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: var(--ink);
   display: grid;
   place-items: center;
-  padding: 24px;
-  transition:
-    opacity 0.9s,
-    visibility 0.9s;
+  padding: 16px;
+  pointer-events: none;
+  transition: opacity 0.4s;
 }
 #intro.out {
   opacity: 0;
-  visibility: hidden;
 }
 #code {
+  width: min(100%, 560px);
+  margin: 0;
+  padding: 18px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(14, 17, 22, 0.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   font:
-    500 clamp(13px, 1.6vw, 16px) / 1.9 var(--font-mono);
-  direction: ltr;
+    500 15px / 1.9 var(--font-mono);
+  color: var(--paper);
+  white-space: pre-wrap;
   text-align: left;
-  color: var(--mut);
-  white-space: pre;
-  transition:
-    opacity 0.5s,
-    filter 0.5s,
-    transform 0.6s;
 }
-#code .kw {
-  color: var(--rose);
-}
-#code .fn {
+#code .tg {
   color: var(--teal);
-}
-#code .st {
-  color: var(--gold);
-}
-#code .ok {
-  color: #3ad1c4;
-}
-#code.gone {
-  opacity: 0;
-  filter: blur(10px);
-  transform: scale(0.96);
 }
 #code i {
   display: inline-block;
-  width: 0.6em;
+  width: 0.55em;
   height: 1.1em;
+  margin-inline-start: 2px;
   background: var(--teal);
   vertical-align: -3px;
-  animation: blink 1s steps(1) infinite;
 }
-@keyframes blink {
-  50% {
-    opacity: 0;
+@media (max-width: 760px) {
+  #code {
+    font-size: 12px;
+    padding: 14px 16px;
   }
 }
-#hello {
-  position: absolute;
-  text-align: center;
+/* While it runs, only the hero builds itself: the bars wait. */
+.topbar,
+.bottom-nav {
+  transition: opacity 0.6s;
+}
+body.intro .topbar,
+body.intro .bottom-nav {
   opacity: 0;
-  transition: opacity 1s;
-  padding: 0 16px;
-}
-#hello.on {
-  opacity: 1;
-}
-#hello b {
-  display: block;
-  font-size: clamp(34px, 6vw, 72px);
-  font-weight: 900;
-  line-height: 1.1;
-}
-#hello span {
-  display: block;
-  margin-top: 14px;
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 0.8s,
-    transform 0.8s;
-  font-size: clamp(18px, 2.4vw, 26px);
-  font-weight: 300;
-  color: #d9d4ca;
-}
-#hello.on span.l1 {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.45s;
-}
-#hello.on span.l2 {
-  opacity: 1;
-  transform: none;
-  transition-delay: 1.2s;
-}
-#hello em {
-  font-style: normal;
-  color: var(--gold);
-}
-#skip {
-  position: absolute;
-  bottom: 24px;
-  inset-inline-start: 24px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--mut);
-  font: 14px var(--font-sans);
-  cursor: pointer;
-}
-#skip:hover {
-  color: var(--paper);
-  border-color: var(--line-strong);
-}
-@media (prefers-reduced-motion: reduce) {
-  #hello span {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ── Particle canvas + its labels (src/components/ParticleField.tsx) ── */
@@ -496,27 +427,41 @@ body:has(dialog[open]) {
 }
 .name span {
   display: inline-block;
-  opacity: 0;
-  transform: translateY(0.5em) rotate(6deg);
-  filter: blur(8px);
-  animation: up 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 .name span + span {
   margin-inline-start: 0.25em;
 }
-@keyframes up {
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
+/* Each part of the hero appears when the intro types its line (.on, see Hero.tsx). */
+.name span,
+.tag,
+.sub,
+.ask,
+.stats,
+.avail,
+.cta {
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.6s,
+    translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.name.on span,
+.tag.on,
+.sub.on,
+.ask.on,
+.stats.on,
+.avail.on,
+.cta.on {
+  opacity: 1;
+  translate: 0 0;
+}
+.name.on span + span {
+  transition-delay: 0.12s;
 }
 .tag {
   font-size: clamp(22px, 3vw, 36px);
   line-height: 1.5;
   margin: 0.4em 0 0;
-  opacity: 0;
-  animation: fade 1s 1.6s forwards;
 }
 .tag em {
   font-style: normal;
@@ -532,7 +477,9 @@ body:has(dialog[open]) {
   background: var(--gold);
   transform: scaleX(0);
   transform-origin: right;
-  animation: line 0.8s 2.6s forwards;
+}
+.tag.on em::after {
+  animation: line 0.8s 0.5s forwards;
 }
 [dir="ltr"] .tag em::after {
   transform-origin: left;
@@ -546,8 +493,6 @@ body:has(dialog[open]) {
   margin: 0;
   color: var(--teal);
   font-size: clamp(17px, 1.9vw, 21px);
-  opacity: 0;
-  animation: fade 1s 2.1s forwards;
 }
 @keyframes fade {
   to {
@@ -559,8 +504,6 @@ body:has(dialog[open]) {
   flex-wrap: wrap;
   gap: clamp(20px, 4vw, 48px);
   margin-top: 28px;
-  opacity: 0;
-  animation: fade 1s 2.5s forwards;
 }
 .stats div {
   display: grid;
@@ -585,8 +528,6 @@ body:has(dialog[open]) {
   border-radius: 999px;
   color: var(--mut);
   font-size: 13px;
-  opacity: 0;
-  animation: fade 1s 2.7s forwards;
 }
 .avail i {
   width: 8px;
@@ -605,8 +546,6 @@ body:has(dialog[open]) {
   gap: 12px;
   margin-top: 28px;
   flex-wrap: wrap;
-  opacity: 0;
-  animation: fade 1s 2.9s forwards;
 }
 .hint {
   position: absolute;
@@ -634,16 +573,15 @@ body:has(dialog[open]) {
 .ask {
   margin-top: 28px;
   max-width: 600px;
-  opacity: 0;
   background: #161b22cc;
   border: 1px solid #00b3a455;
   border-radius: 22px;
   padding: 16px;
   backdrop-filter: blur(6px);
   box-shadow: 0 0 0 0 #00b3a455;
-  animation:
-    fade 1s 2.3s forwards,
-    glow 3s 3.5s infinite;
+}
+.ask.on {
+  animation: glow 3s 1s infinite;
 }
 @keyframes glow {
   50% {
@@ -744,18 +682,6 @@ body:has(dialog[open]) {
   font-weight: 600;
 }
 
-/* Nothing in the hero moves before the welcome screen ends. */
-body:not(.ready) .name span,
-body:not(.ready) .tag,
-body:not(.ready) .tag em::after,
-body:not(.ready) .sub,
-body:not(.ready) .stats,
-body:not(.ready) .avail,
-body:not(.ready) .cta,
-body:not(.ready) .ask {
-  animation-play-state: paused;
-}
-
 /* ── Golden points / Data ── */
 .sec-gold .lead em {
   font-style: normal;
@@ -774,17 +700,6 @@ body:not(.ready) .ask {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .name span,
-  .tag,
-  .sub,
-  .stats,
-  .avail,
-  .cta,
-  .ask {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
   .tag em::after {
     transform: none;
   }

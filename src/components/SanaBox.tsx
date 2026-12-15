@@ -11,7 +11,7 @@ import { usePage } from "../lib/page";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function SanaBox() {
+export function SanaBox({ visible = true }: { visible?: boolean }) {
   const { s, lang, dir } = useLang();
   const { openWork, setFilter, scrollTo } = usePage();
   const { run } = useAgentActions();
@@ -66,7 +66,7 @@ export function SanaBox() {
   const nameAt = line.indexOf(s.sana.lineName);
 
   return (
-    <div className="ask" role="search">
+    <div className={visible ? "ask on" : "ask"} role="search">
       <label htmlFor="sana-q">
         <span className="dot" aria-hidden="true" />
         <span>
