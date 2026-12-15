@@ -1,5 +1,5 @@
-// Sana's shared state, outside React so every entry point reaches the same conversation: her spark, the top bar's
-// «اسأل سَنا», Ctrl/⌘ K and "/" all call openSana(). The conversation opens beside the spark, where it stopped;
+// Sana's shared state, outside React so every entry point reaches the same floating conversation: her spark,
+// «المحادثة كاملة» in the hero, and Ctrl/⌘ K or "/" when her place in the hero is off screen all call openSana(). The conversation opens beside the spark, where it stopped;
 // with Ctrl/⌘ K the spark first moves to the middle of the screen. Also the tour (which step, or null).
 
 import { useSyncExternalStore } from "react";
@@ -13,12 +13,13 @@ interface State {
   pending: Pending | null;
   tour: number | null;
   anchor: Point; // where the spark rests while the conversation is open
+  hero: boolean; // Sana's place in the hero is on screen: the moving spark hides, Ctrl/⌘ K goes there
 }
 
 /** The spark's live position, written by SanaSpark on every frame. */
 export const sparkPos: Point = { x: 0, y: 0 };
 
-let state: State = { open: false, pending: null, tour: null, anchor: { x: 0, y: 0 } };
+let state: State = { open: false, pending: null, tour: null, anchor: { x: 0, y: 0 }, hero: false };
 let opener: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => {
@@ -59,3 +60,7 @@ export const startTour = () => {
   set({ tour: 0 });
 };
 export const setTourStep = (n: number | null) => set({ tour: n });
+export const setHeroInView = (hero: boolean) => {
+  if (state.hero !== hero) set({ hero });
+};
+export const heroInView = () => state.hero;

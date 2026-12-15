@@ -1,5 +1,5 @@
 // The hero, from design/prototype-v3.html: the name word by word (never letter by letter, so connected Arabic
-// letters stay whole), the two lines, the counters, the two buttons. Each part appears in turn once the
+// letters stay whole), the two lines, Sana's place (SanaHero.tsx), the counters, the two buttons. Each part appears in turn once the
 // intro has gone (REVEAL in src/lib/scene.ts); the counters only start once they are shown.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import { WORKS } from "../data/projects";
 import { fmt, useLang } from "../lib/i18n";
 import { REVEAL, useScene, useStage } from "../lib/scene";
 import { FIELDS } from "./ParticleField";
+import { SanaHero } from "./SanaHero";
 
 const PLATFORMS = PROJECTS.filter((p) => p.categories.includes("web") && !p.categories.includes("ai")).length;
 const STATS = [
@@ -117,6 +118,8 @@ export function Hero() {
           )}
         </p>
         <p className={on(REVEAL.lines, "sub")}>{s.hero.sub}</p>
+
+        <SanaHero visible={stage >= REVEAL.stats} />
 
         <div className={on(REVEAL.stats, "stats")}>
           {STATS.map((st) => (

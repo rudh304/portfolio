@@ -6,10 +6,8 @@
 //   Reduced motion: still, in the corner.
 // (The tour has its own caption bar: src/components/SanaTour.tsx.)
 // It writes beside itself, as text on the page (paper, with an ink shadow, no bubble):
-//   • a welcome, only while the visitor is in the hero, 2 s after the site has appeared: «هل أعرّفك على أعمالها؟»
-//     (gone after 6 s, the first scroll, or leaving the hero)
-// On phones these words sit above the spark, or under the top bar, wherever no text or label lies; the welcome
-// is simply left out when neither place is free.
+// On phones these words sit above the spark, or under the top bar, wherever no text or label lies.
+// While Sana's place in the hero (SanaHero.tsx) is on screen the spark hides: she is there already.
 //   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «هل أعرّفك على ما يكشفه هذا العمل؟» (twice per
 //     session at most, never during the tour, never again once closed)
 // Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
@@ -17,7 +15,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { openSana, closeSana, sparkPos, useSana, type Point } from "../lib/sana";
-import { REVEAL, useScene, useStage } from "../lib/scene";
+import { REVEAL, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
 import { Spark, type SparkState } from "./Spark";
 
@@ -26,12 +24,11 @@ type HintWork = (typeof HINT_WORKS)[number];
 const HINT_MAX = 2;
 const HINT_COUNT = "sana-hint-count";
 const HINT_OFF = "sana-hint-off";
-const HELLO_KEY = "sana-hello";
 const EASE = 0.08;
 const NEAR = 48;
 const OFFSET = 28;
 
-type Say = { kind: "hello" | "hint"; text: string; work?: HintWork } | null;
+type Say = { kind: "hint"; text: string; work: HintWork } | null;
 
 /** True when visible text lies under the box around a point. */
 function textUnder(p: Point, r = 16): boolean {
@@ -79,18 +76,18 @@ function besideText(el: Element | null, rtl: boolean): Point | null {
 
 export function SanaSpark() {
   const { s, dir } = useLang();
-  const { open, tour, anchor } = useSana();
+  const { open, tour, anchor, hero } = useSana();
   const stage = useStage();
   const [state, setState] = useState<SparkState>("calm");
   const [near, setNear] = useState(false);
-  const scene = useScene();
   const [say, setSay] = useState<Say>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const sayRef = useRef<HTMLDivElement>(null);
   const cur = useRef<Point>({ x: -100, y: -100 });
   const fixed = useRef<Point | null>(null); // a place to fly to and stay (conversation, hint)
   const hintShown = useRef(Number(readStore("session", HINT_COUNT) ?? 0));
-  const shown = stage >= REVEAL.spark;
+  // Hidden while Sana's place in the hero is on screen (it speaks for her there).
+  const shown = stage >= REVEAL.spark && (!hero || open);
   const rtl = dir === "rtl";
 
   const mode = () => {
@@ -208,34 +205,6 @@ export function SanaSpark() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The welcome, once per session: 2 s after the site has appeared, and only while the visitor is in the hero.
-  // A scroll first (or leaving the hero) puts it off until they are back there; once shown, the first scroll,
-  // 6 s, or leaving the hero takes it away.
-  const inHero = scene === "hero";
-  useEffect(() => {
-    if (!shown || !inHero || readStore("session", HELLO_KEY) === "1") {
-      setSay((x) => (x?.kind === "hello" ? null : x));
-      return;
-    }
-    let t2: ReturnType<typeof setTimeout> | undefined;
-    const gone = () => setSay((x) => (x?.kind === "hello" ? null : x));
-    const t1 = setTimeout(() => {
-      writeStore("session", HELLO_KEY, "1");
-      setSay((x) => x ?? { kind: "hello", text: s.sana.hello });
-      t2 = setTimeout(gone, 6000);
-      addEventListener("scroll", gone, { passive: true, once: true });
-    }, 2000);
-    const early = () => clearTimeout(t1); // scrolled before it came: not now
-    addEventListener("scroll", early, { passive: true, once: true });
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      removeEventListener("scroll", early);
-      removeEventListener("scroll", gone);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, inHero]);
-
   // The hint: 6 s on the rose farms or Rasin in the works list (hovered, or opened on a phone).
   useEffect(() => {
     const on = (e: Event) => {
@@ -294,7 +263,7 @@ export function SanaSpark() {
       el.dataset.place = p;
       if (clear()) return setPlace(p);
     }
-    setPlace(say.kind === "hello" ? "none" : "low");
+    setPlace("low");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [say, phone]);
   return (
@@ -318,13 +287,7 @@ export function SanaSpark() {
           hidden={phone && place === "none"}
           role="status"
         >
-          {say.kind === "hello" ? (
-            <button type="button" className="tl" onClick={(e) => { setSay(null); openSana({ q: s.sana.helloQ }, e.currentTarget); }}>
-              {say.text}
-            </button>
-          ) : (
-            <p>{say.text}</p>
-          )}
+          <p>{say.text}</p>
           {say.kind === "hint" && (
             <p className="say-links">
               <button type="button" className="tl gold" onClick={(e) => { const q = s.sana.hintQ[say.work!]; dropHint(false); openSana({ q }, e.currentTarget); }}>
