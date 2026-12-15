@@ -1,5 +1,5 @@
 // Sana's tour as a caption bar: one fixed strip at the bottom of the screen (above the bottom strip on phones),
-// centred, at most 560 px wide, over a soft ink gradient with no edges. Her spark beside the line, and under it
+// centred, at most 560 px wide, over a soft ink gradient with no edges. Her petal beside the line, and under it
 // «3 من 7 · السابق · التالي · إيقاف». The page scrolls each section so the bar never covers its title or opening
 // text. Each line stays 2.5 s + 70 ms per character (at least 5 s), and the time stands still while the cursor
 // rests on the bar or after a touch on it (a second touch lets it run). Arrow keys move between sections (in
@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { setTourStep, useSana } from "../lib/sana";
-import { Spark } from "./Spark";
+import { Petal } from "./Petal";
 
 export const TOUR = ["hero", "gold", "data", "work", "skills", "certs", "contact"] as const;
 
@@ -125,7 +125,7 @@ export function SanaTour() {
         if (!(e.target as HTMLElement).closest("button")) setHeld((h) => !h);
       }}
     >
-      <Spark size={22} />
+      <Petal size={24} />
       <div className="tc-body">
         <p className="tc-text" aria-live="polite">
           {text}

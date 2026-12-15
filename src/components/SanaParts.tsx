@@ -330,11 +330,11 @@ const MicIcon = () => (
   </svg>
 );
 
-/** Suggestions: three short lines with a small spark. */
+/** Suggestions: three short lines with a small gold heart. */
 const SuggestIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
     <path d="M4 7h10M4 12h13M4 17h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    <path d="M19 3.5c.2 1.4.6 1.8 2 2-1.4.2-1.8.6-2 2-.2-1.4-.6-1.8-2-2 1.4-.2 1.8-.6 2-2Z" fill="var(--gold)" />
+    <circle cx="19.5" cy="5.5" r="2.2" fill="var(--gold)" />
   </svg>
 );
 

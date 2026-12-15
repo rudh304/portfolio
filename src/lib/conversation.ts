@@ -38,6 +38,8 @@ function load(): Msg[] {
 type State = { msgs: Msg[]; thinking: boolean; fresh: number | null };
 let state: State = { msgs: load(), thinking: false, fresh: null };
 let nextId = Math.max(0, ...state.msgs.map((m) => m.id)) + 1;
+/** The first message of this page load: Sana's place in the hero shows nothing older. */
+export const FIRST_NEW_ID = nextId;
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch };
@@ -61,16 +63,16 @@ export function resyncConversation() {
   if (readStore("session", CHAT_KEY) === null && state.msgs.length) set({ msgs: [] });
 }
 
-/** Sana thinks 300–600 ms (her spark flickers), then answers with a flash. */
+/** Sana thinks 300–600 ms (her petal flickers), then answers with a flash. */
 function answer(fn: () => number) {
   const go = () => {
-    dispatchEvent(new CustomEvent("sana-spark", { detail: "answering" }));
+    dispatchEvent(new CustomEvent("sana-state", { detail: "answering" }));
     const id = fn();
     set({ thinking: false, fresh: id });
   };
   if (reducedMotion()) return go();
   set({ thinking: true });
-  dispatchEvent(new CustomEvent("sana-spark", { detail: "thinking" }));
+  dispatchEvent(new CustomEvent("sana-state", { detail: "thinking" }));
   setTimeout(go, 300 + Math.random() * 300);
 }
 

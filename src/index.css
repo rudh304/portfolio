@@ -477,6 +477,15 @@ body.intro .bottom-nav {
 [dir="ltr"] .name {
   --name-grad: linear-gradient(to right, #f6f2e9 0%, #f6f2e9 35%, #eda3be 100%);
 }
+/* Computers: a little smaller, so the name stays on one line in the 640 px column and the hero fits one screen. */
+@media (min-width: 761px) {
+  .name {
+    font-size: min(11vw, 112px);
+  }
+  [dir="ltr"] .name {
+    font-size: min(8.8vw, 90px);
+  }
+}
 .name span {
   display: inline-block;
   /* Room for dots and descenders, so the clipped gradient never cuts a letter. */
@@ -555,30 +564,45 @@ body.intro .bottom-nav {
   color: var(--teal);
   font-size: clamp(17px, 1.9vw, 21px);
 }
+/* The counters and the co-op badge: one compact row right under the two lines (the badge wraps under the counters
+   on phones), so they, Sana's writing line and the tour button all fit the first screen. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .facts {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 10px;
+  }
+}
 .stats {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(20px, 4vw, 48px);
-  margin-top: 28px;
+  gap: clamp(18px, 2.6vw, 32px);
 }
 .stats div {
   display: grid;
 }
 .stats b {
-  font-size: clamp(34px, 4.5vw, 56px);
+  font-size: clamp(26px, 2.8vw, 36px);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
 }
 .stats small {
   color: var(--mut);
-  font-size: 14px;
+  font-size: 13px;
 }
-/* Co-op availability, under the counters */
 .avail {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 22px 0 0;
+  margin: 0;
   padding: 6px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -672,44 +696,62 @@ body.intro .bottom-nav {
   font-size: 13px;
   line-height: 1.7;
 }
-/* ── Sana's spark (src/components/Spark.tsx): the only flash on the site ── */
-.spark {
+/* ── Sana's petal (src/components/Petal.tsx): the only flash on the site ── */
+.petal {
   flex: none;
   overflow: visible;
 }
-.spark path,
-.spark circle {
+.petal .pt-halo,
+.petal .pt-heart {
   transform-box: fill-box;
   transform-origin: center;
 }
-.spark.calm path {
-  animation: spark-calm 3s ease-in-out infinite;
+/* The petal sways from its base. */
+.petal .pt-body {
+  transform-box: view-box;
+  transform-origin: 50% 85%;
 }
-.spark.thinking path {
-  animation: spark-think 0.16s steps(2, jump-none) infinite;
+.petal.calm .pt-halo {
+  animation: petal-breathe 3s ease-in-out infinite;
 }
-.spark.thinking circle {
-  animation: spark-think 0.22s steps(2, jump-none) infinite reverse;
+.petal.thinking .pt-heart {
+  animation: petal-flicker 0.24s steps(2, jump-none) infinite;
 }
-.spark.answering path {
-  animation: spark-flash 0.8s ease-out;
+.petal.thinking .pt-body {
+  animation: petal-sway 0.5s ease-in-out infinite alternate;
 }
-@keyframes spark-calm {
+.petal.answering .pt-heart {
+  animation: petal-shine 0.8s ease-out;
+}
+@keyframes petal-breathe {
+  from,
+  to {
+    transform: scale(0.9);
+  }
   50% {
-    transform: scale(1.18);
-    opacity: 0.75;
+    transform: scale(1.1);
   }
 }
-@keyframes spark-think {
-  50% {
-    transform: scale(0.75) rotate(45deg);
-    opacity: 0.35;
+@keyframes petal-flicker {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
   }
 }
-@keyframes spark-flash {
+@keyframes petal-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes petal-shine {
   35% {
-    transform: scale(1.6) rotate(45deg);
-    filter: drop-shadow(0 0 4px #00b3a4) brightness(1.6);
+    transform: scale(1.4);
+    filter: brightness(1.4);
   }
 }
 /* Answering: one line of light crosses the message box, in reading direction. */
@@ -860,7 +902,7 @@ body.intro .bottom-nav {
 
 /* ── Sana's place in the hero (src/components/SanaHero.tsx): no box, no frame, no background ── */
 .sana-hero {
-  /* Above the counters that follow it, so the suggestions menu covers them. */
+  /* Above the buttons that follow it, so the suggestions menu covers them. */
   position: relative;
   z-index: 3;
   max-width: 640px;
@@ -1011,7 +1053,7 @@ body.intro .bottom-nav {
     font-size: 17px;
     gap: 10px;
   }
-  .sh-line .spark {
+  .sh-line .petal {
     width: 28px;
     height: 28px;
   }
@@ -1019,8 +1061,19 @@ body.intro .bottom-nav {
   .sh-inspired {
     display: none;
   }
+  /* Tighter on phones, so the tour button clears the bottom strip on a 664 px screen. */
+  .sana-hero {
+    margin-top: 10px;
+  }
+  .ask-line.big .sc-form {
+    margin-top: 4px;
+  }
   .ask-line.big .sc-form input {
+    min-height: 46px;
     font-size: 15px;
+  }
+  .sh-do {
+    margin-top: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1055,21 +1108,21 @@ body.intro .bottom-nav {
   visibility: hidden;
 }
 /* Near the cursor (or focused): a little bigger, glowing. Scaled inside, so the moving transform stays exact. */
-.sana-spark .spark {
+.sana-spark .petal {
   transition: scale 0.25s;
 }
-.sana-spark.near .spark,
-.sana-spark:focus-visible .spark {
+.sana-spark.near .petal,
+.sana-spark:focus-visible .petal {
   scale: 1.35;
 }
 .sana-spark.near,
 .sana-spark:focus-visible {
   filter: drop-shadow(0 0 8px #00b3a4) brightness(1.3);
 }
-.sana-spark.dock .spark {
-  animation: bob-spark 2.4s ease-in-out infinite;
+.sana-spark.dock .petal {
+  animation: bob-petal 2.4s ease-in-out infinite;
 }
-@keyframes bob-spark {
+@keyframes bob-petal {
   50% {
     translate: 0 -5px;
   }
@@ -1161,7 +1214,7 @@ body.intro .bottom-nav {
   background: rgb(14 17 22 / 0.92);
   filter: blur(14px);
 }
-.tour-cap > .spark {
+.tour-cap > .petal {
   margin-top: 7px;
 }
 .tc-body {
@@ -1430,7 +1483,7 @@ body.intro .bottom-nav {
   justify-self: start;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sana-spark.dock .spark {
+  .sana-spark.dock .petal {
     animation: none;
   }
 }
