@@ -1,0 +1,46 @@
+import { CONTACT, CV_HREF, LINKS, PROFILE } from "../data/profile";
+import { useLang } from "../lib/i18n";
+
+export function Contact() {
+  const { s } = useLang();
+  return (
+    <section id="contact" data-s="contact" className="sec sec-contact" aria-labelledby="contact-h" tabIndex={-1}>
+      <div className="rv">
+        <span className="k">{s.contact.code}</span>
+      </div>
+      <h2 id="contact-h" className="rv">
+        {s.contact.title}
+      </h2>
+      <p className="coop rv">{s.contact.coop}</p>
+      <div className="links rv">
+        <a href={LINKS.email}>
+          {s.contact.email} <span>{CONTACT.email}</span>
+        </a>
+        <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>
+        <a href={LINKS.x} target="_blank" rel="noopener noreferrer">
+          X <span>{CONTACT.x}</span>
+        </a>
+        <a href={CV_HREF} download>
+          {s.contact.cv} <span>PDF</span>
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/** Three lines only. */
+export function Footer() {
+  const { s, t } = useLang();
+  return (
+    <footer className="site-footer">
+      <p>{s.footer.line1}</p>
+      <p>
+        {s.footer.line2}
+        <em>{s.footer.line2Gold}</em>.
+      </p>
+      <small>{t(PROFILE.name)}</small>
+    </footer>
+  );
+}

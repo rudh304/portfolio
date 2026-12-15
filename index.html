@@ -3,43 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F6F2E9" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>رغد المرشدي — نظم المعلومات الإدارية</title>
-    <meta
-      name="description"
-      content="نظم المعلومات الإدارية:تحليل البيانات، وتحليل النظم، وتحسين العمليات باستخدام Power BI وSQL."
-    />
+    <meta name="theme-color" content="#0E1116" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <title>رغد المرشدي | نظم المعلومات الإدارية</title>
+    <meta name="description" content="في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها. من الرقم إلى المعنى، ومن المعنى إلى منصة تعمل. رغد المرشدي، نظم المعلومات الإدارية." />
+    <meta name="author" content="رغد المرشدي" />
+    <link rel="canonical" href="https://portfolio-9km2-rudh1.vercel.app/" />
 
-    <!-- Set language + direction before first paint to avoid a layout flash -->
+    <!-- Share preview (Arabic) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="رغد المرشدي" />
+    <meta property="og:title" content="رغد المرشدي | نظم المعلومات الإدارية" />
+    <meta property="og:description" content="في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها. من الرقم إلى المعنى، ومن المعنى إلى منصة تعمل." />
+    <meta property="og:url" content="https://portfolio-9km2-rudh1.vercel.app/" />
+    <meta property="og:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="رغد المرشدي: في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@rudhalmrshdi" />
+    <meta name="twitter:title" content="رغد المرشدي | نظم المعلومات الإدارية" />
+    <meta name="twitter:description" content="في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها." />
+    <meta name="twitter:image" content="https://portfolio-9km2-rudh1.vercel.app/brand/og-image.png" />
+
     <script>
+      // Language before first paint (per-device preference). The site is dark only.
       (function () {
-        var lang
-        try { lang = localStorage.getItem('lang') } catch (e) {}
-        if (lang !== 'ar' && lang !== 'en') {
-          var nav = (navigator.language || '').toLowerCase()
-          lang = nav && nav.indexOf('ar') !== 0 ? 'en' : 'ar'
-        }
-        document.documentElement.lang = lang
-        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
-
-        var theme
-        try { theme = localStorage.getItem('theme') } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') theme = 'light'
-        document.documentElement.dataset.theme = theme
-        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#F6F2E9' : '#0C1524'
-      })()
+        var d = document.documentElement, lang;
+        try { lang = localStorage.getItem("lang"); } catch (e) {}
+        if (lang !== "ar" && lang !== "en") lang = "ar";
+        d.lang = lang;
+        d.dir = lang === "ar" ? "rtl" : "ltr";
+      })();
     </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@500;600;700&display=swap"
-    />
+    <style>
+      /* Ink from the very first frame, before the stylesheet arrives. */
+      html, body { background: #0e1116; color: #f6f2e9; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

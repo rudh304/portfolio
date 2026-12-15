@@ -1,32 +1,69 @@
-# Raghd Al-Marshidi — Portfolio
+# بورتفوليو رغد المرشدي: «الموقع الحي»
 
-Bilingual (Arabic / English) portfolio with light and dark modes, built with React, Vite and Tailwind CSS v4.
+موقع شخصي ثنائي اللغة (العربية افتراضيًا + English)، داكن. تبني الواجهةُ نفسها من كود يُكتب فوقها (الاسم ثم العبارتان ثم الوردة ثم سَنا ثم العدادات)، ثم تتحرك 850 نقطة خلف الصفحة كلها: وردة تتفتح، ونقاط ذهبية، وأعمدة بيانات، ومدارات مهارات. و«سَنا» وكيل محلي يجيب عن رغد من ملفها، في لوحة محادثة واحدة تُفتح من الواجهة والشريط العلوي وCtrl/⌘ K والزر العائم: جولة في الموقع، ومطابقة وصف وظيفة مع ملفها، وأوامر مباشرة، وصوت حيث يدعمه المتصفح.
 
-## Run locally
+المرجع البصري والحركي: `design/prototype-v3.html` (ملف محلي غير مرفوع إلى GitHub).
+
+**التقنيات:** Vite + React 19 + TypeScript + Tailwind CSS v4. بلا أي API أو مفاتيح، وبلا طلبات لأي جهة خارجية (الخطوط Alexandria وIBM Plex Mono مستضافة داخل الموقع).
+
+## التشغيل
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
-npm run preview  # preview the build
+npm run dev            # http://localhost:5173
+npm run build          # فحص الأنواع ثم بناء نسخة النشر في dist/
+npm run preview        # معاينة نسخة النشر
+npm run test:agent     # اختبار «سَنا»: 32 سؤالًا (فصحى ولهجة وإنجليزية)، وأسئلة المتابعة، و3 أوصاف وظائف للمطابقة، ويفشل إن وُجدت لهجة في الردود
+npm run images         # تحويل صور public/work إلى WebP (أو: node scripts/optimize-images.mjs <اسم الصورة>)
+node scripts/pdf-preview.mjs public/certificates/<ملف>.pdf   # صورة معاينة للصفحة الأولى من شهادة
+node scripts/privacy-scan.mjs   # فحص الخصوصية (انظري الأسفل)
 ```
 
-## Edit content
+## أين النصوص والبيانات؟
 
-All text in both languages lives in `src/i18n/content.js`:
-
-- `links`: LinkedIn, X, an optional GitHub link (hidden while empty) and the photo path.
-- `projectList`: tags, links and an optional screenshot (`image`) for each project.
-- `certificateList`: icon and an optional PDF (`file`) for each certificate.
-- `content.en` / `content.ar`: every heading, paragraph and button label.
-
-## Files
-
-| File | Purpose |
+| الملف | ماذا فيه |
 |---|---|
-| `public/raghd.jpg` | Portrait for the About section (a monogram shows until it exists) |
-| `public/certificates/*.pdf` | Certificates linked from the Certificates section |
+| `src/i18n/ar.ts` و `src/i18n/en.ts` | **كل نصوص الموقع**، بنفس المفاتيح في الملفين (يتحقق منها TypeScript): الانترو، والواجهة، وسَنا ولوحتها وجولتها، والأقسام، وأوصاف الأعمال وعارضاتها ونصوص الصور البديلة، ودراسات الحالة، والشهادات، والتذييل. `**…**` داخل النص يعني الجزء المميز بالذهبي. |
+| `src/agent/knowledge.ts` | معرفة «سَنا»: الأعمال (`PROJECTS`)، والمهارات (`SKILLS`)، والنقاط الذهبية (`BEYOND`)، والملف الشخصي، والتواصل. العبارات المشتركة مع الصفحة تُقرأ من ملفات i18n حتى لا يختلفا. |
+| `src/data/projects.ts` | بيانات عرض كل عمل فقط: الأدوات، والأرقام، والألوان، والصور، والرابط، ووجود دراسة حالة. |
+| `src/data/skills.ts` | حلقات المهارات الثلاث، وكل شارة مربوطة بمهارة موجودة في knowledge.ts (يتوقف البناء إن لم تكن موجودة). |
+| `src/data/certificates.ts` | بطاقات «الشهادات والتطوع» الأربع. |
+| `src/data/risks.ts` | أرقام سجل مخاطر رصين (الخريطة الحرارية). |
+| `src/data/commands.ts` | أوامر شريط Ctrl/⌘ K السريعة. |
 
-## Deploy
+## إضافة عمل جديد
 
-Import the repo into Vercel or Netlify. The defaults work: build command `npm run build`, output folder `dist`.
+1. **`src/agent/knowledge.ts`:** أضيفي العمل إلى `PROJECTS` بمعرّف جديد (مثل `"my-work"`) مع الاسم والملخص والمجالات (`categories`) والمهارات (`skills`) و`aliases` بالعربي والإنجليزي حتى تتعرف عليه سَنا. أعمدة قسم «البيانات» تُحسب من المجالات تلقائيًا.
+2. **`src/data/projects.ts`:** أضيفي عنصرًا بنفس المعرّف داخل `META` (الأدوات، والأرقام، واللون `hue`، وصورة البطاقة `cover`، والصور `media`، والرابط `url`). إن نسيتِ هذه الخطوة يتوقف البناء برسالة واضحة.
+3. **`src/i18n/ar.ts` و `en.ts`:** أضيفي `works["my-work"]`: العنوان `title`، والتصنيف `label`، والوصف `desc`، وأسلوب البناء `build`، وتسميات الأرقام `metrics` (بنفس ترتيب الأرقام)، ونص كل صورة `media`.
+4. **الصور:** ضعي الأصل في `public/work/` ثم `npm run images`. الصورة الاختيارية (مثل `sanadak.png`) تظهر تلقائيًا في البناء التالي بدل الغلاف النصي.
+5. شغّلي `npm run test:agent` ثم `npm run build`.
+
+## الخصوصية
+
+- لا يظهر أي اسم أو رقم جامعي لزميلاتك، ولا دور رغد ولا نوع الفريق في أي عمل.
+- اسم الجامعة يظهر فقط كجهة مانحة لورشة ذكاء الأعمال.
+- لا تُستخدم صفحات الغلاف أو ضبط النسخ أبدًا.
+- قبل أي نشر شغّلي `node scripts/privacy-scan.mjs`: يبحث في النصوص وأسماء الملفات وبيانات الصور الوصفية، **وداخل الصور نفسها (OCR عربي وإنجليزي)**، عن أرقام جامعية من 8 خانات تبدأ بـ 44، وعن عبارات صفحات الغلاف وضبط النسخ. شهادة سدايا مستثناة لأن اسمك فيها مسموح.
+- التفضيلات (اللغة، وعرض الانترو مرة واحدة، ومحادثة سَنا خلال الجلسة) تُحفظ على جهاز الزائر فقط، والموقع يعمل كاملًا حتى لو كان التخزين مرفوضًا.
+
+## النشر على مشروع Vercel الحالي
+
+المشروع (`portfolio-9km2-rudh1.vercel.app`) مربوط بمستودع GitHub `rudh304/portfolio`. الإعدادات الافتراضية تكفي (Vite، `npm run build`، `dist`)، ولا توجد متغيرات بيئة.
+
+1. **معاينة:** `git push origin v2` ← يبني Vercel نسخة معاينة على الرابط الثابت `https://portfolio-9km2-git-v2-rudh1.vercel.app`. الموقع الرسمي لا يتغير.
+2. **الموقع الرسمي:** بعد المراجعة، ادمجي `v2` في `main` (أو افتحي Pull Request على GitHub وادمجيه) ثم `git push origin main`.
+
+## هيكل المجلدات
+
+```
+src/i18n/         كل نصوص الموقع (ar.ts و en.ts)
+src/agent/        «سَنا»: الوكيل المحلي (knowledge.ts = المعرفة)
+src/data/         بيانات العرض
+src/components/   الانترو، والحركة (ParticleField)، وسَنا (SanaPanel وSanaFab وSpark)، والأقسام، والعارض، ودراسة الحالة
+src/lib/          اللغة، والمشهد الظاهر، وحالة الصفحة، والأوامر، والتخزين الآمن
+design/           النموذج المرجعي prototype-v3.html (محلي فقط)
+public/brand/     الشعار والأيقونات وصورة المعاينة
+public/work/      صور الأعمال (الأصل) و webp/ (نسخ الويب)
+scripts/          تحويل الصور، ومعاينة الشهادات، واختبار سَنا، وفحص الخصوصية
+```

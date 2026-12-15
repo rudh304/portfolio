@@ -1,0 +1,48 @@
+import { BottomNav } from "./components/BottomNav";
+import { CaseStudyDialog } from "./components/CaseStudy";
+import { Contact, Footer } from "./components/Contact";
+import { Credentials } from "./components/Credentials";
+import { Hero } from "./components/Hero";
+import { Intro } from "./components/Intro";
+import { ParticleField } from "./components/ParticleField";
+import { SanaFab } from "./components/SanaFab";
+import { SanaPanel } from "./components/SanaPanel";
+import { DataSection, GoldenPoints } from "./components/Story";
+import { TopBar } from "./components/TopBar";
+import { SkillsOrbit } from "./components/SkillsOrbit";
+import { WorkGallery } from "./components/WorkGallery";
+import { WorkModal } from "./components/WorkModal";
+import { useLang } from "./lib/i18n";
+import { PageProvider } from "./lib/page";
+import { useSceneObserver } from "./lib/scene";
+
+export default function App() {
+  const { s } = useLang();
+  useSceneObserver();
+
+  return (
+    <PageProvider>
+      <a href="#main" className="skip-link">
+        {s.nav.skipToContent}
+      </a>
+      <ParticleField />
+      <TopBar />
+      <BottomNav />
+      <main id="main">
+        <Hero />
+        <GoldenPoints />
+        <DataSection />
+        <WorkGallery />
+        <SkillsOrbit />
+        <Credentials />
+        <Contact />
+      </main>
+      <Footer />
+      <WorkModal />
+      <CaseStudyDialog />
+      <SanaFab />
+      <SanaPanel />
+      <Intro />
+    </PageProvider>
+  );
+}
