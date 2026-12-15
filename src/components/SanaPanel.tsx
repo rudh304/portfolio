@@ -113,8 +113,14 @@ export function SanaPanel() {
   }, [open, pending]);
 
   useEffect(() => {
-    logRef.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
-  }, [msgs, thinking]);
+    // Down to the newest message (a long answer shows from its start).
+    const log = logRef.current;
+    const el = log?.lastElementChild as HTMLElement | null;
+    if (!log || !el) return;
+    requestAnimationFrame(() =>
+      el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: el.offsetHeight > log.clientHeight ? "start" : "end" }),
+    );
+  }, [msgs, thinking, open]);
 
   /** Sana thinks for 300–600 ms (spark flickers, «سَنا تكتب…»), then answers with a flash. */
   const answer = (fn: () => number) => {

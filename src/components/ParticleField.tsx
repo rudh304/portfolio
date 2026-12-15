@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { BEYOND, CATEGORIES, type Category } from "../agent/knowledge";
 import { WORKS } from "../data/projects";
 import { useLang } from "../lib/i18n";
+import { textEdge } from "../lib/layout";
 import { getScene, getStage, isReady, subscribeScene, type Scene } from "../lib/scene";
 
 const N = 850;
@@ -48,22 +49,6 @@ const gauss = () => {
   while (!v) v = Math.random();
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
-
-/** Where a section's text starts, as an x in RTL page terms (mirrored for LTR): the space before it is free. */
-function textEdge(selector: string, w: number, ltr: boolean): number | null {
-  let l = Infinity, r = -Infinity;
-  document.querySelectorAll(selector).forEach((el) => {
-    // Inline text: the box of the text itself (a heading with max-width may be narrower than its element).
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const b = el.matches(".who") ? el.getBoundingClientRect() : range.getBoundingClientRect();
-    if (!b.width) return;
-    l = Math.min(l, b.left);
-    r = Math.max(r, b.right);
-  });
-  if (l === Infinity) return null;
-  return ltr ? w - r : l;
-}
 
 const REACH = 1.18; // the longest petal (1.15) plus its drift
 const MIN_ROSE = 110; // below this radius the rose would be a smudge: it moves behind the text, faded

@@ -36,37 +36,40 @@ interface Intent {
 /** Intents whose actions run without a click. */
 const AUTO = new Set(["section", "cv", "tour", "jobmatch", "copy_email", "filter", "open_work", "open_case"]);
 
-/** Two follow-up questions per intent (each one is answered by an intent of its own; see test-agent.ts). */
+/**
+ * Two follow-up questions per intent (each one is answered by an intent of its own; see test-agent.ts). Never the tour
+ * or recruiter mode: those have their own buttons at the bottom of the panel.
+ */
 const FOLLOW_UPS: Record<string, Record<Lang, [string, string]>> = {
-  greeting: { ar: ["ما أبرز نقاط قوتها؟", "خذني في جولة"], en: ["What are her key strengths?", "Take me on a tour"] },
-  about_sana: { ar: ["خذني في جولة", "عندي وصف وظيفة"], en: ["Take me on a tour", "I have a job description"] },
-  thanks: { ar: ["خذني في جولة", "حمّل السيرة"], en: ["Take me on a tour", "Download CV"] },
-  strengths: { ar: ["ماذا اكتشفت في مبيعات الورد؟", "عندي وصف وظيفة"], en: ["What did she find in the rose sales?", "I have a job description"] },
+  greeting: { ar: ["ما أبرز نقاط قوتها؟","ما المنصات التي بنتها؟"], en: ["What are her key strengths?","What platforms has she built?"] },
+  about_sana: { ar: ["ما أبرز نقاط قوتها؟","أرني لوحات البيانات"], en: ["What are her key strengths?","Show me her dashboards"] },
+  thanks: { ar: ["كيف أتواصل معها؟","حمّل السيرة"], en: ["How can I contact her?","Download CV"] },
+  strengths: { ar: ["ماذا اكتشفت في مبيعات الورد؟","ما مهاراتها من خارج التخصص؟"], en: ["What did she find in the rose sales?","Skills beyond her major?"] },
   beyond: { ar: ["ما المنصات التي بنتها؟", "افتح النقاط الذهبية"], en: ["What platforms has she built?", "Open the Golden Points"] },
   beyond_skill: { ar: ["ما مهاراتها من خارج التخصص؟", "ما المنصات التي بنتها؟"], en: ["Skills beyond her major?", "What platforms has she built?"] },
-  section: { ar: ["خذني في جولة", "ما أبرز نقاط قوتها؟"], en: ["Take me on a tour", "What are her key strengths?"] },
+  section: { ar: ["ما أبرز نقاط قوتها؟","ما مهاراتها؟"], en: ["What are her key strengths?","What are her skills?"] },
   logo: { ar: ["ما مهاراتها من خارج التخصص؟", "أرني لوحات البيانات"], en: ["Skills beyond her major?", "Show me her dashboards"] },
   about: { ar: ["ما أبرز نقاط قوتها؟", "متى تبدأ التدريب التعاوني؟"], en: ["What are her key strengths?", "When can she start the co-op?"] },
   coop: { ar: ["كيف أتواصل معها؟", "حمّل السيرة"], en: ["How can I contact her?", "Download CV"] },
   education: { ar: ["ما شهاداتها؟", "ما أبرز نقاط قوتها؟"], en: ["What certificates does she have?", "What are her key strengths?"] },
-  cv: { ar: ["كيف أتواصل معها؟", "عندي وصف وظيفة"], en: ["How can I contact her?", "I have a job description"] },
+  cv: { ar: ["كيف أتواصل معها؟","متى تبدأ التدريب التعاوني؟"], en: ["How can I contact her?","When can she start the co-op?"] },
   contact: { ar: ["انسخ البريد", "حمّل السيرة"], en: ["Copy her email", "Download CV"] },
   copy_email: { ar: ["حمّل السيرة", "متى تبدأ التدريب التعاوني؟"], en: ["Download CV", "When can she start the co-op?"] },
   certificates: { ar: ["ما مهاراتها؟", "ما مهاراتها من خارج التخصص؟"], en: ["What are her skills?", "Skills beyond her major?"] },
   languages: { ar: ["كيف أتواصل معها؟", "ما مهاراتها؟"], en: ["How can I contact her?", "What are her skills?"] },
-  skills_overview: { ar: ["أعمال Power BI فقط", "عندي وصف وظيفة"], en: ["Only Power BI work", "I have a job description"] },
+  skills_overview: { ar: ["أعمال Power BI فقط","ما مهاراتها من خارج التخصص؟"], en: ["Only Power BI work","Skills beyond her major?"] },
   projects_overview: { ar: ["ماذا اكتشفت في مبيعات الورد؟", "ما المنصات التي بنتها؟"], en: ["What did she find in the rose sales?", "What platforms has she built?"] },
   case_study: { ar: ["ما أبرز نقاط قوتها؟", "حمّل السيرة"], en: ["What are her key strengths?", "Download CV"] },
   open_case: { ar: ["ما أبرز نقاط قوتها؟", "كيف أتواصل معها؟"], en: ["What are her key strengths?", "How can I contact her?"] },
   project: { ar: ["اعرض كل أعمالها", "ما أبرز نقاط قوتها؟"], en: ["Show all her work", "What are her key strengths?"] },
-  open_work: { ar: ["اعرض كل أعمالها", "عندي وصف وظيفة"], en: ["Show all her work", "I have a job description"] },
-  skill: { ar: ["اعرض كل أعمالها", "عندي وصف وظيفة"], en: ["Show all her work", "I have a job description"] },
-  filter: { ar: ["اعرض كل أعمالها", "عندي وصف وظيفة"], en: ["Show all her work", "I have a job description"] },
+  open_work: { ar: ["اعرض كل أعمالها","ما أبرز نقاط قوتها؟"], en: ["Show all her work","What are her key strengths?"] },
+  skill: { ar: ["اعرض كل أعمالها","ما مهاراتها؟"], en: ["Show all her work","What are her skills?"] },
+  filter: { ar: ["اعرض كل أعمالها","ما مهاراتها؟"], en: ["Show all her work","What are her skills?"] },
   category: { ar: ["اعرض كل أعمالها", "ما أبرز نقاط قوتها؟"], en: ["Show all her work", "What are her key strengths?"] },
   learning: { ar: ["ما مهاراتها؟", "كيف أتواصل معها؟"], en: ["What are her skills?", "How can I contact her?"] },
-  tour: { ar: ["عندي وصف وظيفة", "ما أبرز نقاط قوتها؟"], en: ["I have a job description", "What are her key strengths?"] },
+  tour: { ar: ["ما أبرز نقاط قوتها؟","كيف أتواصل معها؟"], en: ["What are her key strengths?","How can I contact her?"] },
   jobmatch: { ar: ["ما أبرز نقاط قوتها؟", "حمّل السيرة"], en: ["What are her key strengths?", "Download CV"] },
-  fallback: { ar: ["ما مهاراتها؟", "خذني في جولة"], en: ["What are her skills?", "Take me on a tour"] },
+  fallback: { ar: ["ما مهاراتها؟","ما أبرز نقاط قوتها؟"], en: ["What are her skills?","What are her key strengths?"] },
 };
 export const followUpsFor = (intent: string, lang: Lang): string[] => [...(FOLLOW_UPS[intent] ?? FOLLOW_UPS.fallback)[lang]];
 

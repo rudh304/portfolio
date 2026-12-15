@@ -541,7 +541,7 @@ export const ar = {
     actionScroll: "انتقل إلى",
     actionDownload: "حمّل السيرة",
     clearChat: "مسح المحادثة",
-    commandFailed: "لم أفهم الأمر. جرّب: filter: Power BI أو open: بوصلة",
+    commandFailed: "لم أفهم الأمر. جرّب: «أرني أعمال Power BI» أو «افتح بوصلة».",
     all: "الكل",
     close: "إغلاق",
   },

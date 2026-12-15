@@ -306,10 +306,21 @@ body:has(dialog[open]) {
   inset: 0;
   z-index: 70;
   display: grid;
-  place-items: center;
   padding: 16px;
   pointer-events: none;
   transition: opacity 0.4s;
+}
+/* Beside the hero text, on the opposite side (inline-end: left in Arabic, right in English). */
+#intro.side {
+  align-items: center;
+  justify-items: end;
+  padding-inline: 24px;
+}
+/* Phones, or no room beside the text: along the bottom of the screen. */
+#intro.bottom {
+  align-items: end;
+  justify-items: center;
+  padding-bottom: 20px;
 }
 #intro.out {
   opacity: 0;

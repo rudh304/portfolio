@@ -3,11 +3,14 @@
 // place (setStage, read by the hero and the particle field): the name, the main line, the second line, the rose,
 // Sana's box, the counters. Then the panel fades (last 400 ms) and the page is ready. About 4.5 s in total.
 // Once per session; none with reduced motion (both handled in src/lib/scene.ts). Scrolling, a key, or a touch
-// during it finishes it at once (everything shown) without blocking the scroll.
+// during it finishes it at once (everything shown) without blocking the scroll. The panel sits beside the hero
+// text, on the side opposite it (left in Arabic, right in English), as wide as that free space allows; on phones,
+// or where there is no room beside the text, at the bottom of the screen.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
+import { textEdge } from "../lib/layout";
 import { getStage, INTRO_KEY, setReady, setStage, STAGES } from "../lib/scene";
 import { writeStore } from "../lib/storage";
 
@@ -17,6 +20,7 @@ const GAP = 120; // ms between lines
 const FADE = 400; // the panel fades in the last 400 ms
 /** Time each part takes to appear after its line, before the next line starts (the rose blooms longest). */
 const HOLD = [400, 450, 300, 850, 350, 300];
+const MIN_SIDE = 260; // narrower than this beside the text: the panel goes to the bottom
 
 /** A line split into tags and text, for colouring. */
 const parts = (line: string) => line.split(/(<[^>]+>)/).filter(Boolean);
@@ -29,6 +33,22 @@ export function Intro() {
   const [fading, setFading] = useState(false);
   const [gone, setGone] = useState(!active);
   const done = useRef(false);
+  const [side, setSide] = useState<number | null>(null); // panel width beside the text, or null = at the bottom
+
+  // Measure the free space beside the hero text (again once the fonts are in, and on resize).
+  useLayoutEffect(() => {
+    if (!active) return;
+    const fit = () => {
+      if (matchMedia("(max-width: 760px)").matches) return setSide(null);
+      const edge = textEdge("#hero .who, #hero .name", innerWidth, document.documentElement.dir === "ltr");
+      const free = (edge ?? 0) - 48;
+      setSide(free >= MIN_SIDE ? Math.min(560, free) : null);
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [active]);
 
   const LINES = [`<h1>${t(PROFILE.name)}</h1>`, `<p>${s.intro.tag}</p>`, `<p>${s.intro.sub}</p>`, "<rose bloom />", "<sana />", "<stats />"];
 
@@ -88,8 +108,8 @@ export function Intro() {
   if (gone) return null;
 
   return (
-    <div id="intro" className={fading ? "out" : undefined} aria-hidden="true">
-      <pre id="code">
+    <div id="intro" className={(side ? "side" : "bottom") + (fading ? " out" : "")} aria-hidden="true">
+      <pre id="code" style={side ? { width: side } : undefined}>
         {LINES.slice(0, Math.min(line + 1, LINES.length)).map((l, i) => {
           const text = i < line ? l : l.slice(0, chars);
           return (

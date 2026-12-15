@@ -539,7 +539,7 @@ export const en: Dict = {
     actionScroll: "Go to",
     actionDownload: "Download CV",
     clearChat: "Clear",
-    commandFailed: "Unknown command. Try: filter: Power BI or open: Bosla",
+    commandFailed: "Unknown command. Try “Show her Power BI work” or “Open Bosla”.",
     all: "All",
     close: "Close",
   },

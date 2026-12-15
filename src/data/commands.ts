@@ -1,6 +1,6 @@
 // Commands the Ctrl/⌘ K bar runs instantly, without Sana. Anything that isn't a command goes to Sana (src/agent).
 // Phrases are matched after normalization (hamza, taa marbuta, diacritics, case), so "اعرض اللوحات" = "أعرض اللوحات".
-// Prefixed commands also work: "filter: Power BI", "open: بوصلة", "go: contact".
+// Prefixed commands also work: "filter: Power BI", "open: بوصلة", "go: contact" (not shown; the buttons use plain words).
 // Labels shown after a command are in src/i18n (commands.*, nav.links.*).
 
 export type Command =
@@ -12,7 +12,8 @@ export type Command =
 
 export const COMMANDS: { phrases: string[]; cmd: Command }[] = [
   { phrases: ["اعرض اللوحات", "وريني اللوحات", "اللوحات", "لوحات البيانات", "show dashboards", "dashboards"], cmd: { type: "filter", value: "dashboards" } },
-  { phrases: ["مشاريع الامن", "الامن", "امن المعلومات", "security projects", "security"], cmd: { type: "filter", value: "security" } },
+  { phrases: ["ارني اعمال power bi", "اعرض اعمال power bi", "show her power bi work", "show power bi work"], cmd: { type: "filter", value: "powerbi" } },
+  { phrases: ["مشاريع الامن", "اعرض مشاريع الامن", "الامن", "امن المعلومات", "security projects", "show security projects", "security"], cmd: { type: "filter", value: "security" } },
   { phrases: ["المنصات", "مواقع الويب", "المواقع", "web projects", "web"], cmd: { type: "filter", value: "web" } },
   { phrases: ["مشاريع الذكاء الاصطناعي", "ai projects"], cmd: { type: "filter", value: "ai" } },
   { phrases: ["تحليل النظم", "systems analysis"], cmd: { type: "filter", value: "systems" } },
@@ -28,8 +29,9 @@ export const COMMANDS: { phrases: string[]; cmd: Command }[] = [
   { phrases: ["english", "انجليزي", "عربي", "arabic"], cmd: { type: "lang" } },
 ];
 
-/** Ready-made commands shown as buttons in the bar. */
+/** Ready-made commands shown as buttons in Sana's panel, in plain words. Each is a command above or a direct
+ * request Sana runs at once («افتح بوصلة» opens the viewer); test-agent.ts checks both. */
 export const QUICK_COMMANDS: Record<"ar" | "en", string[]> = {
-  ar: ["اعرض اللوحات", "filter: Power BI", "مشاريع الأمن", "open: بوصلة", "حمّل السيرة"],
-  en: ["show dashboards", "filter: Power BI", "security projects", "open: Bosla", "download cv"],
+  ar: ["أرني أعمال Power BI", "اعرض مشاريع الأمن", "افتح بوصلة", "افتح دراسة حالة الورد", "حمّل السيرة"],
+  en: ["Show her Power BI work", "Show security projects", "Open Bosla", "Open the rose case study", "Download CV"],
 };

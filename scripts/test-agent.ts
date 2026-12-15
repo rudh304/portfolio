@@ -1,5 +1,7 @@
 import { ask, matchJob, SUGGESTIONS } from "../src/agent/engine";
 import type { Action } from "../src/agent/knowledge";
+import { QUICK_COMMANDS } from "../src/data/commands";
+import { parseCommand } from "../src/lib/commands";
 
 // ── 1. Broad sample (printed for review) ───────────────────
 const qs = [
@@ -104,8 +106,19 @@ for (const q of [...qs, ...CHECKS.map((c) => c.q)]) for (const f of ask(q).follo
 for (const f of followUps) {
   const r = ask(f);
   if (!r.confident) { console.log(`✗ follow-up «${f}» falls back`); failed++; }
+  // The tour and recruiter mode have their own buttons in the panel: no follow-up repeats them.
+  if (r.intent === "tour" || r.intent === "jobmatch") { console.log(`✗ follow-up «${f}» repeats a panel button (${r.intent})`); failed++; }
 }
 console.log(`✓ ${followUps.size} follow-up questions checked`);
+
+// Quick commands are plain words: each is a known command or a request Sana runs at once.
+for (const lang of ["ar", "en"] as const) {
+  for (const q of QUICK_COMMANDS[lang]) {
+    const ok = parseCommand(q) !== null || ask(q).auto;
+    if (!ok || /:/.test(q)) { console.log(`✗ quick command «${q}» does not run directly`); failed++; }
+  }
+}
+console.log(`✓ ${QUICK_COMMANDS.ar.length + QUICK_COMMANDS.en.length} quick commands run directly`);
 
 // ── 3. Recruiter mode: three job descriptions ──
 console.log("\n── job matching ──");
