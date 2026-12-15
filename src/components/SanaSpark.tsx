@@ -1,4 +1,4 @@
-// Sana's spark: her living icon (24 px, calm / thinking / answering) and the only way she shows herself. No box.
+// Sana's spark: her living petal (24 px, calm / thinking / answering, Petal.tsx) and the only way she shows herself. No box.
 //   Computer: floats ~28 px above and beside the cursor, following with soft easing (0.08). When the cursor comes
 //   within 48 px it stops, grows a little and glows, so it can be clicked. If the cursor rests over text for 2 s,
 //   it moves aside to the nearest empty space.
@@ -17,7 +17,7 @@ import { useLang } from "../lib/i18n";
 import { openSana, closeSana, sparkPos, useSana, type Point } from "../lib/sana";
 import { REVEAL, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
-import { Spark, type SparkState } from "./Spark";
+import { Petal, useSanaState } from "./Petal";
 
 const HINT_WORKS = ["taif-rose", "rasin-center"] as const;
 type HintWork = (typeof HINT_WORKS)[number];
@@ -78,7 +78,7 @@ export function SanaSpark() {
   const { s, dir } = useLang();
   const { open, tour, anchor, hero } = useSana();
   const stage = useStage();
-  const [state, setState] = useState<SparkState>("calm");
+  const state = useSanaState();
   const [near, setNear] = useState(false);
   const [say, setSay] = useState<Say>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -100,22 +100,6 @@ export function SanaSpark() {
     const m = phone ? 30 : 40;
     return { x: rtl ? m : innerWidth - m, y: innerHeight - (phone ? 28 : 40) };
   };
-
-  // Her states come from the conversation (thinking before an answer, then the flash).
-  useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
-    const on = (e: Event) => {
-      const d = (e as CustomEvent<SparkState>).detail;
-      setState(d);
-      clearTimeout(t);
-      if (d === "answering") t = setTimeout(() => setState("calm"), 800);
-    };
-    addEventListener("sana-spark", on);
-    return () => {
-      removeEventListener("sana-spark", on);
-      clearTimeout(t);
-    };
-  }, []);
 
   // The motion: one loop, writing transforms directly (no re-render per frame).
   useEffect(() => {
@@ -277,7 +261,7 @@ export function SanaSpark() {
         aria-expanded={open}
         tabIndex={shown ? 0 : -1}
       >
-        <Spark state={state} size={24} />
+        <Petal state={state} size={24} />
       </button>
       {say && shown && !open && (
         <div

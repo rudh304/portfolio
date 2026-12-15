@@ -1,5 +1,6 @@
 // The hero, from design/prototype-v3.html: the name word by word (never letter by letter, so connected Arabic
-// letters stay whole), the two lines, Sana's place (SanaHero.tsx), the counters, the two buttons. Each part appears in turn once the
+// letters stay whole), the two lines, the counters with the co-op badge in one compact row, Sana's place
+// (SanaHero.tsx), the two buttons. Each part appears in turn once the
 // intro has gone (REVEAL in src/lib/scene.ts); the counters only start once they are shown.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -119,17 +120,20 @@ export function Hero() {
         </p>
         <p className={on(REVEAL.lines, "sub")}>{s.hero.sub}</p>
 
+        <div className="facts">
+          <div className={on(REVEAL.stats, "stats")}>
+            {STATS.map((st) => (
+              <Stat key={st.key} value={st.value} decimals={st.decimals} label={s.hero.stats[st.key]} start={counting} />
+            ))}
+          </div>
+          <p className={on(REVEAL.stats, "avail")}>
+            <i aria-hidden="true" />
+            {s.hero.available}
+          </p>
+        </div>
+
         <SanaHero visible={stage >= REVEAL.stats} />
 
-        <div className={on(REVEAL.stats, "stats")}>
-          {STATS.map((st) => (
-            <Stat key={st.key} value={st.value} decimals={st.decimals} label={s.hero.stats[st.key]} start={counting} />
-          ))}
-        </div>
-        <p className={on(REVEAL.stats, "avail")}>
-          <i aria-hidden="true" />
-          {s.hero.available}
-        </p>
         <div className={on(REVEAL.stats, "cta")}>
           <a className="btn p" href="#work">{s.hero.ctaWork}</a>
           <a className="btn" href="#contact">{s.hero.ctaContact}</a>

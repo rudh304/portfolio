@@ -12,7 +12,7 @@ import { resyncConversation, useConversation } from "../lib/conversation";
 import { useLang } from "../lib/i18n";
 import { closeSana, heroInView, openSana, startTour, takePending, useSana } from "../lib/sana";
 import { Answer, AskLine, PeekPic, type Peek } from "./SanaParts";
-import { Spark } from "./Spark";
+import { Petal } from "./Petal";
 
 const WIDTH = 420;
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,7 +150,7 @@ export function SanaChat() {
           })}
           {c.thinking && (
             <p className="sc-typing">
-              <Spark state="thinking" size={14} /> {s.sana.typing}
+              <Petal state="thinking" size={20} /> {s.sana.typing}
             </p>
           )}
         </div>
@@ -159,7 +159,7 @@ export function SanaChat() {
 
         <p className="sh-do">
           <button type="button" className="sh-tour" onClick={startTour}>
-            <Spark size={14} /> {s.sana.tourBtn}
+            <Petal size={20} /> {s.sana.tourBtn}
           </button>
           <button type="button" className="tl sh-match" onClick={c.startMatch}>
             {s.sana.matchBtn}

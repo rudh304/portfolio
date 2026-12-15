@@ -139,8 +139,8 @@ const INTENTS: Intent[] = [
     weight: 3,
     answer: ({ lang }) => ({
       text: lang === "ar"
-        ? "حسنًا، سأتنقّل بك في الموقع قسمًا قسمًا، أربع ثوانٍ لكل قسم. أوقف الجولة متى شئت، أو مرّر الصفحة بنفسك."
-        : "Sure. I'll walk you through the site section by section, four seconds each. Stop the tour any time, or just scroll.",
+        ? "حسنًا، سأتنقّل بك في الموقع قسمًا قسمًا. أوقف الجولة متى شئت، أو مرّر الصفحة بنفسك."
+        : "Alright, I'll take you through the site one section at a time. Stop the tour whenever you like, or scroll on your own.",
       projectIds: [], actions: [{ type: "tour" }],
     }),
   },
