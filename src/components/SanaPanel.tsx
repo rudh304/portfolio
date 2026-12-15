@@ -105,6 +105,9 @@ export function SanaPanel() {
       stopMic.current();
       return;
     }
+    // The chat lives in sessionStorage only: if the session was cleared while the page stayed open, start afresh
+    // instead of writing the old conversation back from memory.
+    if (readStore("session", CHAT_KEY) === null) setMsgs([]);
     requestAnimationFrame(() => inputRef.current?.focus());
     const p = takePending();
     if (p?.match) startMatch();

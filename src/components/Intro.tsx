@@ -5,7 +5,8 @@
 // Once per session; none with reduced motion (both handled in src/lib/scene.ts). Scrolling, a key, or a touch
 // during it finishes it at once (everything shown) without blocking the scroll. The panel sits beside the hero
 // text, on the side opposite it (left in Arabic, right in English), as wide as that free space allows; on phones,
-// or where there is no room beside the text, at the bottom of the screen.
+// or where there is no room beside the text, at the bottom of the screen. Below 768 px it would cover Sana's box
+// and the counters, so it goes as soon as <sana /> is typed (the last line still reveals the counters).
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROFILE } from "../data/profile";
@@ -20,6 +21,7 @@ const GAP = 120; // ms between lines
 const FADE = 400; // the panel fades in the last 400 ms
 /** Time each part takes to appear after its line, before the next line starts (the rose blooms longest). */
 const HOLD = [400, 450, 300, 850, 350, 300];
+const NARROW = "(max-width: 767px)";
 const MIN_SIDE = 260; // narrower than this beside the text: the panel goes to the bottom
 
 /** A line split into tags and text, for colouring. */
@@ -31,6 +33,7 @@ export function Intro() {
   const [line, setLine] = useState(0); // lines fully typed
   const [chars, setChars] = useState(0); // characters typed in the current line
   const [fading, setFading] = useState(false);
+  const [away, setAway] = useState(false); // hidden early on narrow screens
   const [gone, setGone] = useState(!active);
   const done = useRef(false);
   const [side, setSide] = useState<number | null>(null); // panel width beside the text, or null = at the bottom
@@ -91,6 +94,7 @@ export function Intro() {
       id = setTimeout(() => setChars((c) => c + 3), line === 0 && chars === 0 ? START : TICK);
     } else {
       setStage(line + 1);
+      if (line + 1 === 5 && matchMedia(NARROW).matches) setAway(true);
       id = setTimeout(() => {
         setLine((l) => l + 1);
         setChars(0);
@@ -108,7 +112,7 @@ export function Intro() {
   if (gone) return null;
 
   return (
-    <div id="intro" className={(side ? "side" : "bottom") + (fading ? " out" : "")} aria-hidden="true">
+    <div id="intro" className={(side ? "side" : "bottom") + (fading || away ? " out" : "")} aria-hidden="true">
       <pre id="code" style={side ? { width: side } : undefined}>
         {LINES.slice(0, Math.min(line + 1, LINES.length)).map((l, i) => {
           const text = i < line ? l : l.slice(0, chars);
