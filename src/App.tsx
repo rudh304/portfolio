@@ -5,6 +5,8 @@ import { Credentials } from "./components/Credentials";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
+import { SanaFab } from "./components/SanaFab";
+import { SanaPanel } from "./components/SanaPanel";
 import { DataSection, GoldenPoints } from "./components/Story";
 import { TopBar } from "./components/TopBar";
 import { SkillsOrbit } from "./components/SkillsOrbit";
@@ -38,6 +40,8 @@ export default function App() {
       <Footer />
       <WorkModal />
       <CaseStudyDialog />
+      <SanaFab />
+      <SanaPanel />
       <Intro />
     </PageProvider>
   );

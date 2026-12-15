@@ -2,30 +2,78 @@
 // It understands Saudi dialect as well as Modern Standard Arabic and English (the keyword lists below keep
 // colloquial words on purpose), but always replies in Modern Standard Arabic (or English). Sana speaks of herself
 // in the first person and of Raghd in the third person.
+// Some answers are direct actions the page runs at once (`auto`): the tour, recruiter mode, copying her email,
+// filtering the works, opening a work or a case study. Every answer comes with two follow-up questions.
+// matchJob() compares a pasted job description with her skills, all locally.
 
 import { hasKeyword, isArabic, normalize, tokens } from "./normalize";
 import {
   type Action, type Bi, type Category, type Lang, type Project,
-  BEYOND, CASE_STUDIES, CATEGORIES, CONTACT, CV_HREF, LEARNING_SKILLS, PROFILE, PROJECTS, SANA, SECTIONS, SKILLS,
+  BEYOND, CASE_STUDIES, CATEGORIES, CONTACT, CV_HREF, JOB_SYNONYMS, LEARNING_SKILLS, PROFILE, PROJECTS, SANA, SECTIONS, SKILLS,
 } from "./knowledge";
 
 export interface AgentReply {
   lang: Lang;
   text: string;              // plain text, may contain line breaks
   projectIds: string[];      // cards to show under the answer
-  actions: Action[];         // page actions the UI may run (filter, open, scroll, download)
+  actions: Action[];         // page actions the UI may run (filter, open, scroll, download…)
   intent: string;            // which rule answered (for debugging and tests)
   confident: boolean;        // false = fallback answer
+  auto: boolean;             // true = the UI runs the actions at once (a direct request)
+  followUps: string[];       // two suggested next questions, in the reply's language
 }
 
 type Ctx = { q: string; t: string[]; lang: Lang };
+type Body = Pick<AgentReply, "text" | "projectIds" | "actions">;
 
 interface Intent {
   id: string;
   keywords: string[];
   weight?: number;
-  answer: (ctx: Ctx) => Omit<AgentReply, "lang" | "intent" | "confident">;
+  answer: (ctx: Ctx) => Body;
 }
+
+/** Intents whose actions run without a click. */
+const AUTO = new Set(["section", "cv", "tour", "jobmatch", "copy_email", "filter", "open_work", "open_case"]);
+
+/** Two follow-up questions per intent (each one is answered by an intent of its own; see test-agent.ts). */
+const FOLLOW_UPS: Record<string, Record<Lang, [string, string]>> = {
+  greeting: { ar: ["ما أبرز نقاط قوتها؟", "خذني في جولة"], en: ["What are her key strengths?", "Take me on a tour"] },
+  about_sana: { ar: ["خذني في جولة", "عندي وصف وظيفة"], en: ["Take me on a tour", "I have a job description"] },
+  thanks: { ar: ["خذني في جولة", "حمّل السيرة"], en: ["Take me on a tour", "Download CV"] },
+  strengths: { ar: ["ماذا اكتشفت في مبيعات الورد؟", "عندي وصف وظيفة"], en: ["What did she find in the rose sales?", "I have a job description"] },
+  beyond: { ar: ["ما المنصات التي بنتها؟", "افتح النقاط الذهبية"], en: ["What platforms has she built?", "Open the Golden Points"] },
+  beyond_skill: { ar: ["ما مهاراتها من خارج التخصص؟", "ما المنصات التي بنتها؟"], en: ["Skills beyond her major?", "What platforms has she built?"] },
+  section: { ar: ["خذني في جولة", "ما أبرز نقاط قوتها؟"], en: ["Take me on a tour", "What are her key strengths?"] },
+  logo: { ar: ["ما مهاراتها من خارج التخصص؟", "أرني لوحات البيانات"], en: ["Skills beyond her major?", "Show me her dashboards"] },
+  about: { ar: ["ما أبرز نقاط قوتها؟", "متى تبدأ التدريب التعاوني؟"], en: ["What are her key strengths?", "When can she start the co-op?"] },
+  coop: { ar: ["كيف أتواصل معها؟", "حمّل السيرة"], en: ["How can I contact her?", "Download CV"] },
+  education: { ar: ["ما شهاداتها؟", "ما أبرز نقاط قوتها؟"], en: ["What certificates does she have?", "What are her key strengths?"] },
+  cv: { ar: ["كيف أتواصل معها؟", "عندي وصف وظيفة"], en: ["How can I contact her?", "I have a job description"] },
+  contact: { ar: ["انسخ البريد", "حمّل السيرة"], en: ["Copy her email", "Download CV"] },
+  copy_email: { ar: ["حمّل السيرة", "متى تبدأ التدريب التعاوني؟"], en: ["Download CV", "When can she start the co-op?"] },
+  certificates: { ar: ["ما مهاراتها؟", "ما مهاراتها من خارج التخصص؟"], en: ["What are her skills?", "Skills beyond her major?"] },
+  languages: { ar: ["كيف أتواصل معها؟", "ما مهاراتها؟"], en: ["How can I contact her?", "What are her skills?"] },
+  skills_overview: { ar: ["أعمال Power BI فقط", "عندي وصف وظيفة"], en: ["Only Power BI work", "I have a job description"] },
+  projects_overview: { ar: ["ماذا اكتشفت في مبيعات الورد؟", "ما المنصات التي بنتها؟"], en: ["What did she find in the rose sales?", "What platforms has she built?"] },
+  case_study: { ar: ["ما أبرز نقاط قوتها؟", "حمّل السيرة"], en: ["What are her key strengths?", "Download CV"] },
+  open_case: { ar: ["ما أبرز نقاط قوتها؟", "كيف أتواصل معها؟"], en: ["What are her key strengths?", "How can I contact her?"] },
+  project: { ar: ["اعرض كل أعمالها", "ما أبرز نقاط قوتها؟"], en: ["Show all her work", "What are her key strengths?"] },
+  open_work: { ar: ["اعرض كل أعمالها", "عندي وصف وظيفة"], en: ["Show all her work", "I have a job description"] },
+  skill: { ar: ["اعرض كل أعمالها", "عندي وصف وظيفة"], en: ["Show all her work", "I have a job description"] },
+  filter: { ar: ["اعرض كل أعمالها", "عندي وصف وظيفة"], en: ["Show all her work", "I have a job description"] },
+  category: { ar: ["اعرض كل أعمالها", "ما أبرز نقاط قوتها؟"], en: ["Show all her work", "What are her key strengths?"] },
+  learning: { ar: ["ما مهاراتها؟", "كيف أتواصل معها؟"], en: ["What are her skills?", "How can I contact her?"] },
+  tour: { ar: ["عندي وصف وظيفة", "ما أبرز نقاط قوتها؟"], en: ["I have a job description", "What are her key strengths?"] },
+  jobmatch: { ar: ["ما أبرز نقاط قوتها؟", "حمّل السيرة"], en: ["What are her key strengths?", "Download CV"] },
+  fallback: { ar: ["ما مهاراتها؟", "خذني في جولة"], en: ["What are her skills?", "Take me on a tour"] },
+};
+export const followUpsFor = (intent: string, lang: Lang): string[] => [...(FOLLOW_UPS[intent] ?? FOLLOW_UPS.fallback)[lang]];
+
+/** Words that turn a skill or field into a direct filter ("أعمال Power BI فقط"). */
+const FILTER_WORDS = ["فقط", "بس", "only", "just", "فلتر", "فلتري", "صفي", "filter"];
+/** Words that turn a named work into "open it now". */
+const OPEN_WORDS = ["افتح", "افتحي", "open"];
 
 const L = (b: Bi, lang: Lang) => b[lang];
 const list = (items: string[], lang: Lang) => {
@@ -80,6 +128,37 @@ const INTENTS: Intent[] = [
     answer: ({ lang }) => ({
       text: lang === "ar" ? "العفو! إن أردت التواصل مع رغد، فستجد بياناتها في آخر الصفحة." : "You're welcome! Raghd's contact details are at the end of the page.",
       projectIds: [], actions: [{ type: "scroll", target: "contact" }],
+    }),
+  },
+  {
+    id: "tour",
+    keywords: ["جوله", "جولة", "عرفيني على الموقع", "عرفني على الموقع", "خذني في جوله", "tour", "show me around", "walk me through", "guided tour"],
+    weight: 3,
+    answer: ({ lang }) => ({
+      text: lang === "ar"
+        ? "حسنًا، سأتنقّل بك في الموقع قسمًا قسمًا، أربع ثوانٍ لكل قسم. أوقف الجولة متى شئت، أو مرّر الصفحة بنفسك."
+        : "Sure. I'll walk you through the site section by section, four seconds each. Stop the tour any time, or just scroll.",
+      projectIds: [], actions: [{ type: "tour" }],
+    }),
+  },
+  {
+    id: "jobmatch",
+    keywords: ["وصف وظيفه", "وصف الوظيفه", "وصف وظيفي", "وصف التدريب", "عندي وظيفه", "عندي فرصه", "طابقي", "طابق", "مطابقه", "وظيفتي", "job description", "match", "my job", "my role", "job posting", "jd"],
+    weight: 3,
+    answer: ({ lang }) => ({
+      text: lang === "ar"
+        ? "ألصق وصف الوظيفة أو التدريب هنا، بالعربية أو الإنجليزية، وسأطابقه مع ملف رغد. تتم المطابقة داخل متصفحك، ولا يُرسل النص إلى أي مكان."
+        : "Paste the job or internship description here, in English or Arabic, and I'll match it with Raghd's profile. It's done in your browser; the text isn't sent anywhere.",
+      projectIds: [], actions: [{ type: "match" }],
+    }),
+  },
+  {
+    id: "copy_email",
+    keywords: ["انسخ", "نسخ", "انسخي", "انسخ الايميل", "انسخ البريد", "copy", "copy email", "copy her email"],
+    weight: 3,
+    answer: ({ lang }) => ({
+      text: lang === "ar" ? `بريد رغد: ${CONTACT.email}` : `Raghd's email: ${CONTACT.email}`,
+      projectIds: [], actions: [{ type: "copy", value: CONTACT.email }],
     }),
   },
   {
@@ -180,7 +259,13 @@ const INTENTS: Intent[] = [
       text: lang === "ar"
         ? `يمكنك التواصل مع رغد عبر:\n• البريد: ${CONTACT.email}\n• LinkedIn: ${CONTACT.linkedin}\n• X: ${CONTACT.x}`
         : `You can reach Raghd via:\n• Email: ${CONTACT.email}\n• LinkedIn: ${CONTACT.linkedin}\n• X: ${CONTACT.x}`,
-      projectIds: [], actions: [{ type: "scroll", target: "contact" }],
+      projectIds: [],
+      actions: [
+        { type: "copy", value: CONTACT.email },
+        { type: "link", kind: "linkedin", href: CONTACT.linkedin },
+        { type: "link", kind: "x", href: `https://x.com/${CONTACT.x.replace("@", "")}` },
+        { type: "scroll", target: "contact" },
+      ],
     }),
   },
   {
@@ -242,8 +327,9 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   const raw = (question || "").slice(0, 300);
   const lang: Lang = forceLang ?? (isArabic(raw) ? "ar" : "en");
   const ctx: Ctx = { q: normalize(raw), t: tokens(raw), lang };
-  const reply = (r: Omit<AgentReply, "lang" | "intent" | "confident">, intent: string, confident = true): AgentReply =>
-    ({ ...r, lang, intent, confident });
+  const reply = (r: Body, intent: string, confident = true): AgentReply =>
+    ({ ...r, lang, intent, confident, auto: AUTO.has(intent), followUps: followUpsFor(intent, lang) });
+  const has = (words: string[]) => words.some((w) => hasKeyword(ctx.q, ctx.t, w));
 
   if (!ctx.q) return reply(INTENTS[0].answer(ctx), "empty");
 
@@ -262,7 +348,7 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   }
 
   // Strong non-entity intents win outright (CV, contact, COOP, why-hire, certificates…).
-  const entityFree = ["about_sana", "logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
+  const entityFree = ["tour", "jobmatch", "copy_email", "about_sana", "logo", "cv", "contact", "coop", "strengths", "beyond", "certificates", "languages", "education", "greeting", "thanks"];
   if (top.s >= 1 && entityFree.includes(top.i.id) && !(ents.projects.length && top.i.id !== "strengths")) {
     return reply(top.i.answer(ctx), top.i.id);
   }
@@ -270,6 +356,21 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   // 1) A specific project was named → its case study when asked what was found, else describe it.
   const asksCase = CASE_WORDS.some((w) => hasKeyword(ctx.q, ctx.t, w));
   const withCase = ents.projects.find((p) => CASE_STUDIES.some((c) => c.projectId === p.id));
+  if (withCase && has(OPEN_WORDS) && (asksCase || hasKeyword(ctx.q, ctx.t, "دراسه"))) {
+    return reply({
+      text: lang === "ar" ? `تفضّل، دراسة حالة «${L(withCase.name, lang)}».` : `Here's the case study for “${L(withCase.name, lang)}”.`,
+      projectIds: [withCase.id],
+      actions: [{ type: "case", projectId: withCase.id }],
+    }, "open_case");
+  }
+  if (ents.projects.length && has(OPEN_WORDS)) {
+    const p = ents.projects[0];
+    return reply({
+      text: lang === "ar" ? `تفضّل، هذا «${L(p.name, lang)}».` : `Here's “${L(p.name, lang)}”.`,
+      projectIds: [p.id],
+      actions: [{ type: "open", projectId: p.id }],
+    }, "open_work");
+  }
   if (withCase && (asksCase || ents.projects.length === 1 && hasKeyword(ctx.q, ctx.t, "دراسه"))) {
     return reply({
       text: describeCase(withCase.id, lang)!,
@@ -300,6 +401,16 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   // 2) A skill was named → yes + the works where it shows.
   const provenSkill = ents.skills.find((s) => bySkill(s.id).length);
   if (!provenSkill && ents.skills.length) ents.learning.unshift({ name: skillName(ents.skills[0], lang), aliases: [] });
+  if (provenSkill && has(FILTER_WORDS)) {
+    const works = bySkill(provenSkill.id);
+    return reply({
+      text: lang === "ar"
+        ? `تفضّل، هذه أعمالها في ${skillName(provenSkill, lang)}: ${list(works.map((p) => p.name.ar), lang)}.`
+        : `Here is her ${provenSkill.name} work: ${list(works.map((p) => p.name.en), lang)}.`,
+      projectIds: works.map((p) => p.id),
+      actions: [{ type: "filter", value: provenSkill.id }],
+    }, "filter");
+  }
   if (provenSkill) {
     const s = provenSkill;
     const works = bySkill(s.id);
@@ -327,6 +438,14 @@ export function ask(question: string, forceLang?: Lang): AgentReply {
   if (ents.cats.length && top.i.id !== "strengths") {
     const c = ents.cats[0];
     const ps = byCategory(c);
+    if (has(FILTER_WORDS)) {
+      return reply({
+        text: (lang === "ar" ? `تفضّل، هذه أعمالها في مجال ${L(CATEGORIES[c].name, lang)}: ` : `Here is her work in ${L(CATEGORIES[c].name, lang)}: `) +
+          list(ps.map((p) => L(p.name, lang)), lang) + ".",
+        projectIds: ps.map((p) => p.id),
+        actions: [{ type: "filter", value: c }],
+      }, "filter");
+    }
     return reply({
       text: (lang === "ar" ? `في مجال ${L(CATEGORIES[c].name, lang)} لديها: ` : `In ${L(CATEGORIES[c].name, lang)} she has: `) +
         list(ps.map((p) => L(p.name, lang)), lang) + ".",
@@ -351,3 +470,66 @@ export const SUGGESTIONS: Record<Lang, string[]> = {
   ar: ["ما أبرز نقاط قوتها؟", "أرني لوحات البيانات", "ما المنصات التي بنتها؟", "ماذا اكتشفت في مبيعات الورد؟", "ما مهاراتها من خارج التخصص؟", "حمّل السيرة"],
   en: ["What are her key strengths?", "Show me her dashboards", "What platforms has she built?", "What did she find in the rose sales?", "Skills beyond her major?", "Download CV"],
 };
+
+/** Result of recruiter mode. No percentage and no list of what's missing: only what matches, with the proof. */
+export interface JobMatch {
+  lang: Lang;
+  text: string;
+  skills: { id: string; name: string; projectIds: string[] }[];
+  projectIds: string[];       // the works that prove them (cards), at most 6
+  field: Category | null;     // with no match: the closest field of her work
+  actions: Action[];          // download the CV, write to her
+}
+
+const MAX_JOB_TEXT = 6000;
+
+/** How Arabic counts skills: 1 مهارةً واحدة, 2 مهارتين, 3–10 مهارات, 11+ مهارة. */
+const arSkills = (n: number) => (n === 1 ? "مهارةً واحدة" : n === 2 ? "مهارتين" : n <= 10 ? `${n} مهارات` : `${n} مهارة`);
+
+/** Compares a job or internship description with her skills, locally (nothing is sent anywhere). */
+export function matchJob(description: string, forceLang?: Lang): JobMatch {
+  const raw = (description || "").slice(0, MAX_JOB_TEXT);
+  const lang: Lang = forceLang ?? (isArabic(raw) ? "ar" : "en");
+  const q = normalize(raw), t = tokens(raw);
+  const hit = (k: string) => hasKeyword(q, t, k);
+  const actions: Action[] = [
+    { type: "download", href: CV_HREF },
+    { type: "link", kind: "email", href: `mailto:${CONTACT.email}` },
+  ];
+
+  // Her skills with published work, then the golden points (each with its evidence).
+  const owned = [
+    ...SKILLS.filter((sk) => bySkill(sk.id).length).map((sk) => ({ id: sk.id, name: skillName(sk, lang), projectIds: bySkill(sk.id).map((p) => p.id) })),
+    ...BEYOND.map((b) => ({ id: b.id, name: L(b.name, lang), projectIds: b.projectIds })),
+  ];
+  const skills = owned.filter((sk) => (JOB_SYNONYMS[sk.id] ?? []).some(hit));
+
+  if (skills.length) {
+    const projectIds = [...new Set(skills.flatMap((x) => x.projectIds))].slice(0, 6);
+    const lines = skills.map((x) => {
+      const works = x.projectIds.map((id) => PROJECTS.find((p) => p.id === id)).filter(Boolean).map((p) => L(p!.name, lang));
+      return `• ${x.name}${works.length ? (lang === "ar" ? `: ${list(works, lang)}` : `: ${list(works, lang)}`) : ""}`;
+    });
+    const head = lang === "ar"
+      ? `وجدتُ في الوصف ${arSkills(skills.length)} تمتلكها رغد، ومعها الأعمال التي تُثبتها:`
+      : `I found ${skills.length} skill${skills.length === 1 ? "" : "s"} in the description that Raghd has, with the work that proves each:`;
+    return { lang, text: [head, ...lines].join("\n"), skills, projectIds, field: null, actions };
+  }
+
+  // Nothing matched directly: her closest field, by the field words in the description.
+  const scored = (Object.keys(CATEGORIES) as Category[])
+    .map((c) => ({ c, n: CATEGORIES[c].keywords.filter(hit).length }))
+    .sort((a, b) => b.n - a.n);
+  const field = scored[0].n ? scored[0].c : "dashboards";
+  const ps = byCategory(field);
+  return {
+    lang,
+    text: lang === "ar"
+      ? `لم أجد تطابقًا مباشرًا، لكن هذه أقرب أعمالها لمجال الوظيفة: ${L(CATEGORIES[field].name, lang)}.`
+      : `I couldn't find a direct match, but these are her works closest to the role: ${L(CATEGORIES[field].name, lang)}.`,
+    skills: [],
+    projectIds: ps.map((p) => p.id),
+    field,
+    actions,
+  };
+}

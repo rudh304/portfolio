@@ -13,8 +13,13 @@ export type Bi = { ar: string; en: string };
 export type Action =
   | { type: "filter"; value: string }          // filter the works grid (category id or skill id)
   | { type: "open"; projectId: string }        // open a project card / viewer
+  | { type: "case"; projectId: string }        // open a work's case study
   | { type: "scroll"; target: string }         // scroll to a section id
-  | { type: "download"; href: string };        // download a file
+  | { type: "download"; href: string }         // download a file
+  | { type: "copy"; value: string }            // copy text (her email) to the clipboard
+  | { type: "link"; href: string; kind: "email" | "linkedin" | "x" } // open a link (mailto, LinkedIn, X)
+  | { type: "tour" }                           // Sana walks the visitor through the page
+  | { type: "match" };                         // recruiter mode: paste a job description
 
 export const CV_HREF = "/Raghd_Almrshdi_CV_ATS.pdf";
 
@@ -193,6 +198,35 @@ export const SKILLS: Skill[] = [
   { id: "security", name: "Information security", ar: "أمن المعلومات", aliases: ["امن", "security", "سيبراني", "cyber", "iso", "nist", "ecc", "nca"] },
   { id: "risk", name: "Risk management", ar: "إدارة المخاطر", aliases: ["مخاطر", "risk", "اداره المخاطر"] },
 ];
+
+/**
+ * Recruiter mode: how each skill may be written in a job description, in Arabic and English (normalized like
+ * questions, so hamza and taa marbuta don't matter). Keys are SKILLS ids and BEYOND ids. A skill counts only when
+ * Raghd has work or evidence for it (see matchJob in engine.ts), so nothing here can claim more than the site shows.
+ */
+export const JOB_SYNONYMS: Record<string, string[]> = {
+  powerbi: ["power bi", "powerbi", "باور بي اي", "باور بي", "لوحات المعلومات", "لوحه المعلومات", "لوحات معلومات", "لوحات البيانات", "لوحات تحكم", "داشبورد", "dashboard", "dashboards", "bi tools"],
+  excel: ["excel", "اكسل", "اكسيل", "spreadsheet", "spreadsheets", "جداول البيانات", "ms office", "microsoft office"],
+  powerquery: ["power query", "باور كويري", "etl", "data cleaning", "data preparation", "data wrangling", "تنظيف البيانات", "تجهيز البيانات"],
+  dax: ["dax", "داكس"],
+  dataviz: ["data visualization", "data visualisation", "visualization", "visualisation", "تصوير البيانات", "رسوم بيانيه", "charts", "kpi", "kpis", "مؤشرات الاداء", "reporting", "reports", "تقارير", "data storytelling"],
+  bi: ["business intelligence", "ذكاء الاعمال", "bi"],
+  requirements: ["requirements", "requirement gathering", "متطلبات", "جمع المتطلبات", "تحليل المتطلبات", "business analysis", "business analyst", "محلل اعمال", "تحليل الاعمال", "user stories", "stakeholders", "brd"],
+  bpmn: ["bpmn", "process modeling", "process modelling", "process mapping", "business process", "نمذجه العمليات", "اجراءات العمل", "سير العمل", "workflow", "workflows"],
+  uml: ["uml", "use case", "use cases", "class diagram", "sequence diagram", "مخططات", "حالات الاستخدام"],
+  database: ["database", "databases", "قواعد البيانات", "قاعده بيانات", "قاعده البيانات", "erd", "data modeling", "data modelling", "نمذجه البيانات", "schema"],
+  pm: ["project management", "اداره المشاريع", "اداره مشاريع", "pmi", "pmp", "wbs", "agile", "scrum", "jira", "project plan", "خطه المشروع"],
+  uiux: ["ui", "ux", "ui ux", "user experience", "user interface", "تجربه المستخدم", "واجهات المستخدم", "تصميم الواجهات", "figma", "فيجما", "wireframe", "wireframes", "prototyping", "prototype"],
+  web: ["html", "css", "javascript", "js", "react", "frontend", "front end", "web development", "web developer", "تطوير الويب", "تطوير المواقع", "مطور ويب", "مواقع الويب", "web"],
+  ai: ["artificial intelligence", "الذكاء الاصطناعي", "ذكاء اصطناعي", "ai", "llm", "llms", "chatbot", "chatbots", "generative ai", "genai", "ai agents", "وكلاء ذكيه"],
+  security: ["information security", "cybersecurity", "cyber security", "امن المعلومات", "الامن السيبراني", "iso 27001", "nist", "nca", "ecc", "security"],
+  risk: ["risk management", "risk assessment", "risk register", "اداره المخاطر", "تقييم المخاطر", "سجل المخاطر", "risk", "risks", "المخاطر"],
+  writing: ["content writing", "copywriting", "كتابه المحتوى", "صناعه المحتوى", "content creation", "storytelling", "technical writing", "كتابه"],
+  design: ["graphic design", "visual design", "تصميم جرافيك", "التصميم البصري", "canva", "كانفا"],
+  presenting: ["presentation skills", "presentations", "presenting", "public speaking", "العروض التقديميه", "مهارات العرض", "مهارات التقديم", "الالقاء"],
+  "learning-design": ["instructional design", "e learning", "elearning", "learning experience", "التصميم التعليمي", "التعليم الالكتروني"],
+  prompting: ["prompt engineering", "prompting", "chatgpt", "هندسه الاوامر"],
+};
 
 /** Skills Raghd lists but has no portfolio project proving yet. */
 export const LEARNING_SKILLS: { name: string; aliases: string[] }[] = [
