@@ -991,6 +991,17 @@ body.intro .bottom-nav {
   pointer-events: none;
   background: radial-gradient(closest-side, rgb(14 17 22 / 0.97) 0%, rgb(14 17 22 / 0.95) 72%, rgb(14 17 22 / 0) 100%);
 }
+/* And right behind the words: ink at 0.92, its edges blurred so it fades out with no visible border, so no button
+   or label shows through the text. */
+.tour-cap::after {
+  content: "";
+  position: absolute;
+  inset: -14px -28px -10px;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(14 17 22 / 0.92);
+  filter: blur(14px);
+}
 .tour-cap > .spark {
   margin-top: 7px;
 }
