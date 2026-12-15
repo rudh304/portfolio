@@ -3,8 +3,9 @@
 //   hero → a 12-petal rose blooming (petal 9 gold) · gold → a teal cluster of 845 + 5 far gold points
 //   data → five columns: works per field (computed from the data) · work/certs → faint drifting dust
 //   skills → three orbiting rings · contact → the rose again, smaller
-// The mouse pushes points away, a click (or a touch) bursts them; the visitor's own gold dot follows the cursor
-// on devices with a mouse. The rose stays unseen until the intro has gone (it is the first thing to appear). Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
+// The mouse pushes points away, a click (or a touch) bursts them (Sana's spark, not a dot, follows the cursor:
+// src/components/SanaSpark.tsx). The rose stays unseen until the intro has gone (it is the first thing to appear).
+// Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
 // In English (LTR) the layout mirrors so the rose stays opposite the text. The rose and the golden points are
 // fitted into the space beside each section's text (measured with getBoundingClientRect), never over it.
 
@@ -68,7 +69,6 @@ export function ParticleField() {
     const cv = canvasRef.current!;
     const cx = cv.getContext("2d")!;
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hoverable = matchMedia("(hover: hover)").matches;
     let w = 0, h = 0, dpr = 1;
     let scene: Scene = getScene();
     let bloom = RM ? 1 : 0;
@@ -81,7 +81,6 @@ export function ParticleField() {
       r1: Math.random(), r2: Math.random(), g1: gauss(), g2: gauss(),
     }));
     const mouse = { x: -999, y: -999 };
-    const me = { x: 0, y: 0, on: false };
     const mob = () => w < 760;
 
     function rose(cxp: number, cyp: number, R: number) {
@@ -242,16 +241,6 @@ export function ParticleField() {
         p.s += (p.ts - p.s) * 0.06; p.a += (p.ta - p.a) * 0.05;
         cx.globalAlpha = p.a; cx.fillStyle = p.c;
         cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.283); cx.fill();
-      }
-      // The visitor's own gold point (devices with a mouse, after the welcome screen).
-      if (!me.on && isReady() && hoverable) { me.on = true; me.x = w / 2; me.y = h / 2; }
-      if (me.on && mouse.x > -999) {
-        me.x += (mouse.x - me.x) * 0.12; me.y += (mouse.y - me.y) * 0.12;
-        const r = 5 + Math.sin(t * 0.08) * 1.2;
-        cx.globalAlpha = 0.25; cx.fillStyle = GOLD;
-        cx.beginPath(); cx.arc(me.x, me.y, r * 3, 0, 6.283); cx.fill();
-        cx.globalAlpha = 1;
-        cx.beginPath(); cx.arc(me.x, me.y, r, 0, 6.283); cx.fill();
       }
       cx.globalAlpha = 1;
       raf = document.hidden ? 0 : requestAnimationFrame(frame);

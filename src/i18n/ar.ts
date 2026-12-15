@@ -49,7 +49,8 @@ export const ar = {
     lineName: "«سَنا»",
     // Inspired by, never part of: Sana belongs to no initiative or body.
     inspired: "قبل أن أكون ومضة، كنتُ فكرةً أشعلها توجيه سمو ولي العهد في 25 نوفمبر 2026: لكل مواطن ومقيم وزائر وكيلٌ ذكي.",
-    placeholder: "اسأل سَنا… مثلًا: ما أبرز أعمالها في البيانات؟",
+    ask: "اسألني… ▍",
+    label: "محادثة مع سَنا",
     send: "اسأل",
     chips: ["ما أبرز نقاط قوتها؟", "أرني لوحات البيانات", "ما المنصات التي بنتها؟"],
     goSection: "انتقل إلى",
@@ -79,8 +80,10 @@ export const ar = {
     micStop: "إيقاف الاستماع",
     micNote: "عند استخدام الصوت قد يعالج متصفحك الصوت عبر خدمته.",
     next: "اسأل أيضًا",
-    // Floating button and its bubbles
-    hint: "تبي أعرّفك على اكتشاف هذا العمل؟",
+    // Words the spark writes beside itself (no bubble)
+    hello: "هل أعرّفك على أعمالها؟",
+    helloQ: "اعرض كل أعمالها",
+    hint: "تبي أعرّفك على اكتشافه؟",
     hintYes: "نعم",
     hintClose: "إغلاق",
     hintQ: {

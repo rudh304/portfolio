@@ -120,6 +120,7 @@ function Card({ work: w, index, dim }: { work: Work; index: number; dim: boolean
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       aria-labelledby={`card-${w.id}`}
+      data-work={w.id}
     >
       {/* The whole card opens the viewer. */}
       <button type="button" className="card-open" onClick={() => openWork(w.id)} aria-label={`${s.work.viewerFor}${tx.title}`} />
@@ -132,7 +133,7 @@ function Card({ work: w, index, dim }: { work: Work; index: number; dim: boolean
       )}
       <div className="tx">
         <div className="c">{tx.label}</div>
-        <h3 id={`card-${w.id}`}>{tx.title}</h3>
+        <h3 id={`card-${w.id}`} data-name>{tx.title}</h3>
         <p>{tx.desc}</p>
         <div className="acts">
           {w.url ? (
