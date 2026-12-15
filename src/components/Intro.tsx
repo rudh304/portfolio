@@ -1,130 +1,169 @@
-// The intro: «الكود يبني الموقع». No separate screen: the hero starts empty and a see-through code panel types six
-// lines over it (3 characters every 16 ms). As each line is complete, the part it describes appears in its final
-// place (setStage, read by the hero and the particle field): the name, the main line, the second line, the rose,
-// Sana's box, the counters. Then the panel fades (last 400 ms) and the page is ready. About 4.5 s in total.
-// Once per session; none with reduced motion (both handled in src/lib/scene.ts). Scrolling, a key, or a touch
-// during it finishes it at once (everything shown) without blocking the scroll. The panel sits beside the hero
-// text, on the side opposite it (left in Arabic, right in English), as wide as that free space allows; on phones,
-// or where there is no room beside the text, at the bottom of the screen. Below 768 px it would cover Sana's box
-// and the counters, so it goes as soon as <sana /> is typed (the last line still reveals the counters).
+// The intro: the whole page is a code editor. On ink, with dim line numbers, a large IBM Plex Mono types her real
+// profile (2 characters every 35 ms, 300 ms between lines, a blinking teal caret, syntax colours). Nothing of the
+// site shows meanwhile. After the last line: a 600 ms pause, the code fades with a blur and a slight shrink (700 ms),
+// and only then the site appears in order (REVEAL in src/lib/scene.ts): the rose blooms, the name word by word, the
+// two lines, the counters, the top bar, Sana's spark. About 9 s of code, then 2 s for the site.
+// Once per session; none with reduced motion (both in scene.ts); no skip button. Scrolling, a key or a touch
+// during it shows the site at once rather than blocking the visitor.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
-import { textEdge } from "../lib/layout";
-import { getStage, INTRO_KEY, setReady, setStage, STAGES } from "../lib/scene";
+import { getStage, INTRO_KEY, REVEAL, setReady, setStage, STAGES } from "../lib/scene";
 import { writeStore } from "../lib/storage";
 
-const START = 250; // ms before the first character
-const TICK = 16; // ms per 3 characters
-const GAP = 120; // ms between lines
-const FADE = 400; // the panel fades in the last 400 ms
-/** Time each part takes to appear after its line, before the next line starts (the rose blooms longest). */
-const HOLD = [400, 450, 300, 850, 350, 300];
-const NARROW = "(max-width: 767px)";
-const MIN_SIDE = 260; // narrower than this beside the text: the panel goes to the bottom
+const START = 400; // ms before the first character
+const STEP = 2; // characters per tick
+const TICK = 35; // ms per tick
+const GAP = 300; // ms between lines
+const PAUSE = 600; // after the last line
+const FADE = 700; // the code fades out
+/** After the code has gone: when each part of the site appears (ms). */
+const SHOW: [number, number][] = [
+  [0, REVEAL.rose],
+  [450, REVEAL.name],
+  [1000, REVEAL.lines],
+  [1400, REVEAL.stats],
+  [1750, REVEAL.bars],
+  [2050, REVEAL.spark],
+];
 
-/** A line split into tags and text, for colouring. */
-const parts = (line: string) => line.split(/(<[^>]+>)/).filter(Boolean);
+type Tok = { t: string; c?: "c-kw" | "c-fn" | "c-st" | "c-cm" | "c-tg" };
+const TOKEN = /(\/\/.*$)|("[^"]*"?)|\b(const|let|return)\b|([A-Za-z_]\w*)(?=\()|(<\/?[a-z0-9]+(?:\s[^>]*)?\/?>?)/g;
+
+/** Colours a (possibly half-typed) line: keywords rose, functions teal, strings gold, comments grey. */
+function tokens(line: string): Tok[] {
+  const out: Tok[] = [];
+  let at = 0;
+  for (const m of line.matchAll(TOKEN)) {
+    if (m.index! > at) out.push({ t: line.slice(at, m.index) });
+    out.push({ t: m[0], c: m[1] ? "c-cm" : m[2] ? "c-st" : m[3] ? "c-kw" : m[4] ? "c-fn" : "c-tg" });
+    at = m.index! + m[0].length;
+  }
+  if (at < line.length) out.push({ t: line.slice(at) });
+  return out;
+}
+const AR = /[؀-ۿ]/;
 
 export function Intro() {
-  const { s, t } = useLang();
+  const { s, t, lang } = useLang();
   const [active] = useState(() => getStage() < STAGES);
   const [line, setLine] = useState(0); // lines fully typed
   const [chars, setChars] = useState(0); // characters typed in the current line
-  const [fading, setFading] = useState(false);
-  const [away, setAway] = useState(false); // hidden early on narrow screens
+  const [out, setOut] = useState(false); // the code is fading away
   const [gone, setGone] = useState(!active);
   const done = useRef(false);
-  const [side, setSide] = useState<number | null>(null); // panel width beside the text, or null = at the bottom
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // Measure the free space beside the hero text (again once the fonts are in, and on resize).
-  useLayoutEffect(() => {
-    if (!active) return;
-    const fit = () => {
-      if (matchMedia("(max-width: 760px)").matches) return setSide(null);
-      const edge = textEdge("#hero .who, #hero .name", innerWidth, document.documentElement.dir === "ltr");
-      const free = (edge ?? 0) - 48;
-      setSide(free >= MIN_SIDE ? Math.min(560, free) : null);
-    };
-    fit();
-    document.fonts?.ready.then(fit);
-    addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
-  }, [active]);
+  const q = (v: string) => `"${v}"`;
+  const LINES = [
+    "// raghdalmrshdi.com",
+    "const raghd = {",
+    `  major: ${q(t(PROFILE.major))},`,
+    `  tools: [${["Power BI", "Excel", "DAX", "Power Query"].map(q).join(", ")}],`,
+    `  builds: [${s.intro.builds.map(q).join(", ")}],`,
+    "};",
+    "",
+    "const story = data.find(point => point.changes);",
+    "",
+    `render(<h1>${t(PROFILE.name)}</h1>);`,
+    "render(<rose bloom />);",
+    "render(<sana />);",
+  ];
 
-  const LINES = [`<h1>${t(PROFILE.name)}</h1>`, `<p>${s.intro.tag}</p>`, `<p>${s.intro.sub}</p>`, "<rose bloom />", "<sana />", "<stats />"];
-
-  const finish = (instant: boolean) => {
+  /** The site appears part by part; `now` = all at once (the visitor scrolled or pressed a key). */
+  const reveal = (now: boolean) => {
     if (done.current) return;
     done.current = true;
     writeStore("session", INTRO_KEY, "1");
-    setReady();
-    document.body.classList.remove("intro");
-    setFading(true);
-    setTimeout(() => setGone(true), instant ? 250 : FADE);
+    timers.current.forEach(clearTimeout);
+    setOut(true);
+    const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, now ? 0 : ms));
+    later(FADE, () => setGone(true));
+    for (const [ms, st] of SHOW) {
+      later(FADE + ms, () => {
+        setStage(st);
+        if (st >= REVEAL.bars) document.body.classList.remove("intro");
+        if (st === STAGES) setReady();
+      });
+    }
   };
 
   useEffect(() => {
     if (!active) return;
     document.body.classList.add("intro");
-    // The visitor moves on: show everything now, and let the scroll happen.
-    const now = () => finish(true);
+    const now = () => reveal(true);
     const opts = { passive: true } as const;
     addEventListener("wheel", now, opts);
     addEventListener("touchmove", now, opts);
-    addEventListener("scroll", now, opts);
     addEventListener("keydown", now);
     return () => {
       removeEventListener("wheel", now);
       removeEventListener("touchmove", now);
-      removeEventListener("scroll", now);
       removeEventListener("keydown", now);
-      document.body.classList.remove("intro");
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
-  // Typing, line by line; a finished line reveals its part, which gets its moment before the next line.
-  useEffect(() => {
-    if (!active || done.current) return;
-    let id: ReturnType<typeof setTimeout>;
-    if (line >= LINES.length) {
-      id = setTimeout(() => setFading(true), HOLD[STAGES - 1]);
-    } else if (chars < LINES[line].length) {
-      id = setTimeout(() => setChars((c) => c + 3), line === 0 && chars === 0 ? START : TICK);
-    } else {
-      setStage(line + 1);
-      if (line + 1 === 5 && matchMedia(NARROW).matches) setAway(true);
-      id = setTimeout(() => {
-        setLine((l) => l + 1);
-        setChars(0);
-      }, line === LINES.length - 1 ? 0 : HOLD[line] + GAP);
-    }
-    return () => clearTimeout(id);
-  }, [active, line, chars, LINES.length]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  // Typing: 2 characters every 35 ms, 300 ms between lines; then a pause and the code goes. Driven by the clock
+  // (not by chained timers, which drift by a render each tick), so the code takes its ~9 s.
   useEffect(() => {
-    if (!fading || done.current) return;
-    const id = setTimeout(() => finish(false), FADE);
-    return () => clearTimeout(id);
-  }, [fading]);
+    if (!active) return;
+    const starts: number[] = [];
+    let at = START;
+    for (const l of LINES) {
+      starts.push(at);
+      at += Math.ceil(l.length / STEP) * TICK + GAP;
+    }
+    const end = at - GAP;
+    const t0 = performance.now();
+    let raf = 0;
+    const frame = (now: number) => {
+      if (done.current) return;
+      const e = now - t0;
+      if (e >= end + PAUSE) return reveal(false);
+      let i = starts.findIndex((s, k) => e < (starts[k + 1] ?? Infinity) && e >= s);
+      if (i < 0) i = 0;
+      const typed = e < starts[0] ? 0 : Math.min(LINES[i].length, Math.floor((e - starts[i]) / TICK + 1) * STEP);
+      // A finished line waits for the next one with the caret at its end; past the last line, all are typed.
+      setLine(e >= end ? LINES.length : i);
+      setChars(typed);
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   if (gone) return null;
 
+  const shown = LINES.slice(0, Math.min(line + 1, LINES.length));
   return (
-    <div id="intro" className={(side ? "side" : "bottom") + (fading || away ? " out" : "")} aria-hidden="true">
-      <pre id="code" style={side ? { width: side } : undefined}>
-        {LINES.slice(0, Math.min(line + 1, LINES.length)).map((l, i) => {
+    <div id="intro" className={out ? "out" : undefined} aria-hidden="true" lang={lang}>
+      <ol id="code" dir="ltr">
+        {shown.map((l, i) => {
           const text = i < line ? l : l.slice(0, chars);
           return (
-            <span key={i} className="ln" dir="ltr">
-              {parts(text).map((p, j) => (p.startsWith("<") ? <span key={j} className="tg">{p}</span> : <bdi key={j}>{p}</bdi>))}
-              {i === line && !fading && <i />}
-              {"\n"}
-            </span>
+            <li key={i}>
+              <span className="ln">{i + 1}</span>
+              <code>
+                {tokens(text).map((k, j) =>
+                  AR.test(k.t) ? (
+                    <bdi key={j} className={k.c}>{k.t}</bdi>
+                  ) : k.c ? (
+                    <span key={j} className={k.c}>{k.t}</span>
+                  ) : (
+                    <Fragment key={j}>{k.t}</Fragment>
+                  ),
+                )}
+                {i === line && <i className="caret" />}
+              </code>
+            </li>
           );
         })}
-      </pre>
+      </ol>
     </div>
   );
 }

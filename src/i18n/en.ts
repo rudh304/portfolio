@@ -24,8 +24,7 @@ export const en: Dict = {
     skipToContent: "Skip to content",
   },
   intro: {
-    tag: "Every dataset has a point that changes the story…",
-    sub: "From numbers to meaning…",
+    builds: ["interactive platforms", "an AI agent"],
   },
   hero: {
     tagline: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",

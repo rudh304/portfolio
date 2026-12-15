@@ -4,7 +4,7 @@
 //   data → five columns: works per field (computed from the data) · work/certs → faint drifting dust
 //   skills → three orbiting rings · contact → the rose again, smaller
 // The mouse pushes points away, a click (or a touch) bursts them; the visitor's own gold dot follows the cursor
-// on devices with a mouse. The rose stays unseen until the intro types <rose bloom />. Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
+// on devices with a mouse. The rose stays unseen until the intro has gone (it is the first thing to appear). Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
 // In English (LTR) the layout mirrors so the rose stays opposite the text. The rose and the golden points are
 // fitted into the space beside each section's text (measured with getBoundingClientRect), never over it.
 
@@ -13,7 +13,7 @@ import { BEYOND, CATEGORIES, type Category } from "../agent/knowledge";
 import { WORKS } from "../data/projects";
 import { useLang } from "../lib/i18n";
 import { textEdge } from "../lib/layout";
-import { getScene, getStage, isReady, subscribeScene, type Scene } from "../lib/scene";
+import { getScene, getStage, isReady, REVEAL, subscribeScene, type Scene } from "../lib/scene";
 
 const N = 850;
 const PET = [0.72, 0.9, 0.6, 0.82, 1, 0.68, 0.78, 0.88, 0.64, 1.15, 0.74, 0.84];
@@ -95,7 +95,7 @@ export function ParticleField() {
         p.ty = cyp + Math.sin(th) * r;
         p.c = k === 9 ? GOLD : PC[(k * 7) % 5];
         p.ts = k === 9 ? 1.8 : 1.5;
-        p.ta = getStage() >= 4 ? 1 : 0;
+        p.ta = getStage() >= REVEAL.rose ? 1 : 0;
       });
     }
 
@@ -218,7 +218,7 @@ export function ParticleField() {
 
     function frame() {
       t += 1;
-      if (getStage() >= 4 && scene === "hero" && bloom < 1) { bloom = Math.min(1, bloom + 0.012); targets(); }
+      if (getStage() >= REVEAL.rose && scene === "hero" && bloom < 1) { bloom = Math.min(1, bloom + 0.012); targets(); }
       if (scene === "skills") {
         const orb = document.getElementById("orb");
         if (orb) {

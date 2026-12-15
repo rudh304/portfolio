@@ -300,64 +300,92 @@ body:has(dialog[open]) {
   color: var(--mut);
 }
 
-/* ── Intro (src/components/Intro.tsx): a see-through code panel over the empty hero ── */
+/* ── Intro (src/components/Intro.tsx): the whole page is a code editor ── */
 #intro {
   position: fixed;
   inset: 0;
   z-index: 70;
   display: grid;
-  padding: 16px;
-  pointer-events: none;
-  transition: opacity 0.4s;
-}
-/* Beside the hero text, on the opposite side (inline-end: left in Arabic, right in English). */
-#intro.side {
-  align-items: center;
-  justify-items: end;
-  padding-inline: 24px;
-}
-/* Phones, or no room beside the text: along the bottom of the screen. */
-#intro.bottom {
-  align-items: end;
-  justify-items: center;
-  padding-bottom: 20px;
+  align-content: center;
+  padding: 6vh clamp(16px, 6vw, 96px);
+  background: var(--ink);
+  transition:
+    opacity 0.7s,
+    filter 0.7s,
+    transform 0.7s;
 }
 #intro.out {
   opacity: 0;
+  filter: blur(10px);
+  transform: scale(0.97);
+  pointer-events: none;
 }
 #code {
-  width: min(100%, 560px);
   margin: 0;
-  padding: 18px 22px;
-  border-radius: 18px;
-  border: 1px solid var(--line);
-  background: rgba(14, 17, 22, 0.6);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  font:
-    500 15px / 1.9 var(--font-mono);
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(15px, 2.2vw, 26px);
+  line-height: 1.75;
   color: var(--paper);
-  white-space: pre-wrap;
   text-align: left;
 }
-#code .tg {
+#code li {
+  display: grid;
+  grid-template-columns: 2.6em 1fr;
+  min-height: 1.75em;
+}
+#code .ln {
+  color: #ffffff2e;
+  text-align: right;
+  padding-inline-end: 1em;
+  user-select: none;
+}
+#code code {
+  font-family: inherit;
+  font-size: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#code .c-kw {
+  color: var(--rose);
+}
+#code .c-fn {
   color: var(--teal);
 }
-#code i {
+#code .c-st {
+  color: var(--gold);
+}
+#code .c-cm {
+  color: #6b7480;
+}
+#code .c-tg {
+  color: #3ad1c4;
+}
+#code .caret {
   display: inline-block;
   width: 0.55em;
   height: 1.1em;
   margin-inline-start: 2px;
   background: var(--teal);
-  vertical-align: -3px;
+  vertical-align: -0.18em;
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
 }
 @media (max-width: 760px) {
   #code {
-    font-size: 12px;
-    padding: 14px 16px;
+    font-size: 13px;
+  }
+  #code li {
+    grid-template-columns: 2.2em 1fr;
   }
 }
-/* While it runs, only the hero builds itself: the bars wait. */
+/* While it runs, nothing of the site shows; the bars come back in their turn (REVEAL.bars). */
 .topbar,
 .bottom-nav {
   transition: opacity 0.6s;
@@ -467,7 +495,7 @@ body.intro .bottom-nav {
   translate: 0 0;
 }
 .name.on span + span {
-  transition-delay: 0.12s;
+  transition-delay: 0.25s;
 }
 .tag {
   font-size: clamp(22px, 3vw, 36px);

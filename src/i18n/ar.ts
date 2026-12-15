@@ -22,9 +22,9 @@ export const ar = {
     skipToContent: "تخطَّ إلى المحتوى",
   },
   // Lines typed by the intro (inside <p>…</p>), shortened from hero.tagline and hero.sub.
+  // Values typed by the intro's code (src/components/Intro.tsx); the name and major come from her profile.
   intro: {
-    tag: "في كل بيانات نقطة تغيّر القصة…",
-    sub: "من الرقم إلى المعنى…",
+    builds: ["منصات تفاعلية", "وكيل ذكي"],
   },
   hero: {
     tagline: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",

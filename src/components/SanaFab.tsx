@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { usePage } from "../lib/page";
 import { openSana, setTourStep, useSana } from "../lib/sana";
-import { STAGES, useScene, useStage } from "../lib/scene";
+import { REVEAL, useScene, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
 import { Spark } from "./Spark";
 
@@ -149,7 +149,7 @@ export function SanaFab() {
     return () => clearTimeout(id);
   }, [hint, touring, open]);
 
-  const hidden = open || boxOnScreen || overText || stage < STAGES;
+  const hidden = open || boxOnScreen || overText || stage < REVEAL.spark;
 
   return (
     <div className="fab-wrap">
