@@ -38,7 +38,7 @@ export const en: Dict = {
     },
     available: "Open to a co-op internship · January 2027",
     ctaWork: "Explore the work",
-    ctaContact: "Get in touch",
+    ctaContact: "Let's make something together",
     hint: "Move your cursor over the rose, then scroll down ↓",
     hintTouch: "Touch the rose and drag your finger, then scroll down ↓",
     scene: "Behind the title, a rose of colored points opens into twelve petals, one of them gold.",
