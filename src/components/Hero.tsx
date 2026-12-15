@@ -2,7 +2,7 @@
 // letters stay whole), the two lines, the counters, the two buttons. Each part appears in turn once the
 // intro has gone (REVEAL in src/lib/scene.ts); the counters only start once they are shown.
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROJECTS } from "../agent/knowledge";
 import { PROFILE } from "../data/profile";
 import { WORKS } from "../data/projects";
@@ -59,6 +59,40 @@ export function Hero() {
   const counting = stage >= REVEAL.stats;
 
   const name = t(PROFILE.name);
+  const nameRef = useRef<HTMLHeadingElement>(null);
+
+  // One paper-to-pink gradient across the whole name, measured on the words themselves (not the container). Each
+  // word carries the same gradient, sized to the full name and shifted to its own place, so the words can still
+  // rise one by one without breaking it (background-clip: text loses moving children on some browsers).
+  useLayoutEffect(() => {
+    const h = nameRef.current;
+    if (!h) return;
+    const fit = () => {
+      const words = [...h.querySelectorAll<HTMLElement>("span")];
+      const [first] = words;
+      // On two lines (wide letters, narrow column) one gradient can't serve both: the first word is paper and
+      // the second carries the gradient along its own line.
+      if (words.some((w) => w.offsetTop !== first.offsetTop)) {
+        for (const w of words) {
+          w.style.setProperty("--gw", `${w.offsetWidth}px`);
+          w.style.setProperty("--gx", "0px");
+          w.style.backgroundImage = w === first ? "linear-gradient(#f6f2e9, #f6f2e9)" : "";
+        }
+        return;
+      }
+      const left = Math.min(...words.map((w) => w.offsetLeft));
+      const right = Math.max(...words.map((w) => w.offsetLeft + w.offsetWidth));
+      for (const w of words) {
+        w.style.setProperty("--gw", `${right - left}px`);
+        w.style.setProperty("--gx", `${left - w.offsetLeft}px`);
+        w.style.backgroundImage = "";
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [name]);
   const tag = s.hero.tagline;
   const gold = s.hero.taglineGold;
   const at = tag.indexOf(gold);
@@ -66,7 +100,7 @@ export function Hero() {
   return (
     <section id="hero" data-s="hero" className="sec hero" aria-labelledby="nm" tabIndex={-1}>
       <div className="who">
-        <h1 className={on(REVEAL.name, "name")} id="nm" aria-label={name}>
+        <h1 ref={nameRef} className={on(REVEAL.name, "name")} id="nm" aria-label={name}>
           {name.split(" ").map((word, j) => (
             <span key={j} aria-hidden="true">
               {word}

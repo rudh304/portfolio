@@ -463,8 +463,31 @@ body.intro .bottom-nav {
   line-height: 1.2;
   margin: 0;
 }
+/* The name: paper turning light pink. In Arabic «رغد» stays paper (to 35%), «المرشدي» turns pink toward its end on
+   the left; in English the other way. One gradient for the whole name: each word carries it sized to the name
+   (--gw) and shifted to its place (--gx), set by Hero.tsx. A drop-shadow replaces text-shadow (clipped text). */
+.name {
+  --name-grad: linear-gradient(to left, #f6f2e9 0%, #f6f2e9 35%, #eda3be 100%);
+  width: fit-content;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 12px rgb(14 17 22 / 0.8));
+}
+[dir="ltr"] .name {
+  --name-grad: linear-gradient(to right, #f6f2e9 0%, #f6f2e9 35%, #eda3be 100%);
+}
 .name span {
   display: inline-block;
+  /* Room for dots and descenders, so the clipped gradient never cuts a letter. */
+  padding: 0.12em 0.04em;
+  margin: -0.12em -0.04em;
+  background-image: var(--name-grad);
+  background-size: var(--gw, 100%) 100%;
+  background-position: var(--gx, 0) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 .name span + span {
   margin-inline-start: 0.25em;
