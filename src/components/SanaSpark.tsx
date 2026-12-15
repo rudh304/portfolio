@@ -5,17 +5,20 @@
 //   Phone (and touch screens): rests at the end of the bottom strip, floating gently up and down.
 //   Reduced motion: still, in the corner.
 // It writes beside itself, as text on the page (paper, with an ink shadow, no bubble):
-//   • a welcome 2 s after the intro: «هل أعرّفك على أعمالها؟» (gone after 6 s or the first scroll)
+//   • a welcome, only while the visitor is in the hero, 2 s after the site has appeared: «هل أعرّفك على أعمالها؟»
+//     (gone after 6 s, the first scroll, or leaving the hero)
+// On phones these words sit above the spark, or under the top bar, wherever no text or label lies; the welcome
+// is simply left out when neither place is free.
 //   • the tour: it flies to each section (4 s each) and writes that section's line; any scroll, key or touch stops it
 //   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «هل أعرّفك على ما يكشفه هذا العمل؟» (twice per
 //     session at most, never during the tour, never again once closed)
 // Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
 import { usePage } from "../lib/page";
 import { openSana, closeSana, setTourStep, sparkPos, useSana, type Point } from "../lib/sana";
-import { REVEAL, useStage } from "../lib/scene";
+import { REVEAL, useScene, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
 import { Spark, type SparkState } from "./Spark";
 
@@ -84,6 +87,7 @@ export function SanaSpark() {
   const { scrollTo } = usePage();
   const [state, setState] = useState<SparkState>("calm");
   const [near, setNear] = useState(false);
+  const scene = useScene();
   const [say, setSay] = useState<Say>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const sayRef = useRef<HTMLDivElement>(null);
@@ -208,23 +212,33 @@ export function SanaSpark() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The welcome, once per session, 2 s after the site has appeared.
+  // The welcome, once per session: 2 s after the site has appeared, and only while the visitor is in the hero.
+  // A scroll first (or leaving the hero) puts it off until they are back there; once shown, the first scroll,
+  // 6 s, or leaving the hero takes it away.
+  const inHero = scene === "hero";
   useEffect(() => {
-    if (!shown || readStore("session", HELLO_KEY) === "1") return;
+    if (!shown || !inHero || readStore("session", HELLO_KEY) === "1") {
+      setSay((x) => (x?.kind === "hello" ? null : x));
+      return;
+    }
+    let t2: ReturnType<typeof setTimeout> | undefined;
+    const gone = () => setSay((x) => (x?.kind === "hello" ? null : x));
     const t1 = setTimeout(() => {
       writeStore("session", HELLO_KEY, "1");
       setSay((x) => x ?? { kind: "hello", text: s.sana.hello });
+      t2 = setTimeout(gone, 6000);
+      addEventListener("scroll", gone, { passive: true, once: true });
     }, 2000);
-    const t2 = setTimeout(() => setSay((x) => (x?.kind === "hello" ? null : x)), 8000);
-    const gone = () => setSay((x) => (x?.kind === "hello" ? null : x));
-    addEventListener("scroll", gone, { passive: true, once: true });
+    const early = () => clearTimeout(t1); // scrolled before it came: not now
+    addEventListener("scroll", early, { passive: true, once: true });
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      removeEventListener("scroll", early);
       removeEventListener("scroll", gone);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown]);
+  }, [shown, inHero]);
 
   // The tour: scroll to the section, then fly beside its title and write its line.
   useEffect(() => {
@@ -297,6 +311,34 @@ export function SanaSpark() {
   };
 
   const phone = typeof matchMedia !== "undefined" && mode() !== "follow";
+
+  // Phones: above the spark if no text or label lies there, else under the top bar, else (the welcome) nowhere.
+  const [place, setPlace] = useState<"low" | "high" | "none">("low");
+  useLayoutEffect(() => {
+    if (!say || !phone) return;
+    const el = sayRef.current;
+    if (!el) return;
+    el.hidden = false; // measure it where it would be
+    const clear = () => {
+      const r = el.getBoundingClientRect();
+      const range = document.createRange();
+      const hit = (b: DOMRect) => b.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
+      for (const sp of document.querySelectorAll("#labels.on span")) if (hit(sp.getBoundingClientRect())) return false;
+      const walker = document.createTreeWalker(document.getElementById("main")!, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walker.nextNode()); ) {
+        if (!n.textContent?.trim() || n.parentElement?.closest(".sr-only")) continue;
+        range.selectNodeContents(n);
+        for (const b of range.getClientRects()) if (hit(b)) return false;
+      }
+      return true;
+    };
+    for (const p of ["low", "high"] as const) {
+      el.dataset.place = p;
+      if (clear()) return setPlace(p);
+    }
+    setPlace(say.kind === "hello" ? "none" : "low");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [say, phone]);
   return (
     <>
       <button
@@ -311,7 +353,13 @@ export function SanaSpark() {
         <Spark state={state} size={24} />
       </button>
       {say && shown && !open && (
-        <div ref={sayRef} className={phone ? "sana-say phone" : "sana-say"} role="status">
+        <div
+          ref={sayRef}
+          className={phone ? "sana-say phone" : "sana-say"}
+          data-place={phone ? place : undefined}
+          hidden={phone && place === "none"}
+          role="status"
+        >
           {say.kind === "hello" ? (
             <button type="button" className="tl" onClick={(e) => { setSay(null); openSana({ q: s.sana.helloQ }, e.currentTarget); }}>
               {say.text}

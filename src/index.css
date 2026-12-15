@@ -935,11 +935,23 @@ body.intro .bottom-nav {
 .sana-say p {
   margin: 0;
 }
+/* Phones: as wide as its words, on the spark's side (left in Arabic, right in English), above it. */
 .sana-say.phone {
   top: auto;
-  inset-inline: 16px;
   bottom: 68px;
-  max-width: none;
+  left: 16px;
+  right: auto;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+[dir="ltr"] .sana-say.phone {
+  left: auto;
+  right: 16px;
+}
+/* Phones, when text lies above the spark: just under the top bar instead. */
+.sana-say.phone[data-place="high"] {
+  top: 80px;
+  bottom: auto;
 }
 @media (min-width: 761px) {
   .sana-say.phone {
