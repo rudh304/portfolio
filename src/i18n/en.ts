@@ -73,8 +73,6 @@ export const en: Dict = {
     writeHer: "Email her",
     openCase: "Open the case study",
     open: "Open",
-    readAloud: "Read it aloud",
-    stopReading: "Stop reading",
     mic: "Speak instead of typing",
     micStop: "Stop listening",
     micNote: "When you use your voice, your browser may process it through its own service.",
