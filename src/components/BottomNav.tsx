@@ -5,6 +5,7 @@ import { WORKS } from "../data/projects";
 import { CREDENTIALS } from "../data/certificates";
 import { RINGS } from "../data/skills";
 import { useLang } from "../lib/i18n";
+import { goToSection } from "../lib/page";
 import { useScene } from "../lib/scene";
 import { FIELDS } from "./ParticleField";
 import { NAV_IDS } from "./TopBar";
@@ -30,9 +31,18 @@ export function BottomNav() {
           const on = scene === id;
           return (
             <li key={id}>
-              <a href={`#${id}`} aria-current={on ? "location" : undefined} className={on ? "on" : undefined}>
+              <a
+                href={`#${id}`}
+                aria-current={on ? "location" : undefined}
+                aria-label={s.nav.links[id]}
+                className={on ? "on" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goToSection(id);
+                }}
+              >
                 <span className="col" style={{ height: 6 + (COUNT[id] / MAX) * 20 }} aria-hidden="true" />
-                <span className="lbl">{s.nav.links[id]}</span>
+                <span className="lbl" aria-hidden="true">{s.nav.short[id as keyof typeof s.nav.short] ?? s.nav.links[id]}</span>
               </a>
             </li>
           );

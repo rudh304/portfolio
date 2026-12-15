@@ -16,6 +16,19 @@ export function filterLabel(f: string, fields: Record<Category, string>, lang: "
   return (lang === "ar" && s?.ar) || s?.name || f;
 }
 
+/**
+ * Scrolls to a section at once (the same frame as the tap), under the top bar, then focuses it for keyboard and
+ * screen-reader users. Used by both bars and by Sana; the URL hash follows without a jump.
+ */
+export function goToSection(sectionId: string) {
+  const el = document.getElementById(sectionId);
+  if (!el) return;
+  const top = sectionId === "hero" ? 0 : el.getBoundingClientRect().top + scrollY - 72;
+  scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  el.focus({ preventScroll: true });
+  history.replaceState(null, "", `#${sectionId}`);
+}
+
 export type ViewerTab = "render" | "source" | "data" | "case";
 
 interface PageCtx {
@@ -41,12 +54,7 @@ export function PageProvider({ children }: { children: ReactNode }) {
   const closeWork = useCallback(() => setViewing(null), []);
   const openCase = useCallback((id: string) => setCaseStudy(id), []);
   const closeCase = useCallback(() => setCaseStudy(null), []);
-  const scrollTo = useCallback((sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (!el) return;
-    el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    el.focus({ preventScroll: true });
-  }, []);
+  const scrollTo = useCallback((sectionId: string) => goToSection(sectionId), []);
 
   const value = useMemo(
     () => ({ filter, setFilter, viewing, openWork, closeWork, caseStudy, openCase, closeCase, scrollTo }),

@@ -14,6 +14,8 @@ export const ar = {
       certs: "الشهادات",
       contact: "تواصل",
     },
+    // Bottom strip on phones: shorter where the full name would be cut.
+    short: { gold: "الذهبية" },
     home: "الواجهة",
     primary: "التنقل الرئيسي",
     sectionMap: "خريطة الأقسام",
