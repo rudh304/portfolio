@@ -1,6 +1,6 @@
 // Sana's box in the hero, styled after design/prototype-v3.html but wired to the real agent (src/agent, the same
-// engine as the Ctrl/⌘ K bar). The answer types itself in (3 characters / 18 ms) and ends with a gold link
-// to the right section or work.
+// engine as the Ctrl/⌘ K bar). Her spark thinks for 300–600 ms, then the answer arrives with a sweep of light and
+// types itself in (3 characters / 18 ms), ending with a gold link to the right section or work.
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ask, type AgentReply } from "../agent";
@@ -8,6 +8,7 @@ import { SECTIONS, type Action } from "../agent/knowledge";
 import { download, useAgentActions } from "../lib/agentActions";
 import { useLang } from "../lib/i18n";
 import { usePage } from "../lib/page";
+import { Spark, type SparkState } from "./Spark";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -18,18 +19,37 @@ export function SanaBox({ visible = true }: { visible?: boolean }) {
   const [q, setQ] = useState("");
   const [reply, setReply] = useState<AgentReply | null>(null);
   const [shown, setShown] = useState(0); // characters of the answer typed so far
+  const [spark, setSpark] = useState<SparkState>("calm");
+  const [n, setN] = useState(0); // answers so far: restarts the sweep
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => () => clearInterval(timer.current), []);
+  useEffect(() => () => {
+    clearInterval(timer.current);
+    clearTimeout(wait.current);
+  }, []);
 
   const answer = (question: string) => {
     const text = question.trim().slice(0, 300);
     if (!text) return;
     setQ(text);
     const r = ask(text);
-    setReply(r);
     clearInterval(timer.current);
-    if (reducedMotion()) return setShown(r.text.length);
+    clearTimeout(wait.current);
+    if (reducedMotion()) {
+      setReply(r);
+      return setShown(r.text.length);
+    }
+    setReply(null);
+    setSpark("thinking");
+    wait.current = setTimeout(() => reveal(r), 300 + Math.random() * 300);
+  };
+
+  const reveal = (r: AgentReply) => {
+    setReply(r);
+    setN((x) => x + 1);
+    setSpark("answering");
+    wait.current = setTimeout(() => setSpark("calm"), 800);
     setShown(0);
     timer.current = setInterval(() => {
       setShown((n) => {
@@ -68,7 +88,7 @@ export function SanaBox({ visible = true }: { visible?: boolean }) {
   return (
     <div className={visible ? "ask on" : "ask"} role="search">
       <label htmlFor="sana-q">
-        <span className="dot" aria-hidden="true" />
+        <Spark state={spark} size={18} />
         <span>
           {nameAt < 0 ? line : (
             <>
@@ -99,7 +119,7 @@ export function SanaBox({ visible = true }: { visible?: boolean }) {
           </button>
         ))}
       </div>
-      <div className="ans" aria-live="polite" lang={reply?.lang} dir={reply ? (reply.lang === "ar" ? "rtl" : "ltr") : undefined}>
+      <div key={n} className={n ? "ans flash" : "ans"} aria-live="polite" lang={reply?.lang} dir={reply ? (reply.lang === "ar" ? "rtl" : "ltr") : undefined}>
         {reply && reply.text.slice(0, shown)}
         {link && (
           <>

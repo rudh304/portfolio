@@ -494,11 +494,6 @@ body.intro .bottom-nav {
   color: var(--teal);
   font-size: clamp(17px, 1.9vw, 21px);
 }
-@keyframes fade {
-  to {
-    opacity: 1;
-  }
-}
 .stats {
   display: flex;
   flex-wrap: wrap;
@@ -534,12 +529,6 @@ body.intro .bottom-nav {
   height: 8px;
   border-radius: 50%;
   background: var(--teal);
-  animation: pulse 1.6s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.25;
-  }
 }
 .cta {
   display: flex;
@@ -603,13 +592,91 @@ body.intro .bottom-nav {
   font-weight: 800;
   font-size: 18px;
 }
-.ask .dot {
+/* ── Sana's spark (src/components/Spark.tsx): the only flash on the site ── */
+.spark {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--teal);
-  animation: blink 1.4s infinite;
+  overflow: visible;
+}
+.spark path,
+.spark circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.spark.calm path {
+  animation: spark-calm 3s ease-in-out infinite;
+}
+.spark.thinking path {
+  animation: spark-think 0.16s steps(2, jump-none) infinite;
+}
+.spark.thinking circle {
+  animation: spark-think 0.22s steps(2, jump-none) infinite reverse;
+}
+.spark.answering path {
+  animation: spark-flash 0.8s ease-out;
+}
+/* Sana's box arrives on the page with her first flash. */
+.ask.on .spark.calm path {
+  animation:
+    spark-flash 0.8s 0.3s ease-out,
+    spark-calm 3s 1.1s ease-in-out infinite;
+}
+@keyframes spark-calm {
+  50% {
+    transform: scale(1.18);
+    opacity: 0.75;
+  }
+}
+@keyframes spark-think {
+  50% {
+    transform: scale(0.75) rotate(45deg);
+    opacity: 0.35;
+  }
+}
+@keyframes spark-flash {
+  35% {
+    transform: scale(1.6) rotate(45deg);
+    filter: drop-shadow(0 0 4px #00b3a4) brightness(1.6);
+  }
+}
+/* Answering: one line of light crosses the message box, in reading direction. */
+.flash {
+  position: relative;
+  overflow: hidden;
+}
+.flash::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, #00b3a440, #e2b04a30, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: sweep-rtl 0.9s ease-out;
+}
+[dir="ltr"] .flash::after,
+.flash[dir="ltr"]::after {
+  animation-name: sweep-ltr;
+}
+@keyframes sweep-rtl {
+  from {
+    transform: translateX(250%);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 1;
+  }
+}
+@keyframes sweep-ltr {
+  from {
+    transform: translateX(-100%);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(250%);
+    opacity: 1;
+  }
 }
 .ask form {
   display: flex;
@@ -703,9 +770,6 @@ body.intro .bottom-nav {
   .tag em::after {
     transform: none;
   }
-  .avail i {
-    animation: none;
-  }
 }
 
 /* ── Top bar (src/components/TopBar.tsx) ── */
@@ -776,13 +840,6 @@ body.intro .bottom-nav {
 }
 .ask-btn {
   border-color: #00b3a455;
-}
-.ask-btn .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--teal);
-  animation: blink 1.4s infinite;
 }
 .ask-btn kbd {
   font: 500 11px var(--font-mono);

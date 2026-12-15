@@ -14,6 +14,7 @@ import { useLang } from "../lib/i18n";
 import { filterLabel, usePage } from "../lib/page";
 import { useScene } from "../lib/scene";
 import { Logo } from "./Logo";
+import { Spark } from "./Spark";
 
 type Exchange = { id: number; q: string } & ({ kind: "agent"; reply: AgentReply } | { kind: "command"; label: string; ok: boolean });
 
@@ -137,7 +138,7 @@ export function TopBar() {
           ))}
         </ul>
         <button type="button" className="ask-btn" onClick={() => (open ? close() : openPanel())} aria-expanded={open} aria-controls="sana-panel">
-          <span className="dot" aria-hidden="true" />
+          <Spark size={14} />
           {s.query.open}
           <kbd aria-hidden="true">{isMac ? "⌘K" : "Ctrl K"}</kbd>
         </button>
