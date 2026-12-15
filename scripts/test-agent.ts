@@ -16,7 +16,7 @@ for (const q of qs){const r=ask(q); if(!r.confident) fallbacks++; console.log(`\
 console.log(`\n${qs.length} questions, ${fallbacks} honest fallbacks`);
 
 // ── 2. Checked: 5 in Modern Standard Arabic, 5 in Saudi dialect ──
-type Check = { q: string; intent: string; card?: string; lang?: "ar" | "en"; action?: Action["type"]; auto?: boolean };
+type Check = { q: string; intent: string; card?: string; lang?: "ar" | "en"; action?: Action["type"]; auto?: boolean; says?: RegExp };
 const CHECKS: Check[] = [
   // الفصحى
   { q: "ما أبرز نقاط قوتها؟", intent: "strengths" },
@@ -55,6 +55,10 @@ const CHECKS: Check[] = [
   { q: "افتح بوصلة", intent: "open_work", action: "open", auto: true, card: "bosla" },
   { q: "افتح دراسة حالة الورد", intent: "open_case", action: "case", auto: true, card: "taif-rose" },
   { q: "كيف أتواصل معها؟", intent: "contact", action: "link", auto: false },
+  // v5: the data science certificate
+  { q: "ما شهاداتها؟", intent: "certificates", says: /مقدمة في علم البيانات/ },
+  { q: "عندها شهادة في علم البيانات؟", intent: "certificates", says: /^نعم، لديها شهادة «مقدمة في علم البيانات»/ },
+  { q: "data science certificate", intent: "certificates", lang: "en", says: /^Yes\. She has an Introduction to Data Science certificate/ },
 ];
 
 // Replies must be in Modern Standard Arabic, and never use removed wording.
@@ -73,6 +77,7 @@ for (const c of CHECKS) {
   if (c.action && !r.actions.some((a) => a.type === c.action)) problems.push(`no ${c.action} action`);
   if (c.auto !== undefined && r.auto !== c.auto) problems.push(`auto ${r.auto} ≠ ${c.auto}`);
   if (r.followUps.length !== 2) problems.push(`${r.followUps.length} follow-ups`);
+  if (c.says && !c.says.test(r.text)) problems.push(`reply lacks ${c.says}`);
   const d = r.text.match(DIALECT);
   if (d) problems.push(`dialect word «${d[2]}» in reply`);
   if (REMOVED.test(r.text)) problems.push("removed wording in reply");

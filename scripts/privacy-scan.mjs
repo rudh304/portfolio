@@ -42,7 +42,7 @@ const files = ROOTS.flatMap((r) => {
 // This script mentions the phrases on purpose.
 const SELF = join("scripts", "privacy-scan.mjs");
 // Raghd's own SDAIA certificate (and its previews) carries her full name on purpose: allowed, not scanned.
-const EXCLUDED = [join("public", "certificates", "sdaia-ai-fundamentals")];
+const EXCLUDED = [join("public", "certificates", "sdaia-ai-fundamentals"), join("public", "certificates", "beyond-ai-intro-data-science")];
 const excluded = (f) => EXCLUDED.some((p) => f.startsWith(p));
 
 let textCount = 0;

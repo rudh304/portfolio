@@ -353,6 +353,7 @@ export const PROFILE = {
   languages: { ar: "العربية (اللغة الأم) والإنجليزية (مستوى مهني).", en: "Arabic (native) and English (professional)." },
   certificates: [
     { ar: "مبادئ الذكاء الاصطناعي — سدايا، ضمن مبادرة مليون سعودي للذكاء الاصطناعي (09/2025)", en: "AI Fundamentals — SDAIA, part of the One Million Saudis in AI initiative (09/2025)" },
+    { ar: "مقدمة في علم البيانات — مبادرة Beyond AI، مركز الدراسات المتقدمة في الذكاء الاصطناعي (ذكاء) بجامعة الملك سعود (شهادة إتمام، 12 ساعة تدريبية، 2026)", en: "Introduction to Data Science — Beyond AI Initiative, Center of Advanced Studies in AI (Thakaa), King Saud University (certificate of completion, 12 training hours, 2026)" },
     { ar: "ورشة ذكاء الأعمال — جامعة الطائف (11/2024)", en: "Business Intelligence Workshop — Taif University (11/2024)" },
     { ar: "تطوع في SPE International منذ 2025: عضوة في لجنة كتابة المحتوى ولجنة التصميم", en: "Volunteer at SPE International since 2025: Content Writing and Design committees" },
     { ar: "تقديم فعالية تعريفية (10/2025): عرّفت طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية", en: "Hosted an introductory event (10/2025) presenting the MIS major to College of Business students" },
