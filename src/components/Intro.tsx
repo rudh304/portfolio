@@ -2,7 +2,7 @@
 // profile (2 characters every 35 ms, 300 ms between lines, a blinking teal caret, syntax colours). Nothing of the
 // site shows meanwhile. After the last line: a 600 ms pause, the code fades with a blur and a slight shrink (700 ms),
 // and only then the site appears in order (REVEAL in src/lib/scene.ts): the rose blooms, the name word by word, the
-// two lines, the counters, the top bar, Sana's spark. About 9 s of code, then 2 s for the site.
+// two lines, the counters, the top bar, Sana's spark. About 10 s of code, then 2 s for the site.
 // Once per session; none with reduced motion (both in scene.ts); no skip button. Scrolling, a key or a touch
 // during it shows the site at once rather than blocking the visitor.
 
@@ -29,7 +29,7 @@ const SHOW: [number, number][] = [
 ];
 
 type Tok = { t: string; c?: "c-kw" | "c-fn" | "c-st" | "c-cm" | "c-tg" };
-const TOKEN = /(\/\/.*$)|("[^"]*"?)|\b(const|let|return)\b|([A-Za-z_]\w*)(?=\()|(<\/?[a-z0-9]+(?:\s[^>]*)?\/?>?)/g;
+const TOKEN = /(\/\/.*$)|("[^"]*"?)|\b(const|let|return|new|while)\b|([A-Za-z_]\w*)(?=\()|(<\/?[a-z0-9]+(?:\s[^>]*)?\/?>?)/g;
 
 /** Colours a (possibly half-typed) line: keywords rose, functions teal, strings gold, comments grey. */
 function tokens(line: string): Tok[] {
@@ -64,7 +64,10 @@ export function Intro() {
     `  builds: [${s.intro.builds.map(q).join(", ")}],`,
     "};",
     "",
+    `const sana = new Agent({ name: ${q(s.sana.name)}, light: ${q(s.intro.light)} });`,
     "const story = data.find(point => point.changes);",
+    "",
+    "while (curious) ask(question.notYetAsked);",
     "",
     `render(<h1>${t(PROFILE.name)}</h1>);`,
     "render(<rose bloom />);",
@@ -108,7 +111,7 @@ export function Intro() {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   // Typing: 2 characters every 35 ms, 300 ms between lines; then a pause and the code goes. Driven by the clock
-  // (not by chained timers, which drift by a render each tick), so the code takes its ~9 s.
+  // (not by chained timers, which drift by a render each tick), so the code takes its ~10 s.
   useEffect(() => {
     if (!active) return;
     const starts: number[] = [];

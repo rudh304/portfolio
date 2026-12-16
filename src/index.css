@@ -294,16 +294,32 @@ body:has(dialog[open]) {
 }
 .site-footer p {
   margin: 0;
-  font-size: clamp(18px, 2.2vw, 24px);
-  font-weight: 600;
+  font: 400 16px / 1.7 var(--font-sans);
   color: var(--paper);
+}
+@media (max-width: 760px) {
+  .site-footer p {
+    font-size: 15px;
+  }
 }
 .site-footer em {
   font-style: normal;
   color: var(--gold);
 }
+/* Her name beside the rose, as in the top bar. */
+.site-footer .sf-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.site-footer .sf-name img {
+  flex: none;
+  display: block;
+}
 .site-footer small {
   color: var(--mut);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 /* ── Intro (src/components/Intro.tsx): the whole page is a code editor ── */

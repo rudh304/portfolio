@@ -36,17 +36,19 @@ export function Contact() {
   );
 }
 
-/** Three lines only. */
+/** Her line in her own voice (the end in gold), then her name beside the rose, as in the top bar. */
 export function Footer() {
   const { s, t } = useLang();
   return (
     <footer className="site-footer">
-      <p>{s.footer.line1}</p>
       <p>
-        {s.footer.line2}
-        <em>{s.footer.line2Gold}</em>.
+        {s.footer.line}
+        <em>{s.footer.lineGold}</em>.
       </p>
-      <small>{t(PROFILE.name)}</small>
+      <p className="sf-name">
+        <img src="/brand/logo-rose-on-dark.svg" alt="" width={16} height={16} />
+        <small>{t(PROFILE.name)}</small>
+      </p>
     </footer>
   );
 }
