@@ -160,7 +160,7 @@ export function ParticleField() {
         let R = Math.min(w, h) * (m ? 0.3 : 0.36) * (contact ? 0.7 : 1);
         let c0 = m ? w * 0.5 : w * 0.28;
         let alpha = 1;
-        const edge = m ? null : textEdge(contact ? "#contact .k, #contact h2, #contact .coop, #contact .links a" : "#hero .who, #hero .name", w, dir === "ltr");
+        const edge = m ? null : textEdge(contact ? "#contact .k, #contact h2, #contact .coop, #contact .cc-line" : "#hero .who, #hero .name", w, dir === "ltr");
         if (edge !== null) {
           const free = edge - 24;
           if (c0 + R * REACH > free) {
