@@ -523,8 +523,8 @@ export function matchJob(description: string, forceLang?: Lang): JobMatch {
       return `• ${x.name}${works.length ? (lang === "ar" ? `: ${list(works, lang)}` : `: ${list(works, lang)}`) : ""}`;
     });
     const head = lang === "ar"
-      ? `وجدتُ في الوصف ${arSkills(skills.length)} تمتلكها رغد، ومعها الأعمال التي تُثبتها:`
-      : `I found ${skills.length} skill${skills.length === 1 ? "" : "s"} in the description that Raghd has, with the work that proves each:`;
+      ? `وجدتُ في الوصف ${arSkills(skills.length)} تمتلكها رغد، ومعها الأعمال التي تظهر فيها:`
+      : `I found ${skills.length} skill${skills.length === 1 ? "" : "s"} in the description that Raghd has, with the work where each one shows:`;
     return { lang, text: [head, ...lines].join("\n"), skills, projectIds, field: null, actions };
   }
 

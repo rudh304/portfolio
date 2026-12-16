@@ -477,6 +477,30 @@ body.intro .bottom-nav {
 [dir="ltr"] .name {
   --name-grad: linear-gradient(to right, #f6f2e9 0%, #f6f2e9 35%, #eda3be 100%);
 }
+/* Phones in English: the name on one line and the longer lines a little smaller, so Sana's tour button and «Assign
+   me a task» sit above the bottom strip at 390×664, as in Arabic. */
+@media (max-width: 760px) {
+  [dir="ltr"] .name {
+    font-size: 48px;
+  }
+  [dir="ltr"] .tag {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  [dir="ltr"] .sub {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  [dir="ltr"] .sh-line {
+    font-size: 16px;
+  }
+  [dir="ltr"] .sh-do {
+    column-gap: 14px;
+  }
+  [dir="ltr"] .sh-tour {
+    padding: 0 14px;
+  }
+}
 /* Computers: a little smaller, so the name stays on one line in the 640 px column and the hero fits one screen. */
 @media (min-width: 761px) {
   .name {

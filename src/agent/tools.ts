@@ -139,8 +139,8 @@ export function buildBrief(ctx: BriefCtx, lang: Lang, today: Date = new Date()):
       : `A ${PROFILE.major.en} student (GPA ${PROFILE.gpa}, graduating ${PROFILE.graduation}).`,
     role
       ? ar
-        ? `تمتلك ${skills.length} من المهارات الأساسية لهذه الوظيفة، ولكل منها عمل أو دليل في ملفها.`
-        : `She has ${skills.length} of the core skills for this role, each with work or evidence in her portfolio.`
+        ? `تمتلك ${skills.length} من المهارات الأساسية لهذه الوظيفة، وتظهر كلٌّ منها في أعمالها المعروضة.`
+        : `She has ${skills.length} of the core skills for this role, each shown in her published work.`
       : ar
         ? `أبرز نقاط قوتها: ${join(STRENGTHS.map((x) => x.name.ar), "ar")}.`
         : `Her key strengths: ${join(STRENGTHS.map((x) => x.name.en), "en")}.`,
