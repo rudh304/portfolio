@@ -2,8 +2,8 @@
 // 640 px wide. Her living petal (32 px, 28 on phones) and her line, the inspiration line, a wide writing line
 // (underline only) whose example question changes every 4 s, with the mic, the suggestions and the send arrow; then
 // «خذني في جولة» in gold and «طابقي ملفها مع وظيفتي» as a link. Her latest answer since this page load is written
-// right here (each load opens clean), with «المحادثة كاملة» to open the whole conversation of the session. While
-// this place is on screen the moving spark hides, and Ctrl/⌘ K comes here.
+// right here (each load opens clean), with «المحادثة كاملة» (once the visitor has asked something this session) to
+// open the whole conversation. While this place is on screen the moving spark hides, and Ctrl/⌘ K comes here.
 
 import { useEffect, useRef, useState } from "react";
 import { FIRST_NEW_ID, useConversation } from "../lib/conversation";
@@ -80,7 +80,7 @@ export function SanaHero({ visible }: { visible: boolean }) {
             onPeek={setPeek}
           />
         )}
-        {c.msgs.length > 0 && (
+        {c.msgs.some((m) => m.from === "you") && (
           <button type="button" className="tl sh-full" onClick={(e) => openSana({}, e.currentTarget, { center: true })}>
             {s.sana.fullChat}
           </button>
