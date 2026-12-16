@@ -27,6 +27,7 @@ export const CONTACT = {
   email: "raghdalmrshdi1@outlook.sa",
   linkedin: "https://www.linkedin.com/in/raghd-n-almrshdi-a95a38389",
   x: "@rudhalmrshdi",
+  site: "https://raghdalmrshdi.com",
 };
 
 export type Category = "dashboards" | "web" | "ai" | "systems" | "security";
@@ -315,8 +316,8 @@ export const SANA = {
   ],
   /** Her answer about herself: inspired by (never part of) the Crown Prince's directive; she understands dialect. */
   about: {
-    ar: "أنا سَنا، وكيل ملف رغد. اسمي «سَنا»، والسَّنا في لغتنا الضوء الساطع؛ يبدّد العتمة فيتبيّن به الطريق، وأنا ومضةٌ منه تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
-    en: "I'm Sana, the agent of Raghd's portfolio. My name is Sana. In Arabic, sana is a bright light that clears the dark so the path can be seen, and I am a small flash of it that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
+    ar: "أنا سَنا، وكيل ملف رغد. اسمي «سَنا»، والسَّنا في لغتنا الضوء الساطع؛ يبدّد العتمة فيتبيّن به الطريق، وأنا ومضةٌ منه تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك. كلّفني بمهمة، كأن تبحث عن متدربة لوظيفة أو تحتاج ملخصًا عنها، وسأنجزها أمامك.",
+    en: "I'm Sana, the agent of Raghd's portfolio. My name is Sana. In Arabic, sana is a bright light that clears the dark so the path can be seen, and I am a small flash of it that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description. Assign me a task, like finding an intern for a role or preparing a summary of her, and I'll do it in front of you.",
   },
 };
 
@@ -359,3 +360,13 @@ export const PROFILE = {
     { ar: "تقديم فعالية تعريفية (10/2025): عرّفت طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية", en: "Hosted an introductory event (10/2025) presenting the MIS major to College of Business students" },
   ],
 };
+
+/**
+ * Her three strengths in short (the same three as the «strengths» answer in engine.ts), each with the works that
+ * show it. Used by Sana's tasks and the candidate brief.
+ */
+export const STRENGTHS: { name: Bi; projectIds: string[] }[] = [
+  { name: { ar: "تحوّل البيانات إلى قرارات", en: "Turns data into decisions" }, projectIds: ["taif-rose", "ai-journey"] },
+  { name: { ar: "تبني ما تحلّله", en: "Builds what she analyzes" }, projectIds: ["bosla", "under-the-light"] },
+  { name: { ar: "تفكّر بمنطق الأنظمة", en: "Thinks in systems" }, projectIds: ["jarir-loyalty", "rasin-center"] },
+];

@@ -10,8 +10,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { resyncConversation, useConversation } from "../lib/conversation";
 import { useLang } from "../lib/i18n";
-import { closeSana, heroInView, openSana, startTour, takePending, useSana } from "../lib/sana";
-import { Answer, AskLine, PeekPic, type Peek } from "./SanaParts";
+import { closeSana, heroInView, openSana, takePending, useSana } from "../lib/sana";
+import { Answer, AskLine, PeekPic, TourButton, type Peek } from "./SanaParts";
 import { Petal } from "./Petal";
 
 const WIDTH = 420;
@@ -96,7 +96,7 @@ export function SanaChat() {
   if (!open) return null;
 
   const { msgs } = c;
-  const sanaIds = msgs.filter((m) => m.from === "sana" && "kind" in m && (m.kind === "reply" || m.kind === "match")).map((m) => m.id);
+  const sanaIds = msgs.filter((m) => m.from === "sana" && "kind" in m && (m.kind === "reply" || m.kind === "match" || m.kind === "task")).map((m) => m.id);
   const keepFrom = sanaIds.length > 2 ? sanaIds[sanaIds.length - 2] : -1; // the last two answers stay in view
   const keepIdx = keepFrom < 0 ? 0 : Math.max(0, msgs.findIndex((m) => m.id === keepFrom) - 1);
   const last = sanaIds[sanaIds.length - 1];
@@ -158,11 +158,9 @@ export function SanaChat() {
         <AskLine id="sc-q" prompts={[s.sana.ask]} onSubmit={c.submit} inputRef={inputRef} />
 
         <p className="sh-do">
-          <button type="button" className="sh-tour" onClick={startTour}>
-            <Petal size={20} /> {s.sana.tourBtn}
-          </button>
-          <button type="button" className="tl sh-match" onClick={c.startMatch}>
-            {s.sana.matchBtn}
+          <TourButton />
+          <button type="button" className="tl sh-match" onClick={c.startTasks}>
+            {s.sana.taskBtn}
           </button>
           {msgs.length > 0 && (
             <button type="button" className="tl sh-match" onClick={c.newChat}>

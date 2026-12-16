@@ -10,6 +10,9 @@
 // While Sana's place in the hero (SanaHero.tsx) is on screen the spark hides: she is there already.
 //   • a hint: after 6 s on the rose farms or Rasin in the works list, it flies beside it: «هل أعرّفك على ما يكشفه هذا العمل؟» (twice per
 //     session at most, never during the tour, never again once closed)
+//   • her offers (src/lib/visitor.ts), at most twice a visit, each closed with ✕, never during a task, the tour,
+//     the conversation or a dialog (it waits for them): «يبدو أن مجال … يهمك. هل أُعدّ لك ملفًا مركّزًا عليه؟»
+//     after two works of one field, and «هل أُجهّز لك رسالة طلب مقابلة؟» at the contact section once a role is known
 // Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -17,6 +20,9 @@ import { useLang } from "../lib/i18n";
 import { openSana, closeSana, sparkPos, useSana, type Point } from "../lib/sana";
 import { REVEAL, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
+import { roleForField } from "../agent/roles";
+import { exploreField, startInterview, taskRunning } from "../lib/tasks";
+import { markOffered, visitor, wasOffered, type Offer } from "../lib/visitor";
 import { Petal, useSanaState } from "./Petal";
 
 const HINT_WORKS = ["taif-rose", "rasin-center"] as const;
@@ -28,7 +34,9 @@ const EASE = 0.08;
 const NEAR = 48;
 const OFFSET = 28;
 
-type Say = { kind: "hint"; text: string; work: HintWork } | null;
+type Say = { kind: "hint"; text: string; work: HintWork } | { kind: "offer"; text: string; offer: Offer } | null;
+const OFFER_MAX = 2;
+const OFFER_COUNT = "sana-offer-count";
 
 /** True when visible text lies under the box around a point. */
 function textUnder(p: Point, r = 16): boolean {
@@ -75,7 +83,7 @@ function besideText(el: Element | null, rtl: boolean): Point | null {
 }
 
 export function SanaSpark() {
-  const { s, dir } = useLang();
+  const { s, dir, lang } = useLang();
   const { open, tour, anchor, hero } = useSana();
   const stage = useStage();
   const state = useSanaState();
@@ -86,6 +94,7 @@ export function SanaSpark() {
   const cur = useRef<Point>({ x: -100, y: -100 });
   const fixed = useRef<Point | null>(null); // a place to fly to and stay (conversation, hint)
   const hintShown = useRef(Number(readStore("session", HINT_COUNT) ?? 0));
+  const offersShown = useRef(Number(readStore("session", OFFER_COUNT) ?? 0));
   // Hidden while Sana's place in the hero is on screen (it speaks for her there).
   const shown = stage >= REVEAL.spark && (!hero || open);
   const rtl = dir === "rtl";
@@ -193,7 +202,7 @@ export function SanaSpark() {
   useEffect(() => {
     const on = (e: Event) => {
       const id = (e as CustomEvent<string>).detail as HintWork;
-      if (!HINT_WORKS.includes(id) || tour !== null || open || say?.kind === "hint" || document.querySelector("dialog[open]")) return;
+      if (!HINT_WORKS.includes(id) || tour !== null || open || say || taskRunning() || document.querySelector("dialog[open]")) return;
       if (hintShown.current >= HINT_MAX || readStore("session", HINT_OFF) === "1") return;
       hintShown.current += 1;
       writeStore("session", HINT_COUNT, String(hintShown.current));
@@ -205,13 +214,51 @@ export function SanaSpark() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour, open, say?.kind, rtl, s]);
 
-  // A hint leaves with the tour or the conversation, or after a while.
+  // Her offers: shown when nothing else is under way (a task, the tour, the conversation, a dialog, another line of
+  // hers, her place in the hero on screen); until then the offer waits, up to a minute.
+  const busy = useRef(false);
+  busy.current = tour !== null || open || !!say || hero;
   useEffect(() => {
-    if (say?.kind !== "hint") return;
+    let timer: ReturnType<typeof setTimeout>;
+    const on = (e: Event) => {
+      const o = (e as CustomEvent<Offer>).detail;
+      let tries = 0;
+      const show = () => {
+        if (offersShown.current >= OFFER_MAX || wasOffered(o)) return;
+        if (busy.current || taskRunning() || document.querySelector("dialog[open]")) {
+          if (++tries < 60) timer = setTimeout(show, 1000);
+          return;
+        }
+        offersShown.current += 1;
+        writeStore("session", OFFER_COUNT, String(offersShown.current));
+        markOffered(o);
+        fixed.current = null;
+        setSay({ kind: "offer", offer: o, text: o.kind === "field" ? s.sana.offerField.replace("{field}", s.data.fields[o.field]) : s.sana.offerInterview });
+      };
+      show();
+    };
+    addEventListener("sana-offer", on);
+    return () => {
+      removeEventListener("sana-offer", on);
+      clearTimeout(timer);
+    };
+  }, [s]);
+
+  const acceptOffer = (o: Offer, from: HTMLElement) => {
+    setSay(null);
+    if (o.kind === "interview") return startInterview(visitor().role, lang, true);
+    const role = roleForField(o.field);
+    if (role) exploreField(o.field, role, lang);
+    from.blur();
+  };
+
+  // A hint or an offer leaves with the tour or the conversation, or after a while.
+  useEffect(() => {
+    if (!say) return;
     const id = setTimeout(() => {
       setSay(null);
       fixed.current = null;
-    }, 12000);
+    }, say.kind === "hint" ? 12000 : 15000);
     return () => clearTimeout(id);
   }, [say]);
 
@@ -279,6 +326,17 @@ export function SanaSpark() {
               </button>{" "}
               ·{" "}
               <button type="button" className="tl" onClick={() => dropHint(true)} aria-label={s.sana.hintClose}>
+                ✕
+              </button>
+            </p>
+          )}
+          {say.kind === "offer" && (
+            <p className="say-links">
+              <button type="button" className="tl gold" onClick={(e) => acceptOffer(say.offer, e.currentTarget)}>
+                {s.sana.hintYes}
+              </button>{" "}
+              ·{" "}
+              <button type="button" className="tl" onClick={() => setSay(null)} aria-label={s.sana.hintClose}>
                 ✕
               </button>
             </p>

@@ -1,5 +1,8 @@
-import { ask, matchJob, SUGGESTIONS } from "../src/agent/engine";
-import type { Action } from "../src/agent/knowledge";
+import { ask, detectGoal, matchJob, ROLE_QUESTION, route, SUGGESTIONS, withRole, type Goal } from "../src/agent/engine";
+import { BEYOND, CASE_STUDIES, CONTACT, PROFILE, PROJECTS, SKILLS, STRENGTHS, type Action } from "../src/agent/knowledge";
+import { detectRole, provenSkill, roleForField, ROLES, type RoleId } from "../src/agent/roles";
+import { briefFromSlug, briefSlug, buildBrief, draftEmail, mailtoLink } from "../src/agent/tools";
+import { WORKS } from "../src/data/projects";
 import { QUICK_COMMANDS } from "../src/data/commands";
 import { parseCommand } from "../src/lib/commands";
 
@@ -173,5 +176,159 @@ for (const j of JOBS) {
   if (!ok) failed++;
 }
 
-console.log(failed ? `\n${failed} problem(s)` : `\n✓ all ${CHECKS.length} checked questions answered correctly, all Arabic replies in Modern Standard Arabic`);
+// ── 4. V6: goals, the candidate brief, the interview draft ──
+console.log("\n── goals ──");
+type GoalCheck = { q: string; goal: Goal; role: RoleId | null; lang?: "ar" | "en" };
+const GOALS: GoalCheck[] = [
+  // recruit_for_role: MSA, dialect, English
+  { q: "أبحث عن متدربة محللة بيانات", goal: "recruit_for_role", role: "data-analyst" },
+  { q: "عندنا فرصة تدريب في الأمن السيبراني", goal: "recruit_for_role", role: "security-risk" },
+  { q: "we're hiring a data analyst intern", goal: "recruit_for_role", role: "data-analyst", lang: "en" },
+  // brief_for_manager
+  { q: "أعدّي ملخصًا مهنيًا عنها", goal: "brief_for_manager", role: null },
+  { q: "أبي أرسلها لمديري", goal: "brief_for_manager", role: null },
+  { q: "summarize her for my manager", goal: "brief_for_manager", role: null, lang: "en" },
+  // fit_check
+  { q: "هل تناسب وظيفة محلل نظم؟", goal: "fit_check", role: "systems-analyst" },
+  { q: "تنفع لوظيفة مطور ويب؟", goal: "fit_check", role: "web-developer" },
+  { q: "is she a fit for a project coordinator role?", goal: "fit_check", role: "project-management", lang: "en" },
+  // interview_request
+  { q: "أرغب في حجز مقابلة معها", goal: "interview_request", role: null },
+  { q: "كيف أتواصل معها لفرصة؟", goal: "interview_request", role: null },
+  { q: "I'd like to interview her", goal: "interview_request", role: null, lang: "en" },
+  // the menu's tasks and the «كلّفني بمهمة» choices, as they are sent
+  { q: "أبحث عن متدربة لوظيفة…", goal: "recruit_for_role", role: null },
+  { q: "جهّزي ملخصًا عنها", goal: "brief_for_manager", role: null },
+  { q: "هل تناسب وظيفة…؟", goal: "fit_check", role: null },
+  { q: "اطلب مقابلة", goal: "interview_request", role: null },
+  { q: "I'm looking for an intern for a role…", goal: "recruit_for_role", role: null, lang: "en" },
+  { q: "Prepare a summary of her", goal: "brief_for_manager", role: null, lang: "en" },
+  { q: "Is she a fit for a role…?", goal: "fit_check", role: null, lang: "en" },
+  { q: "Request an interview", goal: "interview_request", role: null, lang: "en" },
+];
+for (const g of GOALS) {
+  const hit = detectGoal(g.q);
+  const problems: string[] = [];
+  if (!hit) problems.push("no goal");
+  else {
+    if (hit.goal !== g.goal) problems.push(`goal ${hit.goal} ≠ ${g.goal}`);
+    if (hit.role !== g.role) problems.push(`role ${hit.role} ≠ ${g.role}`);
+    if (hit.lang !== (g.lang ?? "ar")) problems.push(`lang ${hit.lang}`);
+  }
+  console.log(`${problems.length ? "✗" : "✓"} ${g.q}  →  ${hit ? `${hit.goal} · ${hit.role ?? "بلا دور"}` : "-"}${problems.length ? "   ← " + problems.join("; ") : ""}`);
+  if (problems.length) failed++;
+}
+
+// A goal with no role: Sana asks the one role question (src/lib/tasks.ts → startGoal), in both languages, with
+// every role as a choice; and a role typed in reply is understood.
+{
+  const hit = detectGoal("أبحث عن متدربة");
+  const asks = !!hit && hit.role === null && hit.goal !== "brief_for_manager";
+  const typed = ROLES.every((r) => detectRole(r.name.ar)?.id === r.id && detectRole(r.name.en)?.id === r.id);
+  const ok = asks && ROLE_QUESTION.ar === "لأي وظيفة أو مجال؟" && !!ROLE_QUESTION.en && typed;
+  console.log(`${ok ? "✓" : "✗"} goal with no role → «${ROLE_QUESTION.ar}» with ${ROLES.length} choices, each understood when typed`);
+  if (!ok) failed++;
+}
+
+// Three pasted job descriptions: a recruiting goal for the role each describes, with the skills found.
+for (const j of JOBS) {
+  const hit = detectGoal(j.text);
+  const want: RoleId = j.name === "Data analyst" ? "data-analyst" : j.name === "Web developer" ? "web-developer" : "systems-analyst";
+  const ok = hit?.goal === "recruit_for_role" && hit.role === want && !!hit.jd && j.skills.every((k) => hit.skills?.includes(k));
+  console.log(`${ok ? "✓" : "✗"} pasted job description «${j.name}» → ${hit?.goal} · ${hit?.role} · ${hit?.skills?.length ?? 0} skills`);
+  if (!ok) failed++;
+}
+
+// Every earlier question still goes to the intents, with the same answer as before.
+{
+  const old = [...qs, ...CHECKS.map((c) => c.q), ...followUps, ...QUICK_COMMANDS.ar, ...QUICK_COMMANDS.en];
+  const taken = old.filter((q) => detectGoal(q) !== null);
+  const same = old.every((q) => {
+    const r = route(q);
+    return r.kind === "reply" && r.reply.text === ask(q).text && withRole(ask(q), null).text === ask(q).text;
+  });
+  const ok = taken.length === 0 && same;
+  console.log(`${ok ? "✓" : "✗"} ${old.length} earlier questions still answered as before${taken.length ? "   ← taken as goals: " + taken.join(" | ") : ""}`);
+  if (!ok) failed++;
+}
+
+// The candidate brief: only what knowledge.ts says, for every role (and the summary), in both languages.
+console.log("\n── candidate brief ──");
+{
+  const KNOWN = JSON.stringify({ PROJECTS, SKILLS, BEYOND, PROFILE, CONTACT, CASE_STUDIES, STRENGTHS, ROLES }) + JSON.stringify(WORKS.map((w) => w.url));
+  const plain = (s: string) => s.replace(/\*\*/g, "");
+  const day = new Date(2026, 11, 16);
+  for (const lang of ["ar", "en"] as const) {
+    for (const role of [...ROLES.map((r) => r.id), null] as (RoleId | null)[]) {
+      const b = buildBrief({ role }, lang, day);
+      const problems: string[] = [];
+      const proven = ROLES.flatMap((r) => r.skills).map(provenSkill).filter((x) => x !== null).map((x) => x!.name[lang]);
+      for (const s of b.skills) if (!proven.includes(s)) problems.push(`skill «${s}» without evidence`);
+      for (const w of b.works) {
+        const p = PROJECTS.find((x) => x.id === w.id);
+        if (!p || p.name[lang] !== w.name) problems.push(`work ${w.id}`);
+        if (p && !plain(p.summary[lang]).replace(/\s*\([^)]*\)/g, "").startsWith(w.line.replace(/\.$/, ""))) problems.push(`line of ${w.id} not from its summary`);
+        if (!KNOWN.includes(w.url) && w.url !== `${CONTACT.site}/#work-${w.id}`) problems.push(`url ${w.url}`);
+      }
+      for (const c of b.certificates) if (!PROFILE.certificates.some((x) => x[lang] === c)) problems.push("certificate");
+      if (b.finding && !CASE_STUDIES.some((c) => plain(c.steps[2].text[lang]).startsWith(b.finding!))) problems.push("finding");
+      if (b.availability !== PROFILE.coop[lang]) problems.push("availability");
+      if (b.contact.email !== CONTACT.email || b.contact.linkedin !== CONTACT.linkedin) problems.push("contact");
+      if (b.skills.some((s) => /sql/i.test(s))) problems.push("lists SQL (no published work)");
+      // Every number in it (outside the date) is one knowledge.ts has.
+      const text = [b.title, b.availability, ...b.why, ...b.skills, ...b.works.flatMap((w) => [w.name, w.line]), b.finding ?? "", ...b.certificates].join(" ");
+      for (const n of text.match(/\d+(?:[.,/]\d+)*/g) ?? []) if (!KNOWN.includes(n)) problems.push(`number ${n} not in knowledge.ts`);
+      if (lang === "ar" && DIALECT.test(text)) problems.push("dialect");
+      console.log(`${problems.length ? "✗" : "✓"} ${lang} ${role ?? "summary"}: ${b.skills.length} skills, ${b.works.length} works${problems.length ? "   ← " + problems.join("; ") : ""}`);
+      if (problems.length) failed++;
+    }
+  }
+  // Every role has a fixed link that opens its brief again.
+  const links = [...ROLES.map((r) => r.id), null].every((r) => {
+    const c = briefFromSlug(briefSlug(r as RoleId | null));
+    return c !== null && c.role === r;
+  });
+  console.log(`${links ? "✓" : "✗"} each brief has a fixed link (#brief-<role>, #brief-summary)`);
+  if (!links) failed++;
+}
+
+// The interview draft: subject and body as asked, and a mailto: link that encodes them exactly.
+console.log("\n── interview draft ──");
+const DRAFTS: { lang: "ar" | "en"; name?: string; org?: string; job?: string; role: RoleId | null }[] = [
+  { lang: "ar", name: "سارة العتيبي", org: "شركة الأفق", job: "محلل بيانات", role: "data-analyst" },
+  { lang: "en", name: "Sam Lee", org: "Acme & Sons", job: "Data analyst", role: "data-analyst" },
+  { lang: "ar", role: null }, // every question skipped
+];
+for (const c of DRAFTS) {
+  const link = `${CONTACT.site}/#brief-${briefSlug(c.role)}`;
+  const d = draftEmail({ ...c, link });
+  const href = mailtoLink(d);
+  const u = new URL(href);
+  const problems: string[] = [];
+  if (u.protocol !== "mailto:" || u.pathname !== CONTACT.email) problems.push("address");
+  if (u.searchParams.get("subject") !== d.subject) problems.push("subject not encoded exactly");
+  if (u.searchParams.get("body") !== d.body.replace(/\n/g, "\r\n")) problems.push("body not encoded exactly");
+  if (/[\s+]/.test(href.split("?")[1])) problems.push("raw space, line break or + in the query");
+  if (!href.includes("%0D%0A")) problems.push("line breaks not CRLF");
+  if (c.lang === "ar" && c.org && d.subject !== `فرصة تدريب تعاوني: ${c.job} – ${c.org}`) problems.push(`subject «${d.subject}»`);
+  if (!c.org && !c.job && d.subject !== "فرصة تدريب تعاوني") problems.push(`subject when skipped «${d.subject}»`);
+  if (!d.body.includes(link)) problems.push("no brief link");
+  if (/تم الإرسال|أُرسلت|sent it/i.test(d.body)) problems.push("claims it was sent");
+  if (c.lang === "ar" && DIALECT.test(d.body)) problems.push("dialect");
+  console.log(`${problems.length ? "✗" : "✓"} ${c.lang} ${c.name ?? "(all skipped)"}: «${d.subject}»${problems.length ? "   ← " + problems.join("; ") : ""}`);
+  if (problems.length) failed++;
+}
+
+// Memory: an answer names the role the visitor gave earlier; nothing changes without one.
+{
+  const r = withRole(ask("ما أبرز نقاط قوتها؟"), "data-analyst");
+  const ok = /لوظيفة محلل البيانات التي ذكرتها/.test(r.text) && r.projectIds[0] === "taif-rose" && withRole(ask("ما أبرز نقاط قوتها؟"), null).text === ask("ما أبرز نقاط قوتها؟").text;
+  console.log(`${ok ? "✓" : "✗"} memory: «لوظيفة محلل البيانات التي ذكرتها…»`);
+  if (!ok) failed++;
+  const fields = (["dashboards", "systems", "web", "security"] as const).every((f) => roleForField(f));
+  console.log(`${fields ? "✓" : "✗"} each field of her work (but AI) leads to a role for Sana's offer`);
+  if (!fields) failed++;
+}
+
+console.log(failed ? `\n${failed} problem(s)` : `\n✓ all ${CHECKS.length} checked questions and ${GOALS.length} goals understood correctly, all Arabic replies in Modern Standard Arabic`);
 if (failed) process.exit(1);

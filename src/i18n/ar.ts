@@ -53,9 +53,9 @@ export const ar = {
     inspired: "قبل أن أكون ومضة، كنتُ فكرةً أشعلها توجيه سمو ولي العهد في 25 نوفمبر 2026: لكل مواطن ومقيم وزائر وكيلٌ ذكي.",
     ask: "اسألني… ▍",
     // Sana's place in the hero: the example question changes every 4 s.
-    prompts: ["اسألني… ما أبرز نقاط قوتها؟", "اسألني… أرني لوحات البيانات", "اسألني… ما المنصات التي بنتها؟"],
+    prompts: ["اسألني… ما أبرز نقاط قوتها؟", "كلّفني بمهمة… جهّزي ملخصًا عنها لمديري", "اسألني… أرني لوحات البيانات", "كلّفني بمهمة… أبحث عن متدربة محللة بيانات", "اسألني… ما المنصات التي بنتها؟"],
     // Phones: the same, where the field is narrow (the English ones are shorter there).
-    promptsPhone: ["اسألني… ما أبرز نقاط قوتها؟", "اسألني… أرني لوحات البيانات", "اسألني… ما المنصات التي بنتها؟"],
+    promptsPhone: ["اسألني… ما أبرز نقاط قوتها؟", "كلّفني… ملخصًا عنها لمديري", "اسألني… أرني لوحات البيانات", "كلّفني… متدربة محللة بيانات", "اسألني… ما المنصات التي بنتها؟"],
     suggest: "اقتراحات",
     questions: "أسئلة",
     shortcuts: "اختصارات",
@@ -72,7 +72,20 @@ export const ar = {
     typing: "سَنا تكتب…",
     newChat: "محادثة جديدة",
     tourBtn: "خذني في جولة",
+    tourMine: "جولة مخصصة لوظيفتك",
     matchBtn: "طابقي ملفها مع وظيفتي",
+    // «كلّفني بمهمة»: the goals as text choices (in the conversation), and the «مهام» group of the suggestions.
+    taskBtn: "كلّفني بمهمة",
+    tasks: "مهام",
+    goals: {
+      intro: "كلّفني بمهمة، وسأنجزها أمامك:",
+      recruit: "أبحث عن متدربة لوظيفة…",
+      brief: "جهّزي ملخصًا عنها",
+      fit: "هل تناسب وظيفة…؟",
+      interview: "اطلب مقابلة",
+      paste: "أو ألصق وصف الوظيفة في سطر الكتابة.",
+      generalTour: "خذني في جولة عامة",
+    },
     matchLabel: "وصف الوظيفة أو التدريب",
     matchPlaceholder: "ألصق الوصف هنا، بالعربية أو الإنجليزية…",
     matchGo: "طابقي",
@@ -92,6 +105,9 @@ export const ar = {
     hint: "هل أعرّفك على ما يكشفه هذا العمل؟",
     hintYes: "نعم",
     hintClose: "إغلاق",
+    // Her offers beside the spark (src/lib/visitor.ts)
+    offerField: "يبدو أن مجال {field} يهمك. هل أُعدّ لك ملفًا مركّزًا عليه؟",
+    offerInterview: "هل أُجهّز لك رسالة طلب مقابلة؟",
     hintQ: {
       "taif-rose": "ماذا اكتشفت في مبيعات الورد؟",
       "rasin-center": "ماذا اكتشفت في سجل مخاطر رصين؟",
@@ -116,6 +132,8 @@ export const ar = {
     },
     // Phones and touch screens: there is no hover.
     workTouch: "هنا أعمالها. المس أي اسم لتفتحه.",
+    // The tour for the role the visitor named (its works only).
+    mineHero: "هذه جولة مخصصة لوظيفة «{role}»: سأمرّ بك على أعمالها المرتبطة بها فقط، ثم التواصل.",
   },
   gold: {
     code: "dataset.goldenPoints()",
@@ -545,6 +563,28 @@ export const ar = {
     line1: "لا تكتفي بالإجابة؛",
     line2: "تبحث دائمًا عن ",
     line2Gold: "السؤال الذي لم يُطرح بعد",
+  },
+  // The candidate brief Sana prepares (src/components/BriefDialog.tsx); its content comes from her knowledge.
+  brief: {
+    availability: "التوفر",
+    why: "لماذا تناسب هذا الدور",
+    whySummary: "لماذا رغد",
+    skills: "المهارات المطابقة",
+    skillsSummary: "أبرز المهارات",
+    works: "أعمال مرتبطة",
+    worksSummary: "أعمال ممثِّلة",
+    finding: "اكتشاف من دراسة حالة",
+    certs: "أبرز الشهادات",
+    contact: "التواصل",
+    pdf: "حمّل PDF",
+    copyLink: "انسخ رابط الملف",
+    copied: "نُسخ الرابط",
+    copyFailed: "تعذّر النسخ. هذا الرابط:",
+    interview: "اطلب مقابلة",
+    close: "إغلاق",
+    open: "افتح الملف",
+    offer: "هل أُعدّ لك ملفًا مخصصًا؟",
+    offerYes: "نعم، أعدّيه",
   },
   query: {
     open: "اسأل سَنا",

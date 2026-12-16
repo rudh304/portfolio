@@ -477,6 +477,30 @@ body.intro .bottom-nav {
 [dir="ltr"] .name {
   --name-grad: linear-gradient(to right, #f6f2e9 0%, #f6f2e9 35%, #eda3be 100%);
 }
+/* Phones in English: the name on one line and the longer lines a little smaller, so Sana's tour button and «Assign
+   me a task» sit above the bottom strip at 390×664, as in Arabic. */
+@media (max-width: 760px) {
+  [dir="ltr"] .name {
+    font-size: 48px;
+  }
+  [dir="ltr"] .tag {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+  [dir="ltr"] .sub {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  [dir="ltr"] .sh-line {
+    font-size: 16px;
+  }
+  [dir="ltr"] .sh-do {
+    column-gap: 14px;
+  }
+  [dir="ltr"] .sh-tour {
+    padding: 0 14px;
+  }
+}
 /* Computers: a little smaller, so the name stays on one line in the 640 px column and the hero fits one screen. */
 @media (min-width: 761px) {
   .name {
@@ -979,7 +1003,7 @@ body.intro .bottom-nav {
   top: calc(100% + 6px);
   inset-inline: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); /* questions, shortcuts, tasks: three columns where they fit */
   gap: 4px 24px;
   padding: 14px 16px;
   border-radius: 14px;
@@ -1252,6 +1276,74 @@ body.intro .bottom-nav {
   .tc-text {
     font-size: 16px;
   }
+}
+
+/* ── Sana's tasks (src/lib/tasks.ts): the plan as a numbered list of steps, each with its state ── */
+.task-steps {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.task-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  counter-increment: step;
+}
+.task-steps li::before {
+  content: counter(step) ".";
+  flex: none;
+  min-width: 1.3em;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.ts-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 1.7em;
+  color: var(--mut);
+}
+.task-steps .ok .ts-mark {
+  color: var(--teal);
+}
+.task-steps .fail .ts-mark {
+  color: var(--rose);
+}
+.task-steps .wait {
+  color: var(--mut);
+}
+.ts-note {
+  color: #d9d4ca;
+}
+.task-steps .ok .ts-note {
+  color: var(--teal);
+}
+.task-steps .fail .ts-note {
+  color: #e9a3bd;
+}
+/* The task bar: the tour's caption bar, holding the plan. */
+.task-cap {
+  display: block;
+}
+.task-cap .sc-ans .txt {
+  font-size: 16px;
+}
+/* highlight(): a teal frame of light around an element for 2 s. */
+.sana-hl {
+  outline: 2px solid var(--teal);
+  outline-offset: 6px;
+  border-radius: 8px;
+  box-shadow: 0 0 28px -4px rgb(0 179 164 / 0.55);
+  transition:
+    outline-color 0.3s,
+    box-shadow 0.3s;
 }
 
 /* Text links: Sana never uses boxes or framed buttons. */
@@ -2325,4 +2417,263 @@ section[tabindex="-1"]:focus {
   body {
     padding-bottom: 56px;
   }
+}
+
+/* ── The candidate brief (src/components/BriefDialog.tsx): one A4 page, ink on screen, white on paper ── */
+.brief-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.brief-dialog::backdrop {
+  background: var(--ink);
+}
+.brief-dialog[open] {
+  animation: fade-in 0.3s ease-out;
+}
+.brief-wrap {
+  position: relative;
+  width: min(210mm, 100% - 32px);
+  margin: 0 auto;
+  padding: 56px 0 40px;
+}
+.brief-x {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 0;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--mut);
+  font-size: 18px;
+  text-decoration: none;
+}
+.brief-page {
+  display: grid;
+  gap: 14px;
+  min-height: calc(min(210mm, 100vw - 32px) * 297 / 210);
+  padding: clamp(20px, 5vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ink2);
+  font-size: 14px;
+  line-height: 1.75;
+  align-content: start;
+}
+.brief-page p,
+.brief-page ul,
+.brief-page ol {
+  margin: 0;
+  list-style: disc;
+}
+.brief-page ul,
+.brief-page ol {
+  padding-inline-start: 1.2em;
+}
+.bp-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.bp-head h2 {
+  margin: 0;
+  font: 700 30px / 1.3 var(--font-display);
+}
+.bp-title {
+  color: var(--teal);
+  font-weight: 600;
+}
+.bp-date {
+  align-self: start;
+  color: var(--mut);
+  font-size: 13px;
+}
+.brief-page h3 {
+  margin: 0 0 2px;
+  color: var(--gold);
+  font: 600 12px / 1.6 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+.bp-skills {
+  font-weight: 500;
+}
+.brief-page ol {
+  list-style: decimal;
+}
+.bp-works li + li {
+  margin-top: 4px;
+}
+.brief-page a {
+  color: var(--teal);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.bp-works a {
+  font-size: 12px;
+  display: block;
+  width: fit-content;
+}
+.bp-contact {
+  text-align: start;
+}
+[dir="rtl"] .bp-contact {
+  text-align: end;
+}
+.bp-foot {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 12px;
+}
+.brief-actions {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 2;
+}
+.brief-status {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--teal);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .bp-head {
+    grid-template-columns: auto 1fr;
+  }
+  .bp-date {
+    grid-column: 1 / -1;
+  }
+  .bp-head h2 {
+    font-size: 26px;
+  }
+}
+
+/* «حمّل PDF»: only the brief, on one white A4 page. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    overflow: visible !important;
+  }
+  body > :not(#root),
+  #root > :not(.brief-dialog) {
+    display: none !important;
+  }
+  .brief-dialog {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    background: #fff;
+    color: #111;
+  }
+  .brief-dialog::backdrop {
+    display: none;
+  }
+  .brief-wrap {
+    width: auto;
+    padding: 0;
+  }
+  .brief-x,
+  .brief-actions,
+  .brief-status {
+    display: none !important;
+  }
+  .brief-page {
+    width: 210mm;
+    height: 297mm;
+    min-height: 0;
+    overflow: hidden;
+    gap: 3.2mm;
+    padding: 14mm 15mm 12mm;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #1d2128;
+    font-size: 10.4pt;
+    line-height: 1.6;
+  }
+  .bp-head {
+    padding-bottom: 3mm;
+    border-bottom-color: #d6d2ca;
+  }
+  .bp-head h2 {
+    color: #0e1116;
+    font-size: 22pt;
+  }
+  .bp-title {
+    color: #00897e;
+  }
+  .bp-date,
+  .bp-foot {
+    color: #5c636c;
+  }
+  .brief-page h3 {
+    color: #9a6f12;
+    font-size: 8.6pt;
+  }
+  .brief-page a {
+    color: #00796f;
+  }
+  .bp-works a {
+    font-size: 8.4pt;
+  }
+  .bp-foot {
+    border-top-color: #d6d2ca;
+    font-size: 8pt;
+  }
+}
+
+/* «اطلب مقابلة» (SanaParts.tsx): the questions and the draft, underlines only like recruiter mode. */
+.iv-done {
+  color: var(--mut);
+  font-size: 14px;
+}
+.iv-done span {
+  color: #d9d4ca;
+}
+.sc-match input {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid #ffffff4d;
+  background: transparent;
+  color: var(--paper);
+  font: 15px var(--font-sans);
+  outline: none;
+}
+.sc-match input:focus {
+  border-bottom-color: var(--teal);
+}
+.iv-draft textarea {
+  max-height: none;
+}
+.iv-to {
+  color: var(--mut);
+  font-size: 13px;
+}
+.iv-to span {
+  color: var(--paper);
 }

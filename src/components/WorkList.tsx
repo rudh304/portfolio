@@ -15,6 +15,7 @@ import { CATEGORIES, type Category } from "../agent/knowledge";
 import { WORKS, coverMedia, type Work } from "../data/projects";
 import { useLang } from "../lib/i18n";
 import { filterLabel, matchesFilter, usePage } from "../lib/page";
+import { noteOpened } from "../lib/visitor";
 import { WorkImage } from "./WorkImage";
 
 const DWELL_MS = 6000;
@@ -166,7 +167,11 @@ export function WorkList() {
               <button
                 type="button"
                 className="wrow"
-                onClick={() => (fine ? openWork(w.id) : setOpened(isOpen ? null : w.id))}
+                onClick={() => {
+                  if (fine) return openWork(w.id);
+                  if (!isOpen) noteOpened(w.id); // opened in place on phones (Sana remembers it)
+                  setOpened(isOpen ? null : w.id);
+                }}
                 onMouseEnter={() => fine && setHover(w.id)}
                 onFocus={() => fine && setHover(w.id)}
                 aria-expanded={fine ? undefined : isOpen}

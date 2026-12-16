@@ -1,16 +1,23 @@
 // Pieces shared by Sana's place in the hero (SanaHero.tsx) and her floating conversation (SanaChat.tsx): the writing
 // line (underline only, mic, suggestions, send arrow), the suggestions menu, an answer written as text (works as
-// links with their picture on hover, actions as gold links, follow-ups), and recruiter mode's text area.
+// links with their picture on hover, actions as gold links, follow-ups), recruiter mode's text area, a task with
+// its plan, the role question, the goals of «كلّفني بمهمة» and the interview request.
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { SUGGESTIONS } from "../agent/engine";
+import { ROLE_QUESTION, SUGGESTIONS, type Goal } from "../agent/engine";
+import { ROLES } from "../agent/roles";
+import { copyText, mailtoLink } from "../agent/tools";
 import type { Action } from "../agent/knowledge";
 import { QUICK_COMMANDS } from "../data/commands";
 import { coverMedia, workById } from "../data/projects";
 import type { Msg } from "../lib/conversation";
-import { useLang } from "../lib/i18n";
+import { DICTS, useLang } from "../lib/i18n";
+import { openBrief, startTour } from "../lib/sana";
+import { useVisitor } from "../lib/visitor";
 import { readStore, writeStore } from "../lib/storage";
+import { answerInterview, answerRole, chooseGoal, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
 import { canListen, listen } from "../lib/voice";
+import { Petal } from "./Petal";
 import { WorkImage } from "./WorkImage";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,7 +110,7 @@ export function AskLine({
         <label htmlFor={id} className="sr-only">
           {s.query.label}
         </label>
-        <input id={id} ref={ref} autoComplete="off" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} placeholder={prompts[n]} />
+        <input id={id} ref={ref} autoComplete="off" maxLength={6000} value={text} onChange={(e) => setText(e.target.value)} placeholder={prompts[n]} />
         {canListen() && (
           <button type="button" className={listening ? "sc-mic on" : "sc-mic"} onClick={toggleMic} aria-pressed={listening} aria-label={listening ? s.sana.micStop : s.sana.mic}>
             <MicIcon />
@@ -144,6 +151,10 @@ function SuggestMenu({ id, onPick, onClose }: { id: string; onPick: (q: string) 
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const questions = SUGGESTIONS[lang].filter((q) => !QUICK_COMMANDS[lang].includes(q)).slice(0, 5);
+  // Tasks: the three goals and the interview request; the general tour too once the tour button is the role's.
+  const g = s.sana.goals;
+  const { role } = useVisitor();
+  const tasks = [g.recruit, g.brief, g.fit, g.interview, ...(role ? [g.generalTour] : [])];
   const group = (title: string, items: string[], isFirst: boolean): ReactNode => (
     <div className="sm-group">
       <p className="sm-title">{title}</p>
@@ -173,6 +184,7 @@ function SuggestMenu({ id, onPick, onClose }: { id: string; onPick: (q: string) 
     >
       {group(s.sana.questions, questions, true)}
       {group(s.sana.shortcuts, QUICK_COMMANDS[lang], false)}
+      {group(s.sana.tasks, tasks, false)}
     </div>
   );
 }
@@ -220,6 +232,10 @@ export function Answer({
   if (m.from === "you") return null;
   if (m.kind === "command") return <p className={(m.ok ? "cmd ok" : "cmd") + old}>{m.ok ? `✓ ${m.label}` : m.label}</p>;
   if (m.kind === "form") return <MatchForm done={!!m.done} onMatch={(t) => onMatch(m.id, t)} />;
+  if (m.kind === "task") return <TaskView m={m} old={old} />;
+  if (m.kind === "role") return <RoleAsk m={m} old={old} />;
+  if (m.kind === "interview") return <InterviewView m={m} old={old} />;
+  if (m.kind === "goals") return <GoalsAsk m={m} old={old} />;
   const r = m.kind === "reply" ? m.reply : m.result;
   const actions = m.kind === "match" ? m.result.actions : m.reply.auto ? [] : m.reply.actions;
   const follow = m.kind === "reply" && last ? m.reply.followUps.slice(0, 2) : [];
@@ -236,6 +252,165 @@ export function Answer({
       {r.projectIds.length > 0 && <WorkLinks ids={r.projectIds} onOpen={(id) => onAction({ type: "open", projectId: id }, m.id)} onPeek={onPeek} />}
       {actions.length > 0 && <Dots items={actions.map((a, i) => ({ key: `a${i}`, label: label(a), cls: "gold", onClick: () => onAction(a, m.id) }))} />}
       {follow.length > 0 && <Dots items={follow.map((q) => ({ key: q, label: q, onClick: () => onAsk(q) }))} />}
+    </div>
+  );
+}
+
+/** A task: what Sana understood, the numbered plan with each step's state and result, «أوقفي المهمة» while it runs. */
+export function TaskView({ m, old = "" }: { m: Extract<Msg, { kind: "task" }>; old?: string }) {
+  const t = taskCopy(m.lang);
+  const b = DICTS[m.lang].brief;
+  const arrow = m.lang === "ar" ? "←" : "→";
+  return (
+    <div className={"sc-ans task" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{m.intro}</p>
+      <ol className="task-steps">
+        {m.steps.map((st, i) => (
+          <li key={i} className={st.state}>
+            <span className="ts-mark" aria-hidden="true">
+              {st.state === "run" ? <Petal state="thinking" size={20} /> : st.state === "ok" ? "✓" : st.state === "fail" ? "✕" : "◌"}
+            </span>
+            <span>
+              {st.label}
+              {st.note && <span className="ts-note"> {arrow} {st.note}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {m.status === "running" && (
+        <p className="sc-links">
+          <button type="button" className="tl gold" onClick={stopTask}>
+            {t.stop}
+          </button>
+        </p>
+      )}
+      {m.outro && <p className="txt">{m.outro}</p>}
+      {m.status === "done" && m.goal !== "fit_check" && (
+        <p className="sc-links">
+          <button type="button" className="tl gold" onClick={() => openBrief({ role: m.role, skills: m.skills })}>
+            {b.open}
+          </button>
+        </p>
+      )}
+      {m.status === "done" && m.goal === "fit_check" && (
+        <p className="sc-links">
+          {b.offer}{" "}
+          <button type="button" className="tl gold" onClick={() => openBrief({ role: m.role })}>
+            {b.offerYes}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** «لأي وظيفة أو مجال؟» with the roles as text choices (a role can also be typed in reply). */
+function RoleAsk({ m, old = "" }: { m: Extract<Msg, { kind: "role" }>; old?: string }) {
+  return (
+    <div className={"sc-ans" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{ROLE_QUESTION[m.lang]}</p>
+      {!m.done && <Dots items={ROLES.map((r) => ({ key: r.id, label: r.name[m.lang], onClick: () => answerRole(m.id, r.id) }))} />}
+    </div>
+  );
+}
+
+/** «كلّفني بمهمة»: the three goals as text choices; a pasted job description works from the writing line. */
+function GoalsAsk({ m, old = "" }: { m: Extract<Msg, { kind: "goals" }>; old?: string }) {
+  const g = DICTS[m.lang].sana.goals;
+  const choices: [Goal, string][] = [
+    ["recruit_for_role", g.recruit],
+    ["brief_for_manager", g.brief],
+    ["fit_check", g.fit],
+  ];
+  return (
+    <div className={"sc-ans" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{g.intro}</p>
+      {!m.done && (
+        <>
+          <Dots items={choices.map(([goal, label]) => ({ key: goal, label, cls: "gold", onClick: () => chooseGoal(m.id, goal, label) }))} />
+          <p className="sc-note">{g.paste}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** «اطلب مقابلة»: the three questions one after another (each may be skipped), then the draft to edit, open in
+ * the visitor's email or copy. The email address is shown as text too, since mailto does not work everywhere. */
+function InterviewView({ m, old = "" }: { m: Extract<Msg, { kind: "interview" }>; old?: string }) {
+  const t = interviewCopy(m.lang);
+  const field = INTERVIEW_FIELDS[m.step];
+  const [val, setVal] = useState(m.answers[field] ?? "");
+  const [subject, setSubject] = useState(m.draft?.subject ?? "");
+  const [body, setBody] = useState(m.draft?.body ?? "");
+  const [status, setStatus] = useState("");
+  useEffect(() => setVal(m.answers[INTERVIEW_FIELDS[m.step]] ?? ""), [m.step, m.answers]);
+  useEffect(() => {
+    if (!m.draft) return;
+    setSubject(m.draft.subject);
+    setBody(m.draft.body);
+  }, [m.draft]);
+  const id = `iv-${m.id}`;
+  const draft = m.draft ? { to: m.draft.to, subject, body } : null;
+  return (
+    <div className={"sc-ans interview" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{t.intro}</p>
+      {INTERVIEW_FIELDS.slice(0, m.step).map((f) => (
+        <p key={f} className="iv-done">
+          {t.q[f]} <span>— {m.answers[f] ?? t.skipped}</span>
+        </p>
+      ))}
+      {!draft && field && (
+        <form
+          className="sc-match iv-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            answerInterview(m.id, val);
+          }}
+        >
+          <label htmlFor={id}>{t.q[field]}</label>
+          <input id={id} value={val} maxLength={120} onChange={(e) => setVal(e.target.value)} autoComplete="off" autoFocus dir="auto" />
+          <p className="sc-links">
+            <button type="submit" className="tl gold">
+              {t.next}
+            </button>
+            <span aria-hidden="true"> · </span>
+            <button type="button" className="tl" onClick={() => answerInterview(m.id, null)}>
+              {t.skip}
+            </button>
+          </p>
+        </form>
+      )}
+      {draft && (
+        <div className="sc-match iv-draft">
+          <p className="txt">{t.ready}</p>
+          <label htmlFor={`${id}-s`}>{t.subject}</label>
+          <input id={`${id}-s`} value={subject} onChange={(e) => setSubject(e.target.value)} dir="auto" />
+          <label htmlFor={`${id}-b`}>{t.body}</label>
+          <textarea id={`${id}-b`} value={body} rows={9} onChange={(e) => setBody(e.target.value)} dir="auto" />
+          <p className="iv-to">
+            {t.to}: <span dir="ltr">{draft.to}</span>
+          </p>
+          <p className="sc-links">
+            <a className="tl gold" href={mailtoLink(draft)}>
+              {t.openMail}
+            </a>
+            <span aria-hidden="true"> · </span>
+            <button
+              type="button"
+              className="tl"
+              onClick={() => void copyText(`${t.subject}: ${subject}\n\n${body}`).then((ok) => setStatus(ok ? `✓ ${t.copied}` : t.copyFailed))}
+            >
+              {t.copy}
+            </button>
+          </p>
+          {status && (
+            <p className="status" role="status">
+              {status}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -353,5 +528,16 @@ function Linkified({ text }: { text: string }) {
         ),
       )}
     </>
+  );
+}
+
+/** «خذني في جولة» in gold; once the visitor has named a role, «جولة مخصصة لوظيفتك» (that role's works only). */
+export function TourButton() {
+  const { s } = useLang();
+  const { role } = useVisitor();
+  return (
+    <button type="button" className="sh-tour" onClick={() => startTour(role)}>
+      <Petal size={20} /> {role ? s.sana.tourMine : s.sana.tourBtn}
+    </button>
   );
 }
