@@ -316,8 +316,8 @@ export const SANA = {
   ],
   /** Her answer about herself: inspired by (never part of) the Crown Prince's directive; she understands dialect. */
   about: {
-    ar: "أنا سَنا، وكيل ملف رغد. اسمي «سَنا»، والسَّنا في لغتنا الضوء الساطع؛ يبدّد العتمة فيتبيّن به الطريق، وأنا ومضةٌ منه تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك.",
-    en: "I'm Sana, the agent of Raghd's portfolio. My name is Sana. In Arabic, sana is a bright light that clears the dark so the path can be seen, and I am a small flash of it that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description.",
+    ar: "أنا سَنا، وكيل ملف رغد. اسمي «سَنا»، والسَّنا في لغتنا الضوء الساطع؛ يبدّد العتمة فيتبيّن به الطريق، وأنا ومضةٌ منه تُريك ما تبحث عنه. وفكرتي مستلهمة من توجيه سمو ولي العهد، الذي أُعلن في 25 نوفمبر 2026، بأن يكون لكل مواطن ومقيم وزائر وكيلٌ ذكي خاص به. أفهم الفصحى واللهجة، وأستطيع أن أفتح لك الأعمال، وأحمّل السيرة، وأطابق ملف رغد مع وصف وظيفتك. كلّفني بمهمة، كأن تبحث عن متدربة لوظيفة أو تحتاج ملخصًا عنها، وسأنجزها أمامك.",
+    en: "I'm Sana, the agent of Raghd's portfolio. My name is Sana. In Arabic, sana is a bright light that clears the dark so the path can be seen, and I am a small flash of it that shows you what you're looking for. My idea is inspired by HRH the Crown Prince's directive, announced on 25 November 2026, that every citizen, resident and visitor should have their own AI agent. I understand Modern Standard Arabic and Saudi dialect as well as English, and I can open her work, download her CV, and match her profile with your job description. Give me a task, like finding an intern for a role or preparing a summary of her, and I'll do it in front of you.",
   },
 };
 

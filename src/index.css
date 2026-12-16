@@ -979,7 +979,7 @@ body.intro .bottom-nav {
   top: calc(100% + 6px);
   inset-inline: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); /* questions, shortcuts, tasks: three columns where they fit */
   gap: 4px 24px;
   padding: 14px 16px;
   border-radius: 14px;

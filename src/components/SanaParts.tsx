@@ -1,10 +1,10 @@
 // Pieces shared by Sana's place in the hero (SanaHero.tsx) and her floating conversation (SanaChat.tsx): the writing
 // line (underline only, mic, suggestions, send arrow), the suggestions menu, an answer written as text (works as
 // links with their picture on hover, actions as gold links, follow-ups), recruiter mode's text area, a task with
-// its plan, and the role question.
+// its plan, the role question, the goals of «كلّفني بمهمة» and the interview request.
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ROLE_QUESTION, SUGGESTIONS } from "../agent/engine";
+import { ROLE_QUESTION, SUGGESTIONS, type Goal } from "../agent/engine";
 import { ROLES } from "../agent/roles";
 import { copyText, mailtoLink } from "../agent/tools";
 import type { Action } from "../agent/knowledge";
@@ -15,7 +15,7 @@ import { DICTS, useLang } from "../lib/i18n";
 import { openBrief, startTour } from "../lib/sana";
 import { useVisitor } from "../lib/visitor";
 import { readStore, writeStore } from "../lib/storage";
-import { answerInterview, answerRole, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
+import { answerInterview, answerRole, chooseGoal, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
 import { canListen, listen } from "../lib/voice";
 import { Petal } from "./Petal";
 import { WorkImage } from "./WorkImage";
@@ -151,6 +151,10 @@ function SuggestMenu({ id, onPick, onClose }: { id: string; onPick: (q: string) 
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => first.current?.focus(), []);
   const questions = SUGGESTIONS[lang].filter((q) => !QUICK_COMMANDS[lang].includes(q)).slice(0, 5);
+  // Tasks: the three goals and the interview request; the general tour too once the tour button is the role's.
+  const g = s.sana.goals;
+  const { role } = useVisitor();
+  const tasks = [g.recruit, g.brief, g.fit, g.interview, ...(role ? [g.generalTour] : [])];
   const group = (title: string, items: string[], isFirst: boolean): ReactNode => (
     <div className="sm-group">
       <p className="sm-title">{title}</p>
@@ -180,6 +184,7 @@ function SuggestMenu({ id, onPick, onClose }: { id: string; onPick: (q: string) 
     >
       {group(s.sana.questions, questions, true)}
       {group(s.sana.shortcuts, QUICK_COMMANDS[lang], false)}
+      {group(s.sana.tasks, tasks, false)}
     </div>
   );
 }
@@ -230,6 +235,7 @@ export function Answer({
   if (m.kind === "task") return <TaskView m={m} old={old} />;
   if (m.kind === "role") return <RoleAsk m={m} old={old} />;
   if (m.kind === "interview") return <InterviewView m={m} old={old} />;
+  if (m.kind === "goals") return <GoalsAsk m={m} old={old} />;
   const r = m.kind === "reply" ? m.reply : m.result;
   const actions = m.kind === "match" ? m.result.actions : m.reply.auto ? [] : m.reply.actions;
   const follow = m.kind === "reply" && last ? m.reply.followUps.slice(0, 2) : [];
@@ -304,6 +310,27 @@ function RoleAsk({ m, old = "" }: { m: Extract<Msg, { kind: "role" }>; old?: str
     <div className={"sc-ans" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
       <p className="txt">{ROLE_QUESTION[m.lang]}</p>
       {!m.done && <Dots items={ROLES.map((r) => ({ key: r.id, label: r.name[m.lang], onClick: () => answerRole(m.id, r.id) }))} />}
+    </div>
+  );
+}
+
+/** «كلّفني بمهمة»: the three goals as text choices; a pasted job description works from the writing line. */
+function GoalsAsk({ m, old = "" }: { m: Extract<Msg, { kind: "goals" }>; old?: string }) {
+  const g = DICTS[m.lang].sana.goals;
+  const choices: [Goal, string][] = [
+    ["recruit_for_role", g.recruit],
+    ["brief_for_manager", g.brief],
+    ["fit_check", g.fit],
+  ];
+  return (
+    <div className={"sc-ans" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{g.intro}</p>
+      {!m.done && (
+        <>
+          <Dots items={choices.map(([goal, label]) => ({ key: goal, label, cls: "gold", onClick: () => chooseGoal(m.id, goal, label) }))} />
+          <p className="sc-note">{g.paste}</p>
+        </>
+      )}
     </div>
   );
 }

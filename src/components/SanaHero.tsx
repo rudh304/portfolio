@@ -54,8 +54,8 @@ export function SanaHero({ visible }: { visible: boolean }) {
 
       <p className="sh-do">
         <TourButton />
-        <button type="button" className="tl sh-match" onClick={c.startMatch}>
-          {s.sana.matchBtn}
+        <button type="button" className="tl sh-match" onClick={c.startTasks}>
+          {s.sana.taskBtn}
         </button>
       </p>
 

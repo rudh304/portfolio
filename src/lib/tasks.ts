@@ -12,7 +12,7 @@ import { detectRole, roleById, roleCase, type Role, type RoleId } from "../agent
 import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement, briefSlug, draftEmail, type BriefCtx } from "../agent/tools";
 import { answer, conv, push, patchMsg, type Msg, type TaskStep } from "./conversation";
 import { closeSana, openBrief, openSana, setTourStep } from "./sana";
-import { noteGoal } from "./visitor";
+import { noteGoal, visitor } from "./visitor";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -367,4 +367,18 @@ export function answerInterview(msgId: number, value: string | null) {
   const draft = draftEmail({ lang: m.lang, ...answers, role, link: `${location.origin}/#brief-${briefSlug(role)}` });
   patchMsg(msgId, { answers, step, role, draft });
   flicker("answering");
+}
+
+// ── «كلّفني بمهمة»: the goals as text choices ─────────────────────────────────────────────
+
+/** Opens the choices (the conversation's language is the site's). */
+export const offerGoals = (lang: Lang) => answer(() => push({ from: "sana", kind: "goals", lang }));
+
+/** A choice taken: a role the visitor named earlier is used; otherwise Sana asks for one. */
+export function chooseGoal(msgId: number, goal: Goal, label: string) {
+  const m = conv().msgs.find((x) => x.id === msgId);
+  if (!m || !("kind" in m) || m.kind !== "goals") return;
+  patchMsg(msgId, { done: true });
+  push({ from: "you", text: label });
+  startGoal({ goal, role: visitor().role, lang: m.lang });
 }

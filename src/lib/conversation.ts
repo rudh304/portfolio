@@ -16,7 +16,7 @@ import { useLang } from "./i18n";
 import { filterLabel, usePage } from "./page";
 import { closeSana, startTour } from "./sana";
 import { readStore, writeStore } from "./storage";
-import { answerRole, pendingRole, startGoal } from "./tasks";
+import { answerRole, offerGoals, pendingRole, startGoal } from "./tasks";
 import { visitor } from "./visitor";
 
 /** One step of a task: waiting, running, done or not possible, with a short result. */
@@ -42,6 +42,7 @@ export type MsgBody =
       skills?: string[]; // from a pasted job description, for the brief
     }
   | { from: "sana"; kind: "role"; goal: Goal; lang: Lang; skills?: string[]; done?: boolean }
+  | { from: "sana"; kind: "goals"; lang: Lang; done?: boolean }
   | {
       from: "sana";
       kind: "interview";
@@ -204,6 +205,7 @@ export function useConversation() {
   }
 
   const newChat = () => set({ msgs: [], fresh: null });
+  const startTasks = () => offerGoals(lang);
 
-  return { ...snap, submit, startMatch, runMatch, doAction, newChat, label };
+  return { ...snap, submit, startMatch, startTasks, runMatch, doAction, newChat, label };
 }

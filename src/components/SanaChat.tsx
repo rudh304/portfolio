@@ -159,8 +159,8 @@ export function SanaChat() {
 
         <p className="sh-do">
           <TourButton />
-          <button type="button" className="tl sh-match" onClick={c.startMatch}>
-            {s.sana.matchBtn}
+          <button type="button" className="tl sh-match" onClick={c.startTasks}>
+            {s.sana.taskBtn}
           </button>
           {msgs.length > 0 && (
             <button type="button" className="tl sh-match" onClick={c.newChat}>
