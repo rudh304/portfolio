@@ -37,7 +37,7 @@ export function SanaHero({ visible }: { visible: boolean }) {
   return (
     <div ref={ref} className={visible ? "sana-hero on" : "sana-hero"}>
       <p className="sh-line">
-        <Petal size={32} state={state} />
+        <Petal size={32} state={state} beacon />
         <span>
           {nameAt < 0 ? s.sana.line : (
             <>

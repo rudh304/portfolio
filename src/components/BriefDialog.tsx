@@ -2,7 +2,8 @@
 // <dialog>, in the site's identity (ink on screen, white when printed), in the site's current language. Under it,
 // as text links: «حمّل PDF» (the browser's print, one A4 page by @media print in index.css), «انسخ رابط الملف»
 // (a fixed link per role, raghdalmrshdi.com/#brief-<role>, that opens this brief at once, with no intro) and
-// «اطلب مقابلة». It also opens the site's deep links: #brief-<role> and #work-<id> (a work's viewer).
+// «اطلب مقابلة». It also opens the site's deep links: #brief-<role> and #work-<id> (a work's viewer). When a task
+// ends with the brief open, Sana's line of light crosses it (.flash in index.css).
 
 import { useEffect, useRef, useState } from "react";
 import { briefFromSlug, buildBrief, copyText } from "../agent/tools";
@@ -33,6 +34,25 @@ export function BriefDialog() {
     addEventListener("hashchange", go);
     return () => removeEventListener("hashchange", go);
   }, [openWork]);
+
+  // A task done (Sana's big flash): a line of light crosses the brief she has just opened.
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const on = (e: Event) => {
+      const page = ref.current?.open && ref.current.querySelector(".brief-page");
+      if ((e as CustomEvent).detail !== "big" || !page) return;
+      page.classList.remove("flash");
+      void page.getBoundingClientRect();
+      page.classList.add("flash");
+      clearTimeout(t);
+      t = setTimeout(() => page.classList.remove("flash"), 1400);
+    };
+    addEventListener("sana-flash", on);
+    return () => {
+      removeEventListener("sana-flash", on);
+      clearTimeout(t);
+    };
+  }, []);
 
   useEffect(() => {
     const d = ref.current;

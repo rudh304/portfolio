@@ -11,6 +11,7 @@ import { CASE_STUDIES, CATEGORIES, PROJECTS, STRENGTHS, type Category, type Lang
 import { detectRole, roleById, roleCase, type Role, type RoleId } from "../agent/roles";
 import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement, briefSlug, draftEmail, type BriefCtx } from "../agent/tools";
 import { answer, conv, push, patchMsg, type Msg, type TaskStep } from "./conversation";
+import { flash } from "./flash";
 import { closeSana, openBrief, openSana, setTourStep } from "./sana";
 import { noteGoal, visitor } from "./visitor";
 
@@ -260,10 +261,12 @@ async function runPlan(goal: Goal, lang: Lang, role: Role | null, extra: { skill
       }
       if (r.stopped) return;
       stepPatch(id, i, { state: out.ok ? "ok" : "fail", note: out.note });
+      if (out.ok) flash("small");
     }
     closeCaseStudy();
     patchMsg(id, { status: "done", endedAt: Date.now(), outro: plan.outro?.(ctx()) });
     flicker("answering");
+    flash("big");
   } finally {
     removeEventListener("wheel", onUser);
     removeEventListener("touchmove", onUser);
@@ -367,6 +370,7 @@ export function answerInterview(msgId: number, value: string | null) {
   const draft = draftEmail({ lang: m.lang, ...answers, role, link: `${location.origin}/#brief-${briefSlug(role)}` });
   patchMsg(msgId, { answers, step, role, draft });
   flicker("answering");
+  flash("beat");
 }
 
 // ── «كلّفني بمهمة»: the goals as text choices ─────────────────────────────────────────────

@@ -788,6 +788,77 @@ body.intro .bottom-nav {
     filter: brightness(1.4);
   }
 }
+/* Sana's flash (src/lib/flash.ts): the heart swells, the halo glows, a thin ray shines out and fades. Transform and
+   opacity only, on wrappers of their own so they never fight the calm / thinking animations. */
+.petal .pt-fx-halo {
+  opacity: 0.45;
+}
+.petal .pt-fx-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.petal .pt-ray {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.petal.fl .pt-fx-heart {
+  animation: fl-heart var(--fl-d, 0.45s) ease-out;
+}
+.petal.fl .pt-fx-halo {
+  animation: fl-halo var(--fl-d, 0.45s) ease-out;
+}
+.petal.fl .pt-ray {
+  animation: fl-ray var(--fl-d, 0.45s) ease-out;
+}
+.petal.fl-first {
+  --fl-d: 0.7s;
+  --fl-s: 1.9;
+}
+.petal.fl-small {
+  --fl-d: 0.3s;
+  --fl-s: 1.3;
+}
+.petal.fl-small .pt-ray {
+  animation: none;
+}
+.petal.fl-big {
+  --fl-d: 0.7s;
+  --fl-s: 1.8;
+}
+@keyframes fl-heart {
+  35% {
+    transform: scale(var(--fl-s, 1.6));
+  }
+}
+@keyframes fl-halo {
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes fl-ray {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+/* Reduced motion: no movement, the heart only brightens for a moment. */
+@media (prefers-reduced-motion: reduce) {
+  .petal.fl .pt-heart {
+    fill: #f7d98c;
+  }
+}
 /* Answering: one line of light crosses the message box, in reading direction. */
 .flash {
   position: relative;
@@ -802,7 +873,7 @@ body.intro .bottom-nav {
   background: linear-gradient(90deg, transparent, #00b3a440, #e2b04a30, transparent);
   opacity: 0;
   pointer-events: none;
-  animation: sweep-rtl 0.9s ease-out;
+  animation: sweep-rtl 0.9s 0.25s ease-out; /* after the petal's flash */
 }
 [dir="ltr"] .flash::after,
 .flash[dir="ltr"]::after {

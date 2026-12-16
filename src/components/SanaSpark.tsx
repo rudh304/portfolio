@@ -308,7 +308,7 @@ export function SanaSpark() {
         aria-expanded={open}
         tabIndex={shown ? 0 : -1}
       >
-        <Petal state={state} size={24} />
+        <Petal state={state} size={24} beacon />
       </button>
       {say && shown && !open && (
         <div

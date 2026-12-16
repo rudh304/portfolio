@@ -12,6 +12,7 @@ import type { Command } from "../data/commands";
 import { CV_HREF } from "../data/profile";
 import { copyText, download, useAgentActions } from "./agentActions";
 import { looksLikeCommand, parseCommand } from "./commands";
+import { flash } from "./flash";
 import { useLang } from "./i18n";
 import { filterLabel, usePage } from "./page";
 import { closeSana, startTour } from "./sana";
@@ -102,10 +103,11 @@ export function resyncConversation() {
   if (readStore("session", CHAT_KEY) === null && state.msgs.length) set({ msgs: [] });
 }
 
-/** Sana thinks 300–600 ms (her petal flickers), then answers with a flash. */
+/** Sana thinks 300–600 ms (her petal flickers), then answers with a flash: her petals, then a line across the text. */
 export function answer(fn: () => number) {
   const go = () => {
     dispatchEvent(new CustomEvent("sana-state", { detail: "answering" }));
+    flash("beat");
     const id = fn();
     set({ thinking: false, fresh: id });
   };
