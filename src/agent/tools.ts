@@ -3,6 +3,7 @@
 // (bindPage) so a task can run outside React. Every tool is safe to call when there is no page (tests, scripts).
 
 import { workById } from "../data/projects";
+import { barBottom, docTop, scrollToY } from "../lib/scroller";
 import { BEYOND, CASE_STUDIES, CONTACT, CV_HREF, PROFILE, PROJECTS, STRENGTHS, type Lang } from "./knowledge";
 import { provenSkill, roleById, roleCase, roleSkills, ROLES, type Proven, type RoleId } from "./roles";
 
@@ -69,13 +70,13 @@ export function inView(el: Element | null): boolean {
 }
 
 
-/** Scrolls so an element sits just under the top bar (the works list rather than its section's title). */
+/** Scrolls so an element sits just under the top bar (the works list rather than its section's title), through the
+ * page's own scrolling (src/lib/scroller.ts): the works stay the active section on the way. */
 export function scrollToElement(selector: string) {
   if (typeof document === "undefined") return;
-  const el = document.querySelector(selector);
+  const el = document.querySelector<HTMLElement>(selector);
   if (!el) return;
-  const top = el.getBoundingClientRect().top + scrollY - 96;
-  window.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  scrollToY(() => docTop(el) - barBottom() - 24, el.closest<HTMLElement>("[data-s]")?.dataset.s ?? null);
 }
 
 // ── buildBrief: the candidate brief (one A4 page), from knowledge.ts only ─────────────────────

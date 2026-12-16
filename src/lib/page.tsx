@@ -4,6 +4,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CATEGORIES, SKILLS, type Category } from "../agent/knowledge";
 import { bindPage } from "../agent/tools";
+import { pinScene, type Scene } from "./scene";
+import { barBottom, docTop, scrollToY } from "./scroller";
 import { noteOpened } from "./visitor";
 import type { Work } from "../data/projects";
 
@@ -19,17 +21,85 @@ export function filterLabel(f: string, fields: Record<Category, string>, lang: "
   return (lang === "ar" && s?.ar) || s?.name || f;
 }
 
+/** The page's sections, in order (the hero first). */
+export const SECTION_IDS = ["hero", "gold", "data", "work", "skills", "certs", "contact"] as const;
+const isSection = (id: string): id is (typeof SECTION_IDS)[number] => (SECTION_IDS as readonly string[]).includes(id);
+
+/** Space between the top bar and a section's title once the page has gone there. */
+export const TITLE_GAP = 12;
+
+
+/** What a section's title is, for going there: its code label above the heading (or the heading, or itself). */
+export const sectionTitle = (el: HTMLElement) => el.querySelector<HTMLElement>(".k") ?? el.querySelector<HTMLElement>("h2") ?? el;
+
+/** Where the page goes for a section: its title just under the top bar (the hero: the very top). */
+export function sectionY(id: string): number {
+  const el = document.getElementById(id);
+  if (!el || id === "hero") return 0;
+  return docTop(sectionTitle(el)) - barBottom() - TITLE_GAP;
+}
+
 /**
- * Scrolls to a section at once (the same frame as the tap), under the top bar, then focuses it for keyboard and
- * screen-reader users. Used by both bars and by Sana; the URL hash follows without a jump.
+ * Goes to a section at once (scrolling starts on the next frame), with its title just under the top bar, then
+ * focuses it for keyboard and screen-reader users. Used by both bars, by Sana and by the browser's back button. The
+ * section stays the active one all the way there. The address follows: a new history entry for a tap on the bars
+ * (`push`), so Back returns to where the visitor was; otherwise it is only replaced.
  */
-export function goToSection(sectionId: string) {
+export function goToSection(sectionId: string, how: { push?: boolean; history?: boolean } = {}) {
   const el = document.getElementById(sectionId);
   if (!el) return;
-  const top = sectionId === "hero" ? 0 : el.getBoundingClientRect().top + scrollY - 72;
-  scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  if (isSection(sectionId)) pinScene(sectionId);
+  scrollToY(() => sectionY(sectionId), sectionId);
   el.focus({ preventScroll: true });
-  history.replaceState(null, "", `#${sectionId}`);
+  if (how.history === false) return;
+  const url = sectionId === "hero" ? location.pathname + location.search : `#${sectionId}`;
+  if (how.push && location.hash !== `#${sectionId}`) history.pushState(null, "", url);
+  else history.replaceState(null, "", url);
+}
+
+/** Back and forward between sections; and a link opened at a section or a work (#work, #work-taif-rose) arrives
+ * there once the fonts and pictures above it have settled, without a jump (dialogs open in BriefDialog.tsx). */
+function useHistoryNav() {
+  useEffect(() => {
+    const onPop = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      if (!h || isSection(h)) goToSection(h || "hero", { history: false });
+    };
+    addEventListener("popstate", onPop);
+
+    const h = decodeURIComponent(location.hash.slice(1));
+    const work = h.startsWith("work-") ? document.querySelector<HTMLElement>(`[data-work="${CSS.escape(h.slice(5))}"]`) : null;
+    if (!(isSection(h) && h !== "hero") && !work) return () => removeEventListener("popstate", onPop);
+    history.scrollRestoration = "manual";
+    const y = () => (work ? docTop(work) - barBottom() - TITLE_GAP : sectionY(h));
+    const scene = (work ? "work" : h) as Scene;
+    let live = true;
+    const align = () => live && scrollToY(y, scene, true);
+    const stop = () => (live = false);
+    const opts = { passive: true, once: true } as const;
+    addEventListener("wheel", stop, opts);
+    addEventListener("touchstart", stop, opts);
+    addEventListener("keydown", stop, { once: true });
+    align();
+    // Again once the fonts and pictures are in, and while the page above it keeps settling (up to 2.5 s).
+    const ro = new ResizeObserver(align);
+    const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise((r) => addEventListener("load", r, { once: true }));
+    void Promise.all([document.fonts?.ready, loaded]).then(() => {
+      align();
+      const main = document.getElementById("main");
+      if (main && live) ro.observe(main);
+    });
+    const t = setTimeout(() => {
+      ro.disconnect();
+      live = false;
+    }, 2500);
+    return () => {
+      removeEventListener("popstate", onPop);
+      ro.disconnect();
+      clearTimeout(t);
+      live = false;
+    };
+  }, []);
 }
 
 export type ViewerTab = "render" | "source" | "data" | "case";
@@ -61,6 +131,7 @@ export function PageProvider({ children }: { children: ReactNode }) {
   const openCase = useCallback((id: string) => setCaseStudy(id), []);
   const closeCase = useCallback(() => setCaseStudy(null), []);
   const scrollTo = useCallback((sectionId: string) => goToSection(sectionId), []);
+  useHistoryNav();
 
   // Sana's tools (src/agent/tools.ts) act through the same state while she carries out a task.
   useEffect(() => {

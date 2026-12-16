@@ -3,8 +3,8 @@
 // 44×44 target at least) with its name in 13 px: under it when the fan opens downward (above it when upward; a long
 // name may run past its 44 px target, never into another), beside it on the outer side when the fan opens sideways.
 // No two targets meet. The fan never leaves the screen: if it would, it slides inward as a whole.
-//   flow  (her place in the hero): drawn under her petal; the page makes room below her line (`room`), so the fan
-//         covers no text
+//   flow  (her place in the hero): drawn under her petal, and below her whole line when it wraps; the page makes
+//         room below her line (`room`), so the fan covers no text
 //   fixed (her floating spark): drawn around the spark, on the first side with room (away from the conversation,
 //         then above, then below)
 // Esc, a click outside, the petal again, or choosing a petal closes it. With reduced motion the petals just appear.
@@ -91,6 +91,12 @@ export function PetalFan({
         const minT = Math.min(...boxes.map((b) => o.y + b.top));
         const maxB = Math.max(...boxes.map((b) => o.y + b.top + b.h));
         dy = minT < 72 ? 72 - minT : maxB > innerHeight - EDGE ? innerHeight - EDGE - maxB : 0;
+      }
+      // Flow: the petals settle below her whole line (it may wrap beside her petal), into the room made for them.
+      if (mode === "flow" && room?.current) {
+        const line = room.current.getBoundingClientRect().top;
+        const minT = Math.min(...boxes.map((b) => o.y + b.top));
+        dy = Math.max(0, line + 2 - minT);
       }
       return { dx, dy };
     };

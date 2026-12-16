@@ -1043,6 +1043,47 @@ body.intro .bottom-nav {
 .links-nav a.on {
   color: var(--gold);
 }
+/* Computers: the progress among the sections, under the bar. */
+.tb-progress {
+  display: none;
+}
+@media (min-width: 761px) {
+  .tb-progress {
+    display: block;
+    position: relative;
+    height: 2px;
+    margin-inline: clamp(16px, 4vw, 48px);
+    background: #ffffff1f;
+  }
+  .tb-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--teal);
+    transform: scaleX(var(--nav-p, 0));
+    transform-origin: left;
+  }
+  [dir="rtl"] .tb-fill {
+    transform-origin: right;
+  }
+  .tb-progress i {
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-inline-start: -2.5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: #7d858f;
+    transition:
+      transform 0.25s,
+      background 0.25s;
+  }
+  .tb-progress i.on {
+    transform: scale(1.6);
+    background: var(--teal);
+    box-shadow: 0 0 6px #00b3a4;
+  }
+}
 .lang-btn {
   display: inline-flex;
   align-items: center;
@@ -2594,7 +2635,7 @@ section[tabindex="-1"]:focus {
   }
 }
 
-/* ── Bottom strip on phones (src/components/BottomNav.tsx) ── */
+/* ── Bottom strip on phones (src/components/BottomNav.tsx): a line of data, seven dots ── */
 .bottom-nav {
   display: none;
 }
@@ -2605,54 +2646,115 @@ section[tabindex="-1"]:focus {
     inset-inline: 0;
     bottom: 0;
     z-index: 30;
+    height: 56px;
     border-top: 1px solid var(--line);
     background: #0e1116e6;
     backdrop-filter: blur(8px);
   }
-  .bottom-nav ol {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-    gap: 2px;
-    height: 56px;
+  /* The line runs from the reading start to just before Sana's spark, which rests at its end. */
+  .bn-line {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 24px;
+    inset-inline-end: 76px;
+    touch-action: none; /* a finger slides along it (the scrubber) instead of scrolling the page */
+  }
+  .bn-track,
+  .bn-fill {
+    position: absolute;
+    inset-inline: 0;
+    top: 25px;
+    height: 2px;
+    border-radius: 1px;
+  }
+  .bn-track {
+    background: #ffffff26;
+  }
+  /* The progress: teal from the first dot to the current one, following the scroll. */
+  .bn-fill {
+    background: var(--teal);
+    box-shadow: 0 0 6px #00b3a480;
+    transform: scaleX(var(--nav-p, 0));
+    transform-origin: left;
+  }
+  [dir="rtl"] .bn-fill {
+    transform-origin: right;
+  }
+  .bn-line ol {
     margin: 0;
-    padding: 0 6px 6px;
-    padding-inline-end: 58px; /* Sana's button (SanaFab) */
+    padding: 0;
     list-style: none;
   }
-  .bottom-nav li {
-    flex: 1;
-    min-width: 0;
+  .bn-line li {
+    position: absolute;
+    top: 26px;
+    width: 0;
+    height: 0;
   }
-  .bottom-nav a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+  /* Each dot's target: invisible, 44×44. */
+  .bn-line a {
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .bottom-nav .col {
-    display: block;
-    width: 12px;
-    border-radius: 3px 3px 0 0;
-    background: #ffffff33;
-    transition: background 0.3s;
+  .bn-dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px;
+    border-radius: 50%;
+    background: #7d858f;
+    transition:
+      transform 0.25s,
+      background 0.25s;
   }
-  .bottom-nav .lbl {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: center;
-    font-size: 10px;
-    line-height: 1.2;
-    color: var(--mut);
-  }
-  .bottom-nav a.on .col {
+  .bn-line a.on .bn-dot {
+    transform: scale(1.667); /* 10 px */
     background: var(--teal);
+    box-shadow: 0 0 6px 1px #00b3a4b3;
   }
-  .bottom-nav a.on .lbl {
+  .bn-name {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 10.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--mut);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .bn-line a.on .bn-name {
+    opacity: 1;
     color: var(--teal);
+  }
+  /* The first time in a session: every name, for 2 s. */
+  .bottom-nav.names .bn-name {
+    opacity: 1;
+  }
+  /* While a finger slides along the line: the name of the dot under it, above it. */
+  .bn-scrub {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .bottom-nav:has(.bn-scrub) .bn-name {
+    opacity: 0;
   }
   /* Keep the end of the page clear of the strip. */
   body {

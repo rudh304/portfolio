@@ -18,7 +18,7 @@ export const ar = {
     short: { gold: "الذهبية", certs: "الشهادات" },
     home: "الواجهة",
     primary: "التنقل الرئيسي",
-    sectionMap: "خريطة الأقسام",
+    sections: "أقسام الصفحة",
     lang: "EN",
     langLabel: "Switch to English",
     skipToContent: "تخطَّ إلى المحتوى",

@@ -19,7 +19,7 @@ export const en: Dict = {
     short: { gold: "Golden", certs: "Certs" },
     home: "Home",
     primary: "Main navigation",
-    sectionMap: "Section map",
+    sections: "Page sections",
     lang: "ع",
     langLabel: "التبديل إلى العربية",
     skipToContent: "Skip to content",
