@@ -572,10 +572,22 @@ export const ar = {
     code: "contact.send()",
     title: "لديك فكرة أو بيانات تنتظر من يفهمها؟ لنتحدث.",
     coop: "أبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر.",
-    // The button that used to be in the hero; it writes to her.
+    // The contact links as a block of code (Contact.tsx); its first line, a comment, writes to her.
     cta: "لنصنع شيئًا معًا",
-    email: "البريد",
-    cv: "السيرة الذاتية",
+    cvFile: "السيرة.pdf",
+    open: "افتح",
+    download: "تنزيل",
+    copy: "نسخ",
+    copied: "نُسخ ✓",
+    copyFailed: "تعذّر النسخ",
+    aria: {
+      cta: "اكتب لرغد: لنصنع شيئًا معًا",
+      email: "راسل رغد عبر البريد",
+      copy: "انسخ بريد رغد",
+      linkedin: "افتح حساب رغد في LinkedIn",
+      x: "افتح حساب رغد في X",
+      cv: "نزّل السيرة الذاتية لرغد بصيغة PDF",
+    },
   },
   footer: {
     // In her own voice; the gold part ends the sentence.
