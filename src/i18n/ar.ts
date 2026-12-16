@@ -53,6 +53,17 @@ export const ar = {
     // Inspired by, never part of: Sana belongs to no initiative or body.
     inspired: "قبل أن أكون ومضة، كنتُ فكرةً أشعلها توجيه سمو ولي العهد في 25 نوفمبر 2026: لكل مواطن ومقيم وزائر وكيلٌ ذكي.",
     ask: "اسألني… ▍",
+    // Her menu of petals (src/components/PetalFan.tsx): her petal opens it; the hint shows until it is first opened.
+    menu: {
+      label: "قائمة سَنا",
+      hint: "اضغط سَنا",
+      hintTouch: "المس سَنا",
+      tour: "جولة",
+      tourMine: "جولة مخصصة",
+      task: "مهمة",
+      sugg: "اقتراحات",
+      suggAria: "اقتراحات: أسئلة واختصارات ومهام",
+    },
     // The writing line's own words, before the examples take turns.
     askOrTask: "اسألني، أو كلّفني بمهمة…",
     // Sana's place in the hero: the example question changes every 4 s.

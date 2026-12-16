@@ -19,6 +19,7 @@ import { readStore, writeStore } from "../lib/storage";
 import { answerInterview, answerRole, chooseGoal, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
 import { flashEl } from "../lib/flash";
 import { canListen, listen } from "../lib/voice";
+import type { FanItem } from "./PetalFan";
 import { Petal } from "./Petal";
 import { WorkImage } from "./WorkImage";
 
@@ -41,31 +42,34 @@ export function Dots({ items }: { items: { key: string; label: string; onClick: 
   );
 }
 
-/** The writing line: an underline only, the mic (where the browser has it), the suggestions, the send arrow. */
+/** The writing line: an underline only, the mic (where the browser has it, while the line is in use), Sana's small
+ * petal to send. The suggestions open under it from her menu of petals («اقتراحات»), which owns `menu`. */
 export function AskLine({
   id,
   big = false,
   prompts,
   onSubmit,
   inputRef,
+  menu,
+  onMenuClose,
 }: {
   id: string;
   big?: boolean;
   prompts: string[]; // the placeholder; with several, it changes every 4 s
   onSubmit: (text: string) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  menu: boolean;
+  onMenuClose: (refocus: boolean) => void;
 }) {
   const { s, lang } = useLang();
   const [text, setText] = useState("");
   const [n, setN] = useState(0);
   const [listening, setListening] = useState(false);
   const [micNote, setMicNote] = useState(false);
-  const [menu, setMenu] = useState(false);
   const stopMic = useRef<() => void>(() => {});
   const ownRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? ownRef;
   const wrap = useRef<HTMLDivElement>(null);
-  const menuBtn = useRef<HTMLButtonElement>(null);
   const sendBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -75,18 +79,18 @@ export function AskLine({
   }, [prompts.length]);
   useEffect(() => () => stopMic.current(), []);
 
-  // The menu closes on Esc (focus back to its button) or a click outside it.
+  // The suggestions close on Esc (focus back to her petal) or a click outside them.
   useEffect(() => {
     if (!menu) return;
-    const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && setMenu(false);
+    const away = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && onMenuClose(false);
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
-  }, [menu]);
+  }, [menu, onMenuClose]);
 
   const send = (q: string) => {
     if (q.trim()) flashEl(sendBtn.current?.querySelector("svg"), "beat");
     stopMic.current();
-    setMenu(false);
+    if (menu) onMenuClose(false);
     setText("");
     onSubmit(q);
   };
@@ -127,17 +131,6 @@ export function AskLine({
             <MicIcon />
           </button>
         )}
-        <button
-          ref={menuBtn}
-          type="button"
-          className={menu ? "sc-sugg on" : "sc-sugg"}
-          onClick={() => setMenu((m) => !m)}
-          aria-expanded={menu}
-          aria-controls={`${id}-menu`}
-          aria-label={s.sana.suggest}
-        >
-          <SuggestIcon />
-        </button>
         <button ref={sendBtn} type="submit" className="sc-send" aria-label={s.sana.send}>
           <Petal size={18} />
         </button>
@@ -146,10 +139,7 @@ export function AskLine({
         <SuggestMenu
           id={`${id}-menu`}
           onPick={send}
-          onClose={() => {
-            setMenu(false);
-            menuBtn.current?.focus();
-          }}
+          onClose={() => onMenuClose(true)}
         />
       )}
     </div>
@@ -516,13 +506,6 @@ const MicIcon = () => (
   </svg>
 );
 
-/** Suggestions: three short lines with a small gold heart. */
-const SuggestIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-    <path d="M4 7h10M4 12h13M4 17h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="19.5" cy="5.5" r="2.2" fill="var(--gold)" />
-  </svg>
-);
 
 const LINK = /(https?:\/\/[^\s)]+|[\w.+-]+@[\w-]+\.[\w.]+[a-z])/gi;
 
@@ -542,13 +525,15 @@ function Linkified({ text }: { text: string }) {
   );
 }
 
-/** «خذني في جولة» in gold; once the visitor has named a role, «جولة مخصصة لوظيفتك» (that role's works only). */
-export function TourButton() {
+/** Her menu of petals (PetalFan.tsx): «جولة» (or «جولة مخصصة» once the visitor has named a role: that role's works
+ * only), «مهمة» (the goals of «كلّفني بمهمة») and «اقتراحات» (the questions and shortcuts under the writing line). */
+export function useSanaMenu(startTasks: () => void, openSuggestions: () => void): FanItem[] {
   const { s } = useLang();
   const { role } = useVisitor();
-  return (
-    <button type="button" className="sh-tour" onClick={() => startTour(role)}>
-      <Petal size={20} /> {role ? s.sana.tourMine : s.sana.tourBtn}
-    </button>
-  );
+  const m = s.sana.menu;
+  return [
+    { key: "tour", label: role ? m.tourMine : m.tour, aria: role ? s.sana.tourMine : s.sana.tourBtn, onPick: () => startTour(role) },
+    { key: "task", label: m.task, aria: s.sana.taskBtn, onPick: startTasks },
+    { key: "sugg", label: m.sugg, aria: m.suggAria, onPick: openSuggestions },
+  ];
 }
