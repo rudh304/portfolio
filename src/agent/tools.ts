@@ -169,3 +169,73 @@ export function buildBrief(ctx: BriefCtx, lang: Lang, today: Date = new Date()):
     footer: ar ? `أعدّته سَنا تلقائيًا من ملف رغد على ${SITE_HOST}` : `Prepared automatically by Sana from Raghd's portfolio at ${SITE_HOST}`,
   };
 }
+
+// ── draftEmail: the interview request Sana drafts; she never sends anything herself ────────────
+
+export interface EmailCtx {
+  lang: Lang;
+  name?: string;      // each of the three may be skipped
+  org?: string;
+  job?: string;       // typed, or the role's name when the role is known
+  role: RoleId | null;
+  link: string;       // the custom brief's link
+}
+
+export interface EmailDraft {
+  to: string;
+  subject: string;
+  body: string;
+}
+
+/** The message, in Modern Standard Arabic or English: greeting, who writes and from where, the opportunity, the
+ * match in one line, the brief's link, a request for a time. */
+export function draftEmail(c: EmailCtx): EmailDraft {
+  const ar = c.lang === "ar";
+  const name = c.name?.trim(), org = c.org?.trim(), job = c.job?.trim();
+  const role = roleById(c.role);
+  const skills = role ? roleSkills(role) : [];
+  const subject = ar
+    ? `فرصة تدريب تعاوني${job ? `: ${job}` : ""}${org ? ` – ${org}` : ""}`
+    : `Co-op opportunity${job ? `: ${job}` : ""}${org ? ` – ${org}` : ""}`;
+  const who = ar
+    ? name && org ? `أنا ${name} من ${org}.` : name ? `أنا ${name}.` : org ? `أتواصل معك من ${org}.` : ""
+    : name && org ? `I'm ${name} from ${org}.` : name ? `I'm ${name}.` : org ? `I'm writing from ${org}.` : "";
+  const top = skills.slice(0, 3).map((x) => x.name[c.lang]);
+  const match = role
+    ? ar
+      ? `وجدتُ في ملفك ${skills.length} من المهارات الأساسية لهذه الوظيفة، منها ${join(top, "ar")}.`
+      : `Your portfolio shows ${skills.length} of the core skills for this role, including ${join(top, "en")}.`
+    : ar
+      ? `لفت نظري في ملفك: ${join(STRENGTHS.map((x) => x.name.ar), "ar")}.`
+      : `What caught my eye in your portfolio: ${join(STRENGTHS.map((x) => x.name.en.toLowerCase()), "en")}.`;
+  const lines = ar
+    ? [
+        "مرحبًا رغد،",
+        "",
+        ...(who ? [who] : []),
+        job ? `لدينا فرصة تدريب تعاوني بعنوان «${job}»، واطّلعتُ على ملفك في موقعك.` : "لدينا فرصة تدريب تعاوني، واطّلعتُ على ملفك في موقعك.",
+        match,
+        `ملفك المخصص لهذه الفرصة: ${c.link}`,
+        "هل يناسبك تحديد موعد لمقابلة قصيرة خلال الأيام القادمة؟",
+        "",
+        "مع التحية،",
+        ...(name ? [name] : []),
+      ]
+    : [
+        "Hello Raghd,",
+        "",
+        ...(who ? [who] : []),
+        job ? `We have a co-op opportunity, “${job}”, and I've looked at your portfolio.` : "We have a co-op opportunity, and I've looked at your portfolio.",
+        match,
+        `Your custom brief for this opportunity: ${c.link}`,
+        "Would you be available for a short interview in the coming days?",
+        "",
+        "Best regards,",
+        ...(name ? [name] : []),
+      ];
+  return { to: CONTACT.email, subject, body: lines.join("\n") };
+}
+
+/** A mailto: link with the subject and body encoded (line breaks as CRLF, spaces as %20, never "+"). */
+export const mailtoLink = (d: EmailDraft) =>
+  `mailto:${d.to}?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(d.body.replace(/\r?\n/g, "\r\n"))}`;

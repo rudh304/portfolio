@@ -144,7 +144,7 @@ export function BriefDialog() {
               className="tl"
               onClick={() => {
                 ref.current?.close();
-                startInterview(ctx.role, lang);
+                startInterview(ctx.role, lang, true);
               }}
             >
               {t.interview}

@@ -8,8 +8,8 @@
 
 import type { Goal, GoalHit } from "../agent/engine";
 import { CASE_STUDIES, CATEGORIES, PROJECTS, STRENGTHS, type Category, type Lang } from "../agent/knowledge";
-import { roleById, roleCase, type Role, type RoleId } from "../agent/roles";
-import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement, type BriefCtx } from "../agent/tools";
+import { detectRole, roleById, roleCase, type Role, type RoleId } from "../agent/roles";
+import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement, briefSlug, draftEmail, type BriefCtx } from "../agent/tools";
 import { answer, conv, push, patchMsg, type Msg, type TaskStep } from "./conversation";
 import { closeSana, openBrief, openSana, setTourStep } from "./sana";
 
@@ -273,6 +273,7 @@ async function runPlan(goal: Goal, lang: Lang, role: Role | null, extra: { skill
 
 /** A goal from the visitor: the role question first when the role is needed and unknown, then the task. */
 export function startGoal(hit: GoalHit) {
+  if (hit.goal === "interview_request") return startInterview(hit.role, hit.lang);
   const role = roleById(hit.role);
   if (!role && hit.goal !== "brief_for_manager") {
     answer(() => push({ from: "sana", kind: "role", goal: hit.goal, lang: hit.lang, skills: hit.skills }));
@@ -301,8 +302,64 @@ export function pendingRole(): Extract<Msg, { kind: "role" }> | null {
 export const exploreField = (field: Category, role: Role, lang: Lang) => void runPlan("explore_interest", lang, role, { field });
 
 
-/** «اطلب مقابلة»: Sana prepares the message in the conversation (section 4 of the interview flow). */
-export function startInterview(role: RoleId | null, lang: Lang) {
-  void role;
-  openSana({ q: lang === "ar" ? "أريد أن أطلب مقابلة معها" : "I'd like to interview her" });
+// ── «اطلب مقابلة»: three short questions, one after another (each may be skipped), then a draft ──────────
+
+export type InterviewField = "name" | "org" | "job";
+export const INTERVIEW_FIELDS: InterviewField[] = ["name", "org", "job"];
+
+const IV = {
+  ar: {
+    intro: "سأُعدّ لك رسالة طلب مقابلة. ثلاثة أسئلة قصيرة، ويمكنك تخطي أي منها:",
+    q: { name: "ما اسمك؟", org: "ما الجهة التي تمثّلها؟", job: "ما الوظيفة أو الفرصة؟" },
+    next: "التالي",
+    skip: "تخطَّ",
+    skipped: "تخطّيته",
+    ready: "جهّزتُ الرسالة؛ اضغط إرسال من بريدك.",
+    subject: "الموضوع",
+    body: "نص الرسالة",
+    to: "إلى",
+    openMail: "افتح في بريدي",
+    copy: "انسخ الرسالة",
+    copied: "نُسخت الرسالة",
+    copyFailed: "تعذّر النسخ؛ انسخ النص من الحقل أعلاه.",
+  },
+  en: {
+    intro: "I'll prepare an interview request for you. Three short questions; skip any of them:",
+    q: { name: "What's your name?", org: "Which organization are you with?", job: "What's the role or opportunity?" },
+    next: "Next",
+    skip: "Skip",
+    skipped: "skipped",
+    ready: "I've prepared the message; press send in your email.",
+    subject: "Subject",
+    body: "Message",
+    to: "To",
+    openMail: "Open in my email",
+    copy: "Copy the message",
+    copied: "Message copied",
+    copyFailed: "Couldn't copy; copy the text from the box above.",
+  },
+};
+export const interviewCopy = (lang: Lang) => IV[lang];
+
+/** Starts the interview request; the job is filled in already when the role is known. From the brief, the
+ * conversation opens to hold it. */
+export function startInterview(roleId: RoleId | null, lang: Lang, inChat = false) {
+  stopTask();
+  if (inChat) openSana();
+  const role = roleById(roleId);
+  answer(() => push({ from: "sana", kind: "interview", lang, role: role?.id ?? null, step: 0, answers: role ? { job: role.name[lang] } : {} }));
+}
+
+/** One answer (null = skipped). After the third, Sana writes the draft; she never sends it herself. */
+export function answerInterview(msgId: number, value: string | null) {
+  const m = conv().msgs.find((x) => x.id === msgId);
+  if (!m || !("kind" in m) || m.kind !== "interview" || m.draft) return;
+  const field = INTERVIEW_FIELDS[m.step];
+  const answers = { ...m.answers, [field]: value?.trim() || undefined };
+  const step = m.step + 1;
+  if (step < INTERVIEW_FIELDS.length) return patchMsg(msgId, { answers, step });
+  const role = m.role ?? detectRole(answers.job ?? "")?.id ?? null;
+  const draft = draftEmail({ lang: m.lang, ...answers, role, link: `${location.origin}/#brief-${briefSlug(role)}` });
+  patchMsg(msgId, { answers, step, role, draft });
+  flicker("answering");
 }

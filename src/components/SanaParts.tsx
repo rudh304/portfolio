@@ -6,6 +6,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ROLE_QUESTION, SUGGESTIONS } from "../agent/engine";
 import { ROLES } from "../agent/roles";
+import { copyText, mailtoLink } from "../agent/tools";
 import type { Action } from "../agent/knowledge";
 import { QUICK_COMMANDS } from "../data/commands";
 import { coverMedia, workById } from "../data/projects";
@@ -13,7 +14,7 @@ import type { Msg } from "../lib/conversation";
 import { DICTS, useLang } from "../lib/i18n";
 import { openBrief } from "../lib/sana";
 import { readStore, writeStore } from "../lib/storage";
-import { answerRole, stopTask, taskCopy } from "../lib/tasks";
+import { answerInterview, answerRole, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
 import { canListen, listen } from "../lib/voice";
 import { Petal } from "./Petal";
 import { WorkImage } from "./WorkImage";
@@ -227,6 +228,7 @@ export function Answer({
   if (m.kind === "form") return <MatchForm done={!!m.done} onMatch={(t) => onMatch(m.id, t)} />;
   if (m.kind === "task") return <TaskView m={m} old={old} />;
   if (m.kind === "role") return <RoleAsk m={m} old={old} />;
+  if (m.kind === "interview") return <InterviewView m={m} old={old} />;
   const r = m.kind === "reply" ? m.reply : m.result;
   const actions = m.kind === "match" ? m.result.actions : m.reply.auto ? [] : m.reply.actions;
   const follow = m.kind === "reply" && last ? m.reply.followUps.slice(0, 2) : [];
@@ -301,6 +303,86 @@ function RoleAsk({ m, old = "" }: { m: Extract<Msg, { kind: "role" }>; old?: str
     <div className={"sc-ans" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
       <p className="txt">{ROLE_QUESTION[m.lang]}</p>
       {!m.done && <Dots items={ROLES.map((r) => ({ key: r.id, label: r.name[m.lang], onClick: () => answerRole(m.id, r.id) }))} />}
+    </div>
+  );
+}
+
+/** «اطلب مقابلة»: the three questions one after another (each may be skipped), then the draft to edit, open in
+ * the visitor's email or copy. The email address is shown as text too, since mailto does not work everywhere. */
+function InterviewView({ m, old = "" }: { m: Extract<Msg, { kind: "interview" }>; old?: string }) {
+  const t = interviewCopy(m.lang);
+  const field = INTERVIEW_FIELDS[m.step];
+  const [val, setVal] = useState(m.answers[field] ?? "");
+  const [subject, setSubject] = useState(m.draft?.subject ?? "");
+  const [body, setBody] = useState(m.draft?.body ?? "");
+  const [status, setStatus] = useState("");
+  useEffect(() => setVal(m.answers[INTERVIEW_FIELDS[m.step]] ?? ""), [m.step, m.answers]);
+  useEffect(() => {
+    if (!m.draft) return;
+    setSubject(m.draft.subject);
+    setBody(m.draft.body);
+  }, [m.draft]);
+  const id = `iv-${m.id}`;
+  const draft = m.draft ? { to: m.draft.to, subject, body } : null;
+  return (
+    <div className={"sc-ans interview" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{t.intro}</p>
+      {INTERVIEW_FIELDS.slice(0, m.step).map((f) => (
+        <p key={f} className="iv-done">
+          {t.q[f]} <span>— {m.answers[f] ?? t.skipped}</span>
+        </p>
+      ))}
+      {!draft && field && (
+        <form
+          className="sc-match iv-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            answerInterview(m.id, val);
+          }}
+        >
+          <label htmlFor={id}>{t.q[field]}</label>
+          <input id={id} value={val} maxLength={120} onChange={(e) => setVal(e.target.value)} autoComplete="off" autoFocus dir="auto" />
+          <p className="sc-links">
+            <button type="submit" className="tl gold">
+              {t.next}
+            </button>
+            <span aria-hidden="true"> · </span>
+            <button type="button" className="tl" onClick={() => answerInterview(m.id, null)}>
+              {t.skip}
+            </button>
+          </p>
+        </form>
+      )}
+      {draft && (
+        <div className="sc-match iv-draft">
+          <p className="txt">{t.ready}</p>
+          <label htmlFor={`${id}-s`}>{t.subject}</label>
+          <input id={`${id}-s`} value={subject} onChange={(e) => setSubject(e.target.value)} dir="auto" />
+          <label htmlFor={`${id}-b`}>{t.body}</label>
+          <textarea id={`${id}-b`} value={body} rows={9} onChange={(e) => setBody(e.target.value)} dir="auto" />
+          <p className="iv-to">
+            {t.to}: <span dir="ltr">{draft.to}</span>
+          </p>
+          <p className="sc-links">
+            <a className="tl gold" href={mailtoLink(draft)}>
+              {t.openMail}
+            </a>
+            <span aria-hidden="true"> · </span>
+            <button
+              type="button"
+              className="tl"
+              onClick={() => void copyText(`${t.subject}: ${subject}\n\n${body}`).then((ok) => setStatus(ok ? `✓ ${t.copied}` : t.copyFailed))}
+            >
+              {t.copy}
+            </button>
+          </p>
+          {status && (
+            <p className="status" role="status">
+              {status}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 import { ask, detectGoal, matchJob, type AgentReply, type Goal, type JobMatch } from "../agent/engine";
 import type { Action, Lang } from "../agent/knowledge";
 import { detectRole, type RoleId } from "../agent/roles";
+import type { EmailDraft } from "../agent/tools";
 import type { Command } from "../data/commands";
 import { CV_HREF } from "../data/profile";
 import { copyText, download, useAgentActions } from "./agentActions";
@@ -39,7 +40,16 @@ export type MsgBody =
       outro?: string;
       skills?: string[]; // from a pasted job description, for the brief
     }
-  | { from: "sana"; kind: "role"; goal: Goal; lang: Lang; skills?: string[]; done?: boolean };
+  | { from: "sana"; kind: "role"; goal: Goal; lang: Lang; skills?: string[]; done?: boolean }
+  | {
+      from: "sana";
+      kind: "interview";
+      lang: Lang;
+      role: RoleId | null;
+      step: number; // how many of the three questions are answered
+      answers: { name?: string; org?: string; job?: string };
+      draft?: EmailDraft;
+    };
 export type Msg = { id: number } & MsgBody;
 
 const CHAT_KEY = "sana-chat";

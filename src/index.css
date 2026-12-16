@@ -2620,3 +2620,36 @@ section[tabindex="-1"]:focus {
     font-size: 8pt;
   }
 }
+
+/* «اطلب مقابلة» (SanaParts.tsx): the questions and the draft, underlines only like recruiter mode. */
+.iv-done {
+  color: var(--mut);
+  font-size: 14px;
+}
+.iv-done span {
+  color: #d9d4ca;
+}
+.sc-match input {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid #ffffff4d;
+  background: transparent;
+  color: var(--paper);
+  font: 15px var(--font-sans);
+  outline: none;
+}
+.sc-match input:focus {
+  border-bottom-color: var(--teal);
+}
+.iv-draft textarea {
+  max-height: none;
+}
+.iv-to {
+  color: var(--mut);
+  font-size: 13px;
+}
+.iv-to span {
+  color: var(--paper);
+}
