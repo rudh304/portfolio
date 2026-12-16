@@ -1,16 +1,20 @@
 // Pieces shared by Sana's place in the hero (SanaHero.tsx) and her floating conversation (SanaChat.tsx): the writing
 // line (underline only, mic, suggestions, send arrow), the suggestions menu, an answer written as text (works as
-// links with their picture on hover, actions as gold links, follow-ups), and recruiter mode's text area.
+// links with their picture on hover, actions as gold links, follow-ups), recruiter mode's text area, a task with
+// its plan, and the role question.
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { SUGGESTIONS } from "../agent/engine";
+import { ROLE_QUESTION, SUGGESTIONS } from "../agent/engine";
+import { ROLES } from "../agent/roles";
 import type { Action } from "../agent/knowledge";
 import { QUICK_COMMANDS } from "../data/commands";
 import { coverMedia, workById } from "../data/projects";
 import type { Msg } from "../lib/conversation";
 import { useLang } from "../lib/i18n";
 import { readStore, writeStore } from "../lib/storage";
+import { answerRole, stopTask, taskCopy } from "../lib/tasks";
 import { canListen, listen } from "../lib/voice";
+import { Petal } from "./Petal";
 import { WorkImage } from "./WorkImage";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -103,7 +107,7 @@ export function AskLine({
         <label htmlFor={id} className="sr-only">
           {s.query.label}
         </label>
-        <input id={id} ref={ref} autoComplete="off" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} placeholder={prompts[n]} />
+        <input id={id} ref={ref} autoComplete="off" maxLength={6000} value={text} onChange={(e) => setText(e.target.value)} placeholder={prompts[n]} />
         {canListen() && (
           <button type="button" className={listening ? "sc-mic on" : "sc-mic"} onClick={toggleMic} aria-pressed={listening} aria-label={listening ? s.sana.micStop : s.sana.mic}>
             <MicIcon />
@@ -220,6 +224,8 @@ export function Answer({
   if (m.from === "you") return null;
   if (m.kind === "command") return <p className={(m.ok ? "cmd ok" : "cmd") + old}>{m.ok ? `✓ ${m.label}` : m.label}</p>;
   if (m.kind === "form") return <MatchForm done={!!m.done} onMatch={(t) => onMatch(m.id, t)} />;
+  if (m.kind === "task") return <TaskView m={m} old={old} />;
+  if (m.kind === "role") return <RoleAsk m={m} old={old} />;
   const r = m.kind === "reply" ? m.reply : m.result;
   const actions = m.kind === "match" ? m.result.actions : m.reply.auto ? [] : m.reply.actions;
   const follow = m.kind === "reply" && last ? m.reply.followUps.slice(0, 2) : [];
@@ -236,6 +242,48 @@ export function Answer({
       {r.projectIds.length > 0 && <WorkLinks ids={r.projectIds} onOpen={(id) => onAction({ type: "open", projectId: id }, m.id)} onPeek={onPeek} />}
       {actions.length > 0 && <Dots items={actions.map((a, i) => ({ key: `a${i}`, label: label(a), cls: "gold", onClick: () => onAction(a, m.id) }))} />}
       {follow.length > 0 && <Dots items={follow.map((q) => ({ key: q, label: q, onClick: () => onAsk(q) }))} />}
+    </div>
+  );
+}
+
+/** A task: what Sana understood, the numbered plan with each step's state and result, «أوقفي المهمة» while it runs. */
+export function TaskView({ m, old = "" }: { m: Extract<Msg, { kind: "task" }>; old?: string }) {
+  const t = taskCopy(m.lang);
+  const arrow = m.lang === "ar" ? "←" : "→";
+  return (
+    <div className={"sc-ans task" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{m.intro}</p>
+      <ol className="task-steps">
+        {m.steps.map((st, i) => (
+          <li key={i} className={st.state}>
+            <span className="ts-mark" aria-hidden="true">
+              {st.state === "run" ? <Petal state="thinking" size={20} /> : st.state === "ok" ? "✓" : st.state === "fail" ? "✕" : "◌"}
+            </span>
+            <span>
+              {st.label}
+              {st.note && <span className="ts-note"> {arrow} {st.note}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {m.status === "running" && (
+        <p className="sc-links">
+          <button type="button" className="tl gold" onClick={stopTask}>
+            {t.stop}
+          </button>
+        </p>
+      )}
+      {m.outro && <p className="txt">{m.outro}</p>}
+    </div>
+  );
+}
+
+/** «لأي وظيفة أو مجال؟» with the roles as text choices (a role can also be typed in reply). */
+function RoleAsk({ m, old = "" }: { m: Extract<Msg, { kind: "role" }>; old?: string }) {
+  return (
+    <div className={"sc-ans" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
+      <p className="txt">{ROLE_QUESTION[m.lang]}</p>
+      {!m.done && <Dots items={ROLES.map((r) => ({ key: r.id, label: r.name[m.lang], onClick: () => answerRole(m.id, r.id) }))} />}
     </div>
   );
 }

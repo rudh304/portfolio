@@ -1,7 +1,9 @@
-// Page-level state shared by the works gallery, the viewer, the case-study dialog, and Sana (both entry points).
+// Page-level state shared by the works gallery, the viewer, the case-study dialog, and Sana (both entry points, and
+// her tasks through src/agent/tools.ts).
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CATEGORIES, SKILLS, type Category } from "../agent/knowledge";
+import { bindPage } from "../agent/tools";
 import type { Work } from "../data/projects";
 
 /** A filter is a category id (dashboards, web…) or a skill id (powerbi, bpmn…), same as the agent's filter action. */
@@ -55,6 +57,12 @@ export function PageProvider({ children }: { children: ReactNode }) {
   const openCase = useCallback((id: string) => setCaseStudy(id), []);
   const closeCase = useCallback(() => setCaseStudy(null), []);
   const scrollTo = useCallback((sectionId: string) => goToSection(sectionId), []);
+
+  // Sana's tools (src/agent/tools.ts) act through the same state while she carries out a task.
+  useEffect(() => {
+    bindPage({ setFilter, scrollTo, openWork, openCase, closeCase });
+    return () => bindPage(null);
+  }, [openWork, openCase, closeCase, scrollTo]);
 
   const value = useMemo(
     () => ({ filter, setFilter, viewing, openWork, closeWork, caseStudy, openCase, closeCase, scrollTo }),

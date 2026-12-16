@@ -96,7 +96,7 @@ export function SanaChat() {
   if (!open) return null;
 
   const { msgs } = c;
-  const sanaIds = msgs.filter((m) => m.from === "sana" && "kind" in m && (m.kind === "reply" || m.kind === "match")).map((m) => m.id);
+  const sanaIds = msgs.filter((m) => m.from === "sana" && "kind" in m && (m.kind === "reply" || m.kind === "match" || m.kind === "task")).map((m) => m.id);
   const keepFrom = sanaIds.length > 2 ? sanaIds[sanaIds.length - 2] : -1; // the last two answers stay in view
   const keepIdx = keepFrom < 0 ? 0 : Math.max(0, msgs.findIndex((m) => m.id === keepFrom) - 1);
   const last = sanaIds[sanaIds.length - 1];

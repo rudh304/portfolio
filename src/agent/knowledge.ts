@@ -359,3 +359,13 @@ export const PROFILE = {
     { ar: "تقديم فعالية تعريفية (10/2025): عرّفت طالبات كلية إدارة الأعمال بتخصص نظم المعلومات الإدارية", en: "Hosted an introductory event (10/2025) presenting the MIS major to College of Business students" },
   ],
 };
+
+/**
+ * Her three strengths in short (the same three as the «strengths» answer in engine.ts), each with the works that
+ * show it. Used by Sana's tasks and the candidate brief.
+ */
+export const STRENGTHS: { name: Bi; projectIds: string[] }[] = [
+  { name: { ar: "تحوّل البيانات إلى قرارات", en: "Turns data into decisions" }, projectIds: ["taif-rose", "ai-journey"] },
+  { name: { ar: "تبني ما تحلّله", en: "Builds what she analyzes" }, projectIds: ["bosla", "under-the-light"] },
+  { name: { ar: "تفكّر بمنطق الأنظمة", en: "Thinks in systems" }, projectIds: ["jarir-loyalty", "rasin-center"] },
+];

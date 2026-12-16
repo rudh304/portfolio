@@ -1254,6 +1254,74 @@ body.intro .bottom-nav {
   }
 }
 
+/* ── Sana's tasks (src/lib/tasks.ts): the plan as a numbered list of steps, each with its state ── */
+.task-steps {
+  display: grid;
+  gap: 4px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.task-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  counter-increment: step;
+}
+.task-steps li::before {
+  content: counter(step) ".";
+  flex: none;
+  min-width: 1.3em;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.ts-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 1.7em;
+  color: var(--mut);
+}
+.task-steps .ok .ts-mark {
+  color: var(--teal);
+}
+.task-steps .fail .ts-mark {
+  color: var(--rose);
+}
+.task-steps .wait {
+  color: var(--mut);
+}
+.ts-note {
+  color: #d9d4ca;
+}
+.task-steps .ok .ts-note {
+  color: var(--teal);
+}
+.task-steps .fail .ts-note {
+  color: #e9a3bd;
+}
+/* The task bar: the tour's caption bar, holding the plan. */
+.task-cap {
+  display: block;
+}
+.task-cap .sc-ans .txt {
+  font-size: 16px;
+}
+/* highlight(): a teal frame of light around an element for 2 s. */
+.sana-hl {
+  outline: 2px solid var(--teal);
+  outline-offset: 6px;
+  border-radius: 8px;
+  box-shadow: 0 0 28px -4px rgb(0 179 164 / 0.55);
+  transition:
+    outline-color 0.3s,
+    box-shadow 0.3s;
+}
+
 /* Text links: Sana never uses boxes or framed buttons. */
 .tl {
   display: inline;
