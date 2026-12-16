@@ -6,7 +6,9 @@
 //   • the scrubber on the phones' line: sliding to a dot and lifting the finger goes there
 //   • the active section at 30 scroll positions (including the middle of the long works and certificates sections)
 //   • touch targets: every dot and every petal of Sana's menu is at least 44×44
-//   • nothing overlaps: the open petals cover no text, the strip's names stay inside the strip
+//   • the petals are 28 px on phones and 32 px on computers
+//   • nothing overlaps: the open petals cover no text and stay 12 px inside the screen, the strip's names stay inside
+//     the strip
 //   • links opened directly: #work, #certs, #brief-data-analyst, #work-taif-rose
 //   • Back returns to the previous section
 // Prints each failure and the count of passed and failed cases; exits with 1 if any failed.
@@ -203,6 +205,8 @@ try {
       const petals = await page.$$eval(".pfan.open .pf-btn", (bs) => bs.map((b) => [b.getAttribute("aria-label"), b.getBoundingClientRect().width, b.getBoundingClientRect().height]));
       check(`${tag}: three petals open`, petals.length === 3, `${petals.length}`);
       for (const [label, bw, bh] of petals) check(`${tag}: petal «${label}» ≥ 44×44`, bw >= 44 && bh >= 44, `${bw.toFixed(1)}×${bh.toFixed(1)}`);
+      const sizes = await page.$$eval(".pfan.open .pf-icon", (es) => es.map((e) => +e.getAttribute("width")));
+      check(`${tag}: petals are ${phone ? 28 : 32} px`, sizes.every((x) => x === (phone ? 28 : 32)), sizes.join(","));
 
       // Nothing overlaps: the open petals (targets and names) and any text on the page; petals and each other.
       const hits = await page.evaluate(() => {
@@ -220,7 +224,10 @@ try {
         }
         const targets = [...document.querySelectorAll(".pfan.open .pf-btn")].map((e) => e.getBoundingClientRect());
         for (let i = 0; i < targets.length; i++) for (let j = i + 1; j < targets.length; j++) if (meet(targets[i], targets[j])) out.push(`petal ${i} × petal ${j}`);
-        for (const b of boxes) if (b.left < 0 || b.right > innerWidth) out.push("off screen");
+        for (const e of document.querySelectorAll(".pfan.open .pf-icon, .pfan.open .pf-label")) {
+          const b = e.getBoundingClientRect();
+          if (b.left < 12 || b.right > innerWidth - 12) out.push(`«${e.closest("button").getAttribute("aria-label")}» within 12 px of the edge`);
+        }
         return [...new Set(out)];
       });
       check(`${tag}: open petals cover no text`, hits.length === 0, hits.join(" | "));

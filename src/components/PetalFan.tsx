@@ -1,15 +1,17 @@
 // Sana's menu of petals: three gold-edged petals open out of her petal as a fan (at -50°, 0° and 50° around its
-// axis, 66 px out, so neighbours are 56 px apart), in 350 ms, and fold back the same way. Each is a real button (a
-// 44×44 target at least) with its name in 13 px: under it when the fan opens downward (above it when upward; a long
-// name may run past its 44 px target, never into another), beside it on the outer side when the fan opens sideways.
-// No two targets meet. The fan never leaves the screen: if it would, it slides inward as a whole.
+// axis, 66 px out, so neighbours are 56 px apart), in 350 ms, and fold back the same way; as they open, each flashes
+// in turn (60 ms apart). A petal is 28 px on phones and 32 px on computers: ink with a 1.5 px gold edge and a small
+// gold heart (4 px), filled with gold while focused or pressed. Each is a real button (a 44×44 target at least) with
+// its name in 14 px paper: under it when the fan opens downward (above it when upward; a long name may run past its
+// 44 px target, never into another), beside it on the outer side when the fan opens sideways. No two targets meet.
+// The fan stays at least 16 px inside the screen's edges: if it would come closer, it slides inward as a whole.
 //   flow  (her place in the hero): drawn under her petal, and below her whole line when it wraps; the page makes
 //         room below her line (`room`), so the fan covers no text
 //   fixed (her floating spark): drawn around the spark, on the first side with room (away from the conversation,
 //         then above, then below)
 // Esc, a click outside, the petal again, or choosing a petal closes it. With reduced motion the petals just appear.
 
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useLang } from "../lib/i18n";
 
 export type FanItem = { key: string; label: string; aria: string; onPick: () => void };
@@ -17,14 +19,15 @@ type Axis = "down" | "up" | "out";
 
 const R = 66;
 const ANGLES = [-50, 0, 50];
-const ICON = 22;
 const PAD = 6;
-const EDGE = 8;
+const EDGE = 16;
+/** A petal's size: 28 px on phones, 32 px on computers. */
+const iconSize = () => (matchMedia("(min-width: 761px)").matches ? 32 : 28);
 
 type Box = { left: number; top: number; w: number; h: number; side: "r" | "l" | "b" | "t"; px: number; py: number; vis: number };
 
 /** Where each petal goes (its icon's centre, relative to the origin) and which way its name reads. */
-function layout(axis: Axis, rtl: boolean, sizes: { w: number; h: number; lw: number }[]): Box[] {
+function layout(axis: Axis, rtl: boolean, sizes: { w: number; h: number; lw: number }[], ICON: number): Box[] {
   const start = rtl ? 1 : -1; // the first petal goes to the reading start (right in Arabic)
   const [ux, uy, vx, vy] =
     axis === "down" ? [0, 1, -start, 0] : axis === "up" ? [0, -1, -start, 0] : [rtl ? 1 : -1, 0, 0, 1];
@@ -62,6 +65,13 @@ export function PetalFan({
   const { dir } = useLang();
   const rtl = dir === "rtl";
   const ref = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState(iconSize);
+  useEffect(() => {
+    const mq = matchMedia("(min-width: 761px)");
+    const on = () => setSize(iconSize());
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   // Placing: measured with the petals in their final size (closed they are only hidden and scaled down).
   useLayoutEffect(() => {
@@ -72,14 +82,15 @@ export function PetalFan({
       return;
     }
     const btns = [...fan.querySelectorAll<HTMLButtonElement>(".pf-btn")];
+    const ICON = iconSize();
     const icon = t.querySelector("svg") ?? t;
     const ir = icon.getBoundingClientRect();
     const o = { x: ir.left + ir.width / 2, y: ir.top + ir.height / 2 };
     // Which way each name reads depends only on the axis; the sizes are measured in that arrangement.
     const measure = (axis: Axis) => {
-      const sides = layout(axis, rtl, btns.map(() => ({ w: 0, h: 0, lw: 0 })));
+      const sides = layout(axis, rtl, btns.map(() => ({ w: 0, h: 0, lw: 0 })), ICON);
       btns.forEach((b, i) => (b.className = `pf-btn pf-${sides[i].side}`));
-      return layout(axis, rtl, btns.map((b) => ({ w: b.offsetWidth, h: b.offsetHeight, lw: b.querySelector(".pf-label")!.scrollWidth })));
+      return layout(axis, rtl, btns.map((b) => ({ w: b.offsetWidth, h: b.offsetHeight, lw: b.querySelector(".pf-label")!.scrollWidth })), ICON);
     };
     // Slide inward as a whole if any petal would leave the screen (fixed: also clear of the top bar).
     const slide = (boxes: Box[]) => {
@@ -146,7 +157,7 @@ export function PetalFan({
       const line = r.getBoundingClientRect().top; // the bottom of her line
       r.style.height = `${Math.max(0, Math.ceil(lowest - line + 6))}px`;
     }
-  }, [open, rtl, mode, items.map((i) => i.label).join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, rtl, mode, size, items.map((i) => i.label).join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Esc closes (focus back on her petal); so does a press anywhere outside the fan and its petal.
   useEffect(() => {
@@ -171,11 +182,12 @@ export function PetalFan({
 
   return (
     <span ref={ref} id={id} className={`pfan ${mode}${open ? " open" : ""}`} role="group" aria-hidden={!open}>
-      {items.map((it) => (
+      {items.map((it, i) => (
         <button
           key={it.key}
           type="button"
           className="pf-btn"
+          style={{ ["--i" as string]: i }}
           aria-label={it.aria}
           tabIndex={open ? 0 : -1}
           onClick={() => {
@@ -183,8 +195,9 @@ export function PetalFan({
             it.onPick();
           }}
         >
-          <svg className="pf-icon" viewBox="-40 -40 80 80" width={ICON} height={ICON} aria-hidden="true" focusable="false">
-            <path d="M0,-34 C17,-20 19,6 0,28 C-19,6 -17,-20 0,-34Z" />
+          <svg className="pf-icon" viewBox="-40 -40 80 80" width={size} height={size} aria-hidden="true" focusable="false">
+            <path d="M0,-34 C17,-20 19,6 0,28 C-19,6 -17,-20 0,-34Z" vectorEffect="non-scaling-stroke" />
+            <circle className="pf-heart" cy="2" r={(2 * 80) / size} />
           </svg>
           <span className="pf-label" dir="auto">
             {it.label}
