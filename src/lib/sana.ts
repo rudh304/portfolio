@@ -3,6 +3,7 @@
 // with Ctrl/⌘ K the spark first moves to the middle of the screen. Also the tour (which step, or null).
 
 import { useSyncExternalStore } from "react";
+import type { BriefCtx } from "../agent/tools";
 
 /** What to do once the conversation opens: ask a question, or start recruiter mode. */
 export type Pending = { q?: string; match?: boolean };
@@ -64,3 +65,20 @@ export const setHeroInView = (hero: boolean) => {
   if (state.hero !== hero) set({ hero });
 };
 export const heroInView = () => state.hero;
+
+/** The candidate brief open in its dialog (src/components/BriefDialog.tsx), or null. */
+let brief: BriefCtx | null = null;
+const briefListeners = new Set<() => void>();
+export const useBrief = () =>
+  useSyncExternalStore(
+    (l) => (briefListeners.add(l), () => briefListeners.delete(l)),
+    () => brief,
+  );
+export function openBrief(ctx: BriefCtx) {
+  brief = ctx;
+  briefListeners.forEach((l) => l());
+}
+export function closeBrief() {
+  brief = null;
+  briefListeners.forEach((l) => l());
+}

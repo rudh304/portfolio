@@ -1,4 +1,5 @@
 import { BottomNav } from "./components/BottomNav";
+import { BriefDialog } from "./components/BriefDialog";
 import { CaseStudyDialog } from "./components/CaseStudy";
 import { Contact, Footer } from "./components/Contact";
 import { Credentials } from "./components/Credentials";
@@ -42,6 +43,7 @@ export default function App() {
       <Footer />
       <WorkModal />
       <CaseStudyDialog />
+      <BriefDialog />
       <SanaChat />
       <SanaSpark />
       <SanaTour />

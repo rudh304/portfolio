@@ -27,6 +27,7 @@ export const CONTACT = {
   email: "raghdalmrshdi1@outlook.sa",
   linkedin: "https://www.linkedin.com/in/raghd-n-almrshdi-a95a38389",
   x: "@rudhalmrshdi",
+  site: "https://raghdalmrshdi.com",
 };
 
 export type Category = "dashboards" | "web" | "ai" | "systems" | "security";

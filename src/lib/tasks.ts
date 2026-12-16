@@ -9,9 +9,9 @@
 import type { Goal, GoalHit } from "../agent/engine";
 import { CASE_STUDIES, CATEGORIES, PROJECTS, STRENGTHS, type Category, type Lang } from "../agent/knowledge";
 import { roleById, roleCase, type Role, type RoleId } from "../agent/roles";
-import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement } from "../agent/tools";
+import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement, type BriefCtx } from "../agent/tools";
 import { answer, conv, push, patchMsg, type Msg, type TaskStep } from "./conversation";
-import { closeSana, setTourStep } from "./sana";
+import { closeSana, openBrief, openSana, setTourStep } from "./sana";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -19,7 +19,7 @@ const beat = () => (reducedMotion() ? 0 : 700 + Math.random() * 200);
 
 const listOf = (items: string[], lang: Lang) => {
   if (items.length <= 1) return items.join("");
-  if (lang === "ar") return items.slice(0, -1).join("، ") + " و" + items[items.length - 1];
+  if (lang === "ar") return items.slice(0, -1).join("، ") + "، و" + items[items.length - 1];
   return items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
 };
 const workName = (id: string, lang: Lang) => PROJECTS.find((p) => p.id === id)?.name[lang] ?? id;
@@ -49,6 +49,9 @@ const COPY = {
     proof: "عرض الأعمال التي تثبتها",
     verdict: "خلاصة صادقة",
     verdictText: (n: number, works: string) => `تمتلك ${n} من المهارات الأساسية لهذه الوظيفة، وأقرب أعمالها إليها: ${works}.`,
+    buildBrief: "إعداد ملف مرشّحة مخصص لك",
+    buildSummary: "إعداد الملخص المهني",
+    ready: "جاهز، وهو مفتوح أمامك",
     failed: "تعذّر تنفيذ هذه الخطوة",
     stop: "أوقفي المهمة",
     stopped: "أوقفتُ المهمة. يمكنك أن تكلّفني بها من جديد متى شئت.",
@@ -72,6 +75,9 @@ const COPY = {
     proof: "Showing the work that proves them",
     verdict: "An honest summary",
     verdictText: (n: number, works: string) => `She has ${n} of the core skills for this role, and her closest work to it: ${works}.`,
+    buildBrief: "Preparing a custom candidate brief for you",
+    buildSummary: "Preparing the professional summary",
+    ready: "ready, and open in front of you",
     failed: "this step couldn't run",
     stop: "Stop the task",
     stopped: "I've stopped the task. You can give it to me again any time.",
@@ -118,6 +124,16 @@ const matchStep = (t: (typeof COPY)[Lang]): StepDef => ({
   run: (c) => ({ ok: true, note: t.found(matchSkills({ role: c.role?.id, skills: c.skills }).length) }),
 });
 
+/** The last step of a recruiting or brief task: the candidate brief, built and opened. */
+const briefStep = (label: string, t: (typeof COPY)[Lang], ctx: (c: Ctx) => BriefCtx): StepDef => ({
+  label,
+  run: (c) => {
+    closeCaseStudy();
+    openBrief(ctx(c));
+    return { ok: true, note: t.ready };
+  },
+});
+
 function planFor(goal: Goal, lang: Lang, role: Role | null, field?: Category): Plan {
   const t = COPY[lang];
   if (goal === "fit_check" && role) {
@@ -138,6 +154,7 @@ function planFor(goal: Goal, lang: Lang, role: Role | null, field?: Category): P
       steps: [
         { label: t.strengths, run: () => ({ ok: true, note: listOf(STRENGTHS.map((x) => x.name[lang]), lang) }) },
         { label: t.pick, run: (c) => (showWorks({ ...c, role: c.role ?? roleById("coop") }, works), { ok: true, note: listOf(works.map((id) => workName(id, lang)), lang) }) },
+        briefStep(role ? t.buildBrief : t.buildSummary, t, () => ({ role: role?.id ?? null })),
       ],
     };
   }
@@ -157,6 +174,7 @@ function planFor(goal: Goal, lang: Lang, role: Role | null, field?: Category): P
           return { ok: true, note: t.caseOpened(CASE_SHORT[id]?.[lang] ?? workName(id, lang)) };
         },
       },
+      briefStep(t.buildBrief, t, (c) => ({ role: role!.id, skills: c.skills })),
     ],
   };
 }
@@ -206,6 +224,7 @@ async function runPlan(goal: Goal, lang: Lang, role: Role | null, extra: { skill
     lang,
     intro: plan.intro,
     steps: plan.steps.map((st) => ({ label: st.label, state: "wait" })),
+    skills: extra.skills,
     status: "running",
   });
   const r: Running = { id, stopped: false, manual: false };
@@ -281,3 +300,9 @@ export function pendingRole(): Extract<Msg, { kind: "role" }> | null {
 /** Sana's own offer (after two works of one field): a brief focused on that field. */
 export const exploreField = (field: Category, role: Role, lang: Lang) => void runPlan("explore_interest", lang, role, { field });
 
+
+/** «اطلب مقابلة»: Sana prepares the message in the conversation (section 4 of the interview flow). */
+export function startInterview(role: RoleId | null, lang: Lang) {
+  void role;
+  openSana({ q: lang === "ar" ? "أريد أن أطلب مقابلة معها" : "I'd like to interview her" });
+}

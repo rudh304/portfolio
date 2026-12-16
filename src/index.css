@@ -2394,3 +2394,229 @@ section[tabindex="-1"]:focus {
     padding-bottom: 56px;
   }
 }
+
+/* ── The candidate brief (src/components/BriefDialog.tsx): one A4 page, ink on screen, white on paper ── */
+.brief-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.brief-dialog::backdrop {
+  background: var(--ink);
+}
+.brief-dialog[open] {
+  animation: fade-in 0.3s ease-out;
+}
+.brief-wrap {
+  position: relative;
+  width: min(210mm, 100% - 32px);
+  margin: 0 auto;
+  padding: 56px 0 40px;
+}
+.brief-x {
+  position: absolute;
+  top: 14px;
+  inset-inline-end: 0;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--mut);
+  font-size: 18px;
+  text-decoration: none;
+}
+.brief-page {
+  display: grid;
+  gap: 14px;
+  min-height: calc(min(210mm, 100vw - 32px) * 297 / 210);
+  padding: clamp(20px, 5vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ink2);
+  font-size: 14px;
+  line-height: 1.75;
+  align-content: start;
+}
+.brief-page p,
+.brief-page ul,
+.brief-page ol {
+  margin: 0;
+  list-style: disc;
+}
+.brief-page ul,
+.brief-page ol {
+  padding-inline-start: 1.2em;
+}
+.bp-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.bp-head h2 {
+  margin: 0;
+  font: 700 30px / 1.3 var(--font-display);
+}
+.bp-title {
+  color: var(--teal);
+  font-weight: 600;
+}
+.bp-date {
+  align-self: start;
+  color: var(--mut);
+  font-size: 13px;
+}
+.brief-page h3 {
+  margin: 0 0 2px;
+  color: var(--gold);
+  font: 600 12px / 1.6 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+.bp-skills {
+  font-weight: 500;
+}
+.brief-page ol {
+  list-style: decimal;
+}
+.bp-works li + li {
+  margin-top: 4px;
+}
+.brief-page a {
+  color: var(--teal);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.bp-works a {
+  font-size: 12px;
+  display: block;
+  width: fit-content;
+}
+.bp-contact {
+  text-align: start;
+}
+[dir="rtl"] .bp-contact {
+  text-align: end;
+}
+.bp-foot {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 12px;
+}
+.brief-actions {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 2;
+}
+.brief-status {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--teal);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .bp-head {
+    grid-template-columns: auto 1fr;
+  }
+  .bp-date {
+    grid-column: 1 / -1;
+  }
+  .bp-head h2 {
+    font-size: 26px;
+  }
+}
+
+/* «حمّل PDF»: only the brief, on one white A4 page. */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    overflow: visible !important;
+  }
+  body > :not(#root),
+  #root > :not(.brief-dialog) {
+    display: none !important;
+  }
+  .brief-dialog {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    background: #fff;
+    color: #111;
+  }
+  .brief-dialog::backdrop {
+    display: none;
+  }
+  .brief-wrap {
+    width: auto;
+    padding: 0;
+  }
+  .brief-x,
+  .brief-actions,
+  .brief-status {
+    display: none !important;
+  }
+  .brief-page {
+    width: 210mm;
+    height: 297mm;
+    min-height: 0;
+    overflow: hidden;
+    gap: 3.2mm;
+    padding: 14mm 15mm 12mm;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    color: #1d2128;
+    font-size: 10.4pt;
+    line-height: 1.6;
+  }
+  .bp-head {
+    padding-bottom: 3mm;
+    border-bottom-color: #d6d2ca;
+  }
+  .bp-head h2 {
+    color: #0e1116;
+    font-size: 22pt;
+  }
+  .bp-title {
+    color: #00897e;
+  }
+  .bp-date,
+  .bp-foot {
+    color: #5c636c;
+  }
+  .brief-page h3 {
+    color: #9a6f12;
+    font-size: 8.6pt;
+  }
+  .brief-page a {
+    color: #00796f;
+  }
+  .bp-works a {
+    font-size: 8.4pt;
+  }
+  .bp-foot {
+    border-top-color: #d6d2ca;
+    font-size: 8pt;
+  }
+}

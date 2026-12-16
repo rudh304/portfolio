@@ -37,6 +37,7 @@ export type MsgBody =
       status: "running" | "done" | "stopped";
       endedAt?: number;
       outro?: string;
+      skills?: string[]; // from a pasted job description, for the brief
     }
   | { from: "sana"; kind: "role"; goal: Goal; lang: Lang; skills?: string[]; done?: boolean };
 export type Msg = { id: number } & MsgBody;

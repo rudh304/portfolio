@@ -2,8 +2,9 @@
 // matchSkills only reads knowledge.ts; the page tools act through the page state, which PageProvider binds here
 // (bindPage) so a task can run outside React. Every tool is safe to call when there is no page (tests, scripts).
 
-import { CV_HREF } from "./knowledge";
-import { provenSkill, roleById, roleSkills, type Proven, type RoleId } from "./roles";
+import { workById } from "../data/projects";
+import { BEYOND, CASE_STUDIES, CONTACT, CV_HREF, PROFILE, PROJECTS, STRENGTHS, type Lang } from "./knowledge";
+import { provenSkill, roleById, roleCase, roleSkills, ROLES, type Proven, type RoleId } from "./roles";
 
 export interface PageApi {
   setFilter: (f: string | null) => void;
@@ -75,4 +76,96 @@ export function scrollToElement(selector: string) {
   if (!el) return;
   const top = el.getBoundingClientRect().top + scrollY - 96;
   window.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+// ── buildBrief: the candidate brief (one A4 page), from knowledge.ts only ─────────────────────
+
+export interface BriefCtx {
+  role: RoleId | null; // null: a professional summary with no role
+  skills?: string[];   // the skills a pasted job description asked for (instead of the role's)
+}
+
+export interface Brief {
+  lang: Lang;
+  slug: string; // the brief's fixed link: #brief-<slug>
+  name: string;
+  title: string;
+  date: string;
+  availability: string;
+  why: string[];
+  skills: string[];
+  works: { id: string; name: string; line: string; url: string }[];
+  finding: string | null;
+  certificates: string[];
+  contact: { email: string; linkedin: string; site: string };
+  footer: string;
+}
+
+/** The hash of a brief's shareable link (raghdalmrshdi.com/#brief-data-analyst). */
+export const briefSlug = (role: RoleId | null) => role ?? "summary";
+export const briefFromSlug = (slug: string): BriefCtx | null =>
+  slug === "summary" ? { role: null } : ROLES.some((r) => r.id === slug) ? { role: slug as RoleId } : null;
+
+const SITE_HOST = CONTACT.site.replace(/^https?:\/\//, "");
+const join = (items: string[], lang: Lang) => {
+  if (items.length <= 1) return items.join("");
+  if (lang === "ar") return items.slice(0, -1).join("، ") + "، و" + items[items.length - 1];
+  return items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+};
+/** A work's summary as one line: without its parentheses, up to its first «: ». */
+const oneLine = (text: string) => {
+  const s = text.replace(/\s*\([^)]*\)/g, "").split(/:\s/)[0].trim();
+  return /[.؟!]$/.test(s) ? s : s + ".";
+};
+/** The first sentence of a text (a period followed by a space ends it; 14.6 does not). */
+const firstSentence = (text: string) => text.replace(/\*\*/g, "").split(/(?<=[.؟!])\s/)[0];
+
+export function buildBrief(ctx: BriefCtx, lang: Lang, today: Date = new Date()): Brief {
+  const role = roleById(ctx.role);
+  const base = role ?? roleById("coop")!;
+  const skills = matchSkills({ role: base.id, skills: ctx.skills });
+  const works = base.works.map((id) => PROJECTS.find((p) => p.id === id)!).filter(Boolean);
+  const first = works[0];
+  const caseId = roleCase(base);
+  const cs = CASE_STUDIES.find((c) => c.projectId === caseId);
+  const beyond = skills.filter((x) => BEYOND.some((b) => b.id === x.id)).map((x) => x.name[lang]);
+  const line = first.highlights[0]?.[lang] ?? oneLine(first.summary[lang]);
+  const proof = lang === "en" && /^[A-Z][a-z]/.test(line) ? line[0].toLowerCase() + line.slice(1) : line;
+  const ar = lang === "ar";
+
+  const why = [
+    ar
+      ? `طالبة ${PROFILE.major.ar} بمعدل ${PROFILE.gpa}، وتتخرج في ${PROFILE.graduation}.`
+      : `A ${PROFILE.major.en} student (GPA ${PROFILE.gpa}, graduating ${PROFILE.graduation}).`,
+    role
+      ? ar
+        ? `تمتلك ${skills.length} من المهارات الأساسية لهذه الوظيفة، ولكل منها عمل أو دليل في ملفها.`
+        : `She has ${skills.length} of the core skills for this role, each with work or evidence in her portfolio.`
+      : ar
+        ? `أبرز نقاط قوتها: ${join(STRENGTHS.map((x) => x.name.ar), "ar")}.`
+        : `Her key strengths: ${join(STRENGTHS.map((x) => x.name.en), "en")}.`,
+    ar ? `في «${first.name.ar}»: ${proof}` : `In “${first.name.en}”: ${proof}`,
+    ...(beyond.length ? [ar ? `ومن خارج تخصصها: ${join(beyond, "ar")}.` : `Beyond her major: ${join(beyond, "en")}.`] : []),
+  ];
+
+  return {
+    lang,
+    slug: briefSlug(ctx.role),
+    name: PROFILE.name[lang],
+    title: role ? (ar ? `ملف مرشّحة لـ: ${role.name.ar}` : `Candidate brief for: ${role.name.en}`) : ar ? "ملخص مهني" : "Professional summary",
+    date: new Intl.DateTimeFormat(ar ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(today),
+    availability: PROFILE.coop[lang],
+    why,
+    skills: skills.map((x) => x.name[lang]),
+    works: works.map((p) => ({
+      id: p.id,
+      name: p.name[lang],
+      line: oneLine(p.summary[lang]),
+      url: workById(p.id)?.url ?? p.link ?? `${CONTACT.site}/#work-${p.id}`,
+    })),
+    finding: cs ? firstSentence(cs.steps[2].text[lang]) : null,
+    certificates: PROFILE.certificates.slice(0, 2).map((c) => c[lang]),
+    contact: { email: CONTACT.email, linkedin: CONTACT.linkedin, site: CONTACT.site },
+    footer: ar ? `أعدّته سَنا تلقائيًا من ملف رغد على ${SITE_HOST}` : `Prepared automatically by Sana from Raghd's portfolio at ${SITE_HOST}`,
+  };
 }

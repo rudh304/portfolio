@@ -10,7 +10,8 @@ import type { Action } from "../agent/knowledge";
 import { QUICK_COMMANDS } from "../data/commands";
 import { coverMedia, workById } from "../data/projects";
 import type { Msg } from "../lib/conversation";
-import { useLang } from "../lib/i18n";
+import { DICTS, useLang } from "../lib/i18n";
+import { openBrief } from "../lib/sana";
 import { readStore, writeStore } from "../lib/storage";
 import { answerRole, stopTask, taskCopy } from "../lib/tasks";
 import { canListen, listen } from "../lib/voice";
@@ -249,6 +250,7 @@ export function Answer({
 /** A task: what Sana understood, the numbered plan with each step's state and result, «أوقفي المهمة» while it runs. */
 export function TaskView({ m, old = "" }: { m: Extract<Msg, { kind: "task" }>; old?: string }) {
   const t = taskCopy(m.lang);
+  const b = DICTS[m.lang].brief;
   const arrow = m.lang === "ar" ? "←" : "→";
   return (
     <div className={"sc-ans task" + old} dir={m.lang === "ar" ? "rtl" : "ltr"} lang={m.lang}>
@@ -274,6 +276,21 @@ export function TaskView({ m, old = "" }: { m: Extract<Msg, { kind: "task" }>; o
         </p>
       )}
       {m.outro && <p className="txt">{m.outro}</p>}
+      {m.status === "done" && m.goal !== "fit_check" && (
+        <p className="sc-links">
+          <button type="button" className="tl gold" onClick={() => openBrief({ role: m.role, skills: m.skills })}>
+            {b.open}
+          </button>
+        </p>
+      )}
+      {m.status === "done" && m.goal === "fit_check" && (
+        <p className="sc-links">
+          {b.offer}{" "}
+          <button type="button" className="tl gold" onClick={() => openBrief({ role: m.role })}>
+            {b.offerYes}
+          </button>
+        </p>
+      )}
     </div>
   );
 }
