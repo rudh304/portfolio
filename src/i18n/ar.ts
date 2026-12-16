@@ -27,6 +27,8 @@ export const ar = {
   // Values typed by the intro's code (src/components/Intro.tsx); the name and major come from her profile.
   intro: {
     builds: ["منصات تفاعلية", "وكيل ذكي"],
+    // const sana = new Agent({ name: "سَنا", light: "ومضة" });
+    light: "ومضة",
   },
   hero: {
     tagline: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",
@@ -576,9 +578,9 @@ export const ar = {
     cv: "السيرة الذاتية",
   },
   footer: {
-    line1: "لا تكتفي بالإجابة؛",
-    line2: "تبحث دائمًا عن ",
-    line2Gold: "السؤال الذي لم يُطرح بعد",
+    // In her own voice; the gold part ends the sentence.
+    line: "لا أكتفي بالإجابة؛ أبحث دائمًا عن ",
+    lineGold: "السؤال الذي لم يُطرح بعد",
   },
   // The candidate brief Sana prepares (src/components/BriefDialog.tsx); its content comes from her knowledge.
   brief: {

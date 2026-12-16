@@ -26,6 +26,7 @@ export const en: Dict = {
   },
   intro: {
     builds: ["interactive platforms", "an AI agent"],
+    light: "flash",
   },
   hero: {
     tagline: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",
@@ -561,9 +562,8 @@ export const en: Dict = {
     cv: "CV",
   },
   footer: {
-    line1: "She is never content with the answer;",
-    line2: "she is always looking for ",
-    line2Gold: "the question no one has asked yet",
+    line: "I'm never content with the answer; I'm always looking for ",
+    lineGold: "the question no one has asked yet",
   },
   brief: {
     availability: "Availability",
