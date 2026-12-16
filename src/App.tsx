@@ -16,6 +16,7 @@ import { TopBar } from "./components/TopBar";
 import { SkillsOrbit } from "./components/SkillsOrbit";
 import { WorkList } from "./components/WorkList";
 import { WorkModal } from "./components/WorkModal";
+import { useSanaBeat } from "./lib/flash";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
 import { useSceneObserver } from "./lib/scene";
@@ -24,6 +25,7 @@ import { trackVisit } from "./lib/visitor";
 export default function App() {
   const { s } = useLang();
   useSceneObserver();
+  useSanaBeat();
   useEffect(() => trackVisit(), []);
 
   return (

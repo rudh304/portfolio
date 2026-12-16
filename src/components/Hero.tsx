@@ -1,7 +1,8 @@
 // The hero, from design/prototype-v3.html: the name word by word (never letter by letter, so connected Arabic
-// letters stay whole), the two lines, the counters with the co-op badge in one compact row, Sana's place
-// (SanaHero.tsx), the two buttons. Each part appears in turn once the
-// intro has gone (REVEAL in src/lib/scene.ts); the counters only start once they are shown.
+// letters stay whole), the two lines, the counters with the co-op badge (as big counters on roomy computer screens,
+// otherwise as one line of text: FactsLine), and Sana's place (SanaHero.tsx). No buttons: «لنصنع شيئًا معًا» is in
+// the contact section. Each part appears in turn once the intro has gone (REVEAL in src/lib/scene.ts); the counters
+// only start once they are shown.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROJECTS } from "../agent/knowledge";
@@ -49,6 +50,50 @@ function Stat({ value, decimals, label, start }: { value: number; decimals: numb
       <span className="sr-only">{fmt(value, decimals)}</span>
       <small>{label}</small>
     </div>
+  );
+}
+
+/** A count for the line of text: the number only, read whole by screen readers from the line's own label. */
+function Count({ value, decimals, start }: { value: number; decimals: number; start: boolean }) {
+  return <b className="num">{fmt(useCount(value, start), decimals)}</b>;
+}
+
+/** The counters and the co-op badge as one line of text: «3.82 · 9 أعمال · 5 مجالات · 3 منصات · ● متاحة…». When it
+ * wraps, the badge alone goes to the second line (and the «·» before it is dropped). */
+function FactsLine({ className, start }: { className: string; start: boolean }) {
+  const { s } = useLang();
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [wrapped, setWrapped] = useState(false);
+  useLayoutEffect(() => {
+    const p = ref.current;
+    if (!p) return;
+    const nums = p.querySelector<HTMLElement>(".ln-nums")!;
+    const badge = p.querySelector<HTMLElement>(".ln-avail")!;
+    const check = () => setWrapped(badge.offsetTop > nums.offsetTop + 4);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(p);
+    return () => ro.disconnect();
+  }, []);
+  const [gpa, ...rest] = STATS;
+  return (
+    <p ref={ref} className={wrapped ? `${className} wrapped` : className}>
+      <span className="sr-only">{STATS.map((st) => `${fmt(st.value, st.decimals)} ${s.hero.stats[st.key]}`).join(s.hero.line.join)}. </span>
+      <span className="ln-nums" aria-hidden="true">
+        <Count value={gpa.value} decimals={gpa.decimals} start={start} />
+        {rest.map((st) => (
+          <span key={st.key}>
+            <i className="ln-sep"> · </i>
+            <Count value={st.value} decimals={st.decimals} start={start} /> {s.hero.line[st.key as keyof typeof s.hero.line]}
+          </span>
+        ))}
+        <i className="ln-sep ln-last"> ·</i>
+      </span>{" "}
+      <span className="ln-avail">
+        <i className="ln-dot" aria-hidden="true" />
+        {s.hero.lineAvailable}
+      </span>
+    </p>
   );
 }
 
@@ -131,13 +176,9 @@ export function Hero() {
             {s.hero.available}
           </p>
         </div>
+        <FactsLine className={on(REVEAL.stats, "facts-line")} start={counting} />
 
         <SanaHero visible={stage >= REVEAL.stats} />
-
-        <div className={on(REVEAL.stats, "cta")}>
-          <a className="btn p" href="#work">{s.hero.ctaWork}</a>
-          <a className="btn" href="#contact">{s.hero.ctaContact}</a>
-        </div>
       </div>
       <div className="scene-slot" aria-hidden="true" />
       <p className="sr-only">{s.hero.scene}</p>

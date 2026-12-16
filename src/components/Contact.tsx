@@ -12,6 +12,11 @@ export function Contact() {
         {s.contact.title}
       </h2>
       <p className="coop rv">{s.contact.coop}</p>
+      <p className="contact-cta rv">
+        <a className="btn p" href={LINKS.email}>
+          {s.contact.cta}
+        </a>
+      </p>
       <div className="links rv">
         <a href={LINKS.email}>
           {s.contact.email} <span>{CONTACT.email}</span>

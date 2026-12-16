@@ -1,11 +1,12 @@
 // Top bar, from design/prototype-v3.html: logo and name, section links (the current one turns gold), and the language button.
 // Transparent at the top; after 40 px of scrolling it gets its own blurred background so headings pass under it,
-// not through it.
+// not through it. Computers: under it, a thin teal progress line (2 px) shows where the page is among the sections,
+// with the same seven dots as the phones' strip, small (--nav-p, written by src/lib/scene.ts).
 
 import { useEffect, useState } from "react";
 import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
-import { goToSection } from "../lib/page";
+import { goToSection, SECTION_IDS } from "../lib/page";
 import { useScene } from "../lib/scene";
 import { Logo } from "./Logo";
 
@@ -26,7 +27,16 @@ export function TopBar() {
   return (
     <div className={scrolled ? "topbar scrolled" : "topbar"}>
       <nav aria-label={s.nav.primary}>
-        <a href="#hero" className="brand" aria-label={t(PROFILE.name)}>
+        <a
+          href="#hero"
+          className="brand"
+          aria-label={t(PROFILE.name)}
+          aria-current={scene === "hero" ? "true" : undefined}
+          onClick={(e) => {
+            e.preventDefault();
+            goToSection("hero", { push: true });
+          }}
+        >
           <Logo size={24} bloom />
           <span aria-hidden="true">{t(PROFILE.name)}</span>
         </a>
@@ -36,10 +46,10 @@ export function TopBar() {
               <a
                 href={`#${id}`}
                 className={scene === id ? "on" : undefined}
-                aria-current={scene === id ? "location" : undefined}
+                aria-current={scene === id ? "true" : undefined}
                 onClick={(e) => {
                   e.preventDefault();
-                  goToSection(id);
+                  goToSection(id, { push: true });
                 }}
               >
                 {s.nav.links[id]}
@@ -51,6 +61,12 @@ export function TopBar() {
           {s.nav.lang}
         </button>
       </nav>
+      <div className="tb-progress" aria-hidden="true">
+        <span className="tb-fill" />
+        {SECTION_IDS.map((id, i) => (
+          <i key={id} className={scene === id ? "on" : undefined} style={{ insetInlineStart: `${(i / (SECTION_IDS.length - 1)) * 100}%` }} />
+        ))}
+      </div>
     </div>
   );
 }

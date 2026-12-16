@@ -12,6 +12,8 @@ import { roleById } from "../agent/roles";
 import { filterWorks, highlight, oneLine } from "../agent/tools";
 import { useLang } from "../lib/i18n";
 import { setTourStep, useSana } from "../lib/sana";
+import { pinScene, type Scene } from "../lib/scene";
+import { scrollToY } from "../lib/scroller";
 import { Petal } from "./Petal";
 
 export const TOUR = ["hero", "gold", "data", "work", "skills", "certs", "contact"] as const;
@@ -88,7 +90,9 @@ export function SanaTour() {
     if (bottom - y > cap.top - GAP) y = bottom - (cap.top - GAP); // lower the page until the text clears the bar
     if (top - y < TOP_BAR + 8) y = top - TOP_BAR - 8; // but never hide the title under the top bar
     y = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, y));
-    scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const section = sec.closest<HTMLElement>("[data-s]")?.dataset.s ?? null;
+    if (section) pinScene(section as Scene);
+    scrollToY(() => y, section);
     if (stop.mark) setTimeout(() => highlight(sec), 500);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour, text]);

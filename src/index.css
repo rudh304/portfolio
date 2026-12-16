@@ -248,6 +248,12 @@ body:has(dialog[open]) {
   gap: 12px;
   margin-top: 28px;
 }
+.contact-cta {
+  margin: 22px 0 0;
+}
+.contact-cta + .links {
+  margin-top: 14px;
+}
 .links a {
   min-height: 52px;
   padding: 0 22px;
@@ -477,8 +483,8 @@ body.intro .bottom-nav {
 [dir="ltr"] .name {
   --name-grad: linear-gradient(to right, #f6f2e9 0%, #f6f2e9 35%, #eda3be 100%);
 }
-/* Phones in English: the name on one line and the longer lines a little smaller, so Sana's tour button and «Assign
-   me a task» sit above the bottom strip at 390×664, as in Arabic. */
+/* Phones in English: the name on one line and the longer lines a little smaller, so Sana's writing line and the rose
+   fit above the bottom strip at 390×664, as in Arabic. */
 @media (max-width: 760px) {
   [dir="ltr"] .name {
     font-size: 48px;
@@ -493,12 +499,6 @@ body.intro .bottom-nav {
   }
   [dir="ltr"] .sh-line {
     font-size: 16px;
-  }
-  [dir="ltr"] .sh-do {
-    column-gap: 14px;
-  }
-  [dir="ltr"] .sh-tour {
-    padding: 0 14px;
   }
 }
 /* Computers: a little smaller, so the name stays on one line in the 640 px column and the hero fits one screen. */
@@ -533,7 +533,7 @@ body.intro .bottom-nav {
 .sub,
 .stats,
 .avail,
-.cta {
+.facts-line {
   opacity: 0;
   translate: 0 16px;
   transition:
@@ -545,7 +545,7 @@ body.intro .bottom-nav {
 .sub.on,
 .stats.on,
 .avail.on,
-.cta.on {
+.facts-line.on {
   opacity: 1;
   translate: 0 0;
 }
@@ -649,11 +649,60 @@ body.intro .bottom-nav {
   border-radius: 50%;
   background: var(--teal);
 }
-.cta {
-  display: flex;
-  gap: 12px;
-  margin-top: 28px;
-  flex-wrap: wrap;
+/* The same facts as one line of text (Hero.tsx → FactsLine): phones, and computer screens too short for the big
+   counters. Numbers in paper, labels grey, the badge's dot blinking slowly; wrapped, the badge alone goes down. */
+.facts-line {
+  display: none;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--mut);
+}
+@media (max-width: 760px), (max-height: 819px) {
+  .facts {
+    display: none;
+  }
+  .facts-line {
+    display: block;
+  }
+}
+@media (min-width: 761px) {
+  .facts-line {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+}
+.facts-line b {
+  color: var(--paper);
+  font-weight: 700;
+}
+.ln-nums {
+  white-space: nowrap;
+}
+.ln-sep {
+  font-style: normal;
+  color: #ffffff59;
+}
+.facts-line.wrapped .ln-last {
+  display: none;
+}
+.ln-avail {
+  display: inline-block;
+}
+.ln-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  vertical-align: 0.08em;
+  animation: ln-blink 2.4s ease-in-out infinite;
+}
+@keyframes ln-blink {
+  50% {
+    opacity: 0.25;
+  }
 }
 .hint {
   position: absolute;
@@ -709,6 +758,26 @@ body.intro .bottom-nav {
     align-self: stretch; /* full width even where the section aligns its text to the start */
     min-height: 300px;
     margin-top: 10px;
+  }
+  /* The hero: the rose takes what is left of the first screen under Sana's line (at least 140 px), so it shows
+     above the bottom strip at 390×664. The hero's parts sit a little closer for it. */
+  .hero {
+    padding-top: 76px;
+  }
+  .hero .scene-slot {
+    flex: 1 0 136px;
+    min-height: 136px;
+    margin-top: 2px;
+  }
+  .hero .name {
+    line-height: 1.1;
+  }
+  .hero .tag {
+    margin-top: 0.25em;
+  }
+  .hero .facts-line {
+    margin-top: 6px;
+    line-height: 1.6;
   }
   .hint {
     display: none;
@@ -788,6 +857,77 @@ body.intro .bottom-nav {
     filter: brightness(1.4);
   }
 }
+/* Sana's flash (src/lib/flash.ts): the heart swells, the halo glows, a thin ray shines out and fades. Transform and
+   opacity only, on wrappers of their own so they never fight the calm / thinking animations. */
+.petal .pt-fx-halo {
+  opacity: 0.45;
+}
+.petal .pt-fx-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.petal .pt-ray {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+.petal.fl .pt-fx-heart {
+  animation: fl-heart var(--fl-d, 0.45s) ease-out;
+}
+.petal.fl .pt-fx-halo {
+  animation: fl-halo var(--fl-d, 0.45s) ease-out;
+}
+.petal.fl .pt-ray {
+  animation: fl-ray var(--fl-d, 0.45s) ease-out;
+}
+.petal.fl-first {
+  --fl-d: 0.7s;
+  --fl-s: 1.9;
+}
+.petal.fl-small {
+  --fl-d: 0.3s;
+  --fl-s: 1.3;
+}
+.petal.fl-small .pt-ray {
+  animation: none;
+}
+.petal.fl-big {
+  --fl-d: 0.7s;
+  --fl-s: 1.8;
+}
+@keyframes fl-heart {
+  35% {
+    transform: scale(var(--fl-s, 1.6));
+  }
+}
+@keyframes fl-halo {
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes fl-ray {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+/* Reduced motion: no movement, the heart only brightens for a moment. */
+@media (prefers-reduced-motion: reduce) {
+  .petal.fl .pt-heart {
+    fill: #f7d98c;
+  }
+}
 /* Answering: one line of light crosses the message box, in reading direction. */
 .flash {
   position: relative;
@@ -802,7 +942,7 @@ body.intro .bottom-nav {
   background: linear-gradient(90deg, transparent, #00b3a440, #e2b04a30, transparent);
   opacity: 0;
   pointer-events: none;
-  animation: sweep-rtl 0.9s ease-out;
+  animation: sweep-rtl 0.9s 0.25s ease-out; /* after the petal's flash */
 }
 [dir="ltr"] .flash::after,
 .flash[dir="ltr"]::after {
@@ -903,6 +1043,47 @@ body.intro .bottom-nav {
 .links-nav a.on {
   color: var(--gold);
 }
+/* Computers: the progress among the sections, under the bar. */
+.tb-progress {
+  display: none;
+}
+@media (min-width: 761px) {
+  .tb-progress {
+    display: block;
+    position: relative;
+    height: 2px;
+    margin-inline: clamp(16px, 4vw, 48px);
+    background: #ffffff1f;
+  }
+  .tb-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--teal);
+    transform: scaleX(var(--nav-p, 0));
+    transform-origin: left;
+  }
+  [dir="rtl"] .tb-fill {
+    transform-origin: right;
+  }
+  .tb-progress i {
+    position: absolute;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    margin-inline-start: -2.5px;
+    margin-top: -2.5px;
+    border-radius: 50%;
+    background: #7d858f;
+    transition:
+      transform 0.25s,
+      background 0.25s;
+  }
+  .tb-progress i.on {
+    transform: scale(1.6);
+    background: var(--teal);
+    box-shadow: 0 0 6px #00b3a4;
+  }
+}
 .lang-btn {
   display: inline-flex;
   align-items: center;
@@ -965,6 +1146,163 @@ body.intro .bottom-nav {
   color: var(--teal);
   font-weight: 700;
 }
+/* Her petal is her menu (PetalFan.tsx); under it, «اضغط سَنا» until it is first opened. */
+.sh-petal-wrap {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+.sh-petal {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.sh-hint {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--mut);
+  white-space: nowrap;
+}
+/* The room the page makes under her line while the fan is open, so the petals cover no text. */
+.pfan-room {
+  height: 0;
+  transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pfan {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 20;
+}
+.pfan.fixed {
+  position: fixed;
+  z-index: 62;
+}
+.pf-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--paper);
+  font: 600 14px / 1.3 var(--font-sans);
+  white-space: nowrap;
+  direction: ltr; /* the side of the name is set per petal */
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--fx, 0), var(--fy, 0)) scale(0.2);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    opacity 0.3s,
+    visibility 0s 0.35s;
+}
+.pfan.open .pf-btn {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    opacity 0.25s,
+    visibility 0s;
+}
+.pf-l {
+  flex-direction: row-reverse;
+}
+/* Under (or above) its petal, the name is centred on a 44 px target and may run past it, never into another. */
+.pf-b,
+.pf-t {
+  width: 44px;
+  height: 54px; /* 4 + the 28 px petal + its name */
+  padding: 0;
+  justify-content: center;
+}
+@media (min-width: 761px) {
+  .pf-b,
+  .pf-t {
+    height: 58px; /* the 32 px petal */
+  }
+}
+.pf-b {
+  align-items: flex-start;
+  padding-top: 4px;
+}
+.pf-t {
+  align-items: flex-end;
+  padding-bottom: 4px;
+}
+.pf-b .pf-label,
+.pf-t .pf-label {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.pf-b .pf-label {
+  bottom: 2px;
+}
+.pf-t .pf-label {
+  top: 2px;
+}
+/* Ink, a 1.5 px gold edge, a small gold heart; filled with gold while focused or pressed (the heart turns ink). */
+.pf-icon {
+  flex: none;
+  overflow: visible;
+  rotate: var(--rot, 0deg);
+}
+.pf-icon path {
+  fill: #161b22;
+  stroke: var(--gold);
+  stroke-width: 1.5px;
+  transition: fill 0.15s;
+}
+.pf-heart {
+  fill: var(--gold);
+}
+.pf-btn:hover .pf-icon path,
+.pf-btn:focus-visible .pf-icon path,
+.pf-btn:active .pf-icon path {
+  fill: var(--gold);
+}
+.pf-btn:hover .pf-heart,
+.pf-btn:focus-visible .pf-heart,
+.pf-btn:active .pf-heart {
+  fill: var(--ink);
+}
+.pf-btn:focus-visible {
+  outline: none; /* the gold fill shows focus */
+}
+/* As the fan opens, each petal flashes in turn, 60 ms apart. */
+.pfan.open .pf-icon {
+  animation: pf-flash 0.3s ease-out calc(0.22s + var(--i, 0) * 60ms) both;
+}
+@keyframes pf-flash {
+  40% {
+    transform: scale(1.22);
+    filter: drop-shadow(0 0 6px #e2b04a);
+  }
+}
+.pf-label {
+  text-shadow:
+    0 0 8px var(--ink),
+    0 0 3px var(--ink);
+}
+/* Phones: the conversation rises while her fan is open above the spark. */
+.sana-chat.phone.fan {
+  bottom: 136px;
+}
 .sh-inspired {
   margin: 2px 0 0;
   font-size: 14px;
@@ -979,22 +1317,6 @@ body.intro .bottom-nav {
 .ask-line.big .sc-form input {
   min-height: 52px;
   font-size: 18px;
-}
-.sc-sugg {
-  flex: none;
-  min-width: 32px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--mut);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-.sc-sugg.on,
-.sc-sugg:hover {
-  color: var(--paper);
 }
 /* The suggestions: plain text under the writing line, on ink (no border or frame). */
 .sugg-menu {
@@ -1039,29 +1361,13 @@ body.intro .bottom-nav {
     grid-template-columns: 1fr;
   }
 }
-/* «خذني في جولة» stands out in gold; matching is a smaller link beside it. */
+/* Links under the conversation («محادثة جديدة»). */
 .sh-do {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 18px;
   margin: 12px 0 0;
-}
-.sh-tour {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--ink);
-  font: 700 15px var(--font-sans);
-  cursor: pointer;
-}
-.sh-tour:hover {
-  filter: brightness(1.08);
 }
 .sh-match {
   font-size: 14px;
@@ -1097,17 +1403,14 @@ body.intro .bottom-nav {
   }
   /* Tighter on phones, so the tour button clears the bottom strip on a 664 px screen. */
   .sana-hero {
-    margin-top: 10px;
-  }
-  .ask-line.big .sc-form {
     margin-top: 4px;
   }
-  .ask-line.big .sc-form input {
-    min-height: 46px;
-    font-size: 15px;
+  .ask-line.big .sc-form {
+    margin-top: 2px;
   }
-  .sh-do {
-    margin-top: 8px;
+  .ask-line.big .sc-form input {
+    min-height: 44px;
+    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1552,8 +1855,20 @@ body.intro .bottom-nav {
   font-size: 20px;
   cursor: pointer;
 }
+/* Sending is Sana's small petal (18 px, in a 44 px target); it flashes as the question goes. The mic shows only
+   while the line is in use. */
 .sc-send {
-  color: var(--teal);
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+}
+.sc-mic {
+  display: none;
+  place-items: center;
+}
+.sc-form:focus-within .sc-mic,
+.sc-mic.on {
+  display: grid;
 }
 .sc-mic.on {
   color: var(--rose);
@@ -2353,7 +2668,7 @@ section[tabindex="-1"]:focus {
   }
 }
 
-/* ── Bottom strip on phones (src/components/BottomNav.tsx) ── */
+/* ── Bottom strip on phones (src/components/BottomNav.tsx): a line of data, seven dots ── */
 .bottom-nav {
   display: none;
 }
@@ -2364,54 +2679,115 @@ section[tabindex="-1"]:focus {
     inset-inline: 0;
     bottom: 0;
     z-index: 30;
+    height: 56px;
     border-top: 1px solid var(--line);
     background: #0e1116e6;
     backdrop-filter: blur(8px);
   }
-  .bottom-nav ol {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-    gap: 2px;
-    height: 56px;
+  /* The line runs from the reading start to just before Sana's spark, which rests at its end. */
+  .bn-line {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 24px;
+    inset-inline-end: 76px;
+    touch-action: none; /* a finger slides along it (the scrubber) instead of scrolling the page */
+  }
+  .bn-track,
+  .bn-fill {
+    position: absolute;
+    inset-inline: 0;
+    top: 25px;
+    height: 2px;
+    border-radius: 1px;
+  }
+  .bn-track {
+    background: #ffffff26;
+  }
+  /* The progress: teal from the first dot to the current one, following the scroll. */
+  .bn-fill {
+    background: var(--teal);
+    box-shadow: 0 0 6px #00b3a480;
+    transform: scaleX(var(--nav-p, 0));
+    transform-origin: left;
+  }
+  [dir="rtl"] .bn-fill {
+    transform-origin: right;
+  }
+  .bn-line ol {
     margin: 0;
-    padding: 0 6px 6px;
-    padding-inline-end: 58px; /* Sana's button (SanaFab) */
+    padding: 0;
     list-style: none;
   }
-  .bottom-nav li {
-    flex: 1;
-    min-width: 0;
+  .bn-line li {
+    position: absolute;
+    top: 26px;
+    width: 0;
+    height: 0;
   }
-  .bottom-nav a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
+  /* Each dot's target: invisible, 44×44. */
+  .bn-line a {
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .bottom-nav .col {
-    display: block;
-    width: 12px;
-    border-radius: 3px 3px 0 0;
-    background: #ffffff33;
-    transition: background 0.3s;
+  .bn-dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px;
+    border-radius: 50%;
+    background: #7d858f;
+    transition:
+      transform 0.25s,
+      background 0.25s;
   }
-  .bottom-nav .lbl {
-    width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: center;
-    font-size: 10px;
-    line-height: 1.2;
-    color: var(--mut);
-  }
-  .bottom-nav a.on .col {
+  .bn-line a.on .bn-dot {
+    transform: scale(1.667); /* 10 px */
     background: var(--teal);
+    box-shadow: 0 0 6px 1px #00b3a4b3;
   }
-  .bottom-nav a.on .lbl {
+  .bn-name {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 10.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--mut);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .bn-line a.on .bn-name {
+    opacity: 1;
     color: var(--teal);
+  }
+  /* The first time in a session: every name, for 2 s. */
+  .bottom-nav.names .bn-name {
+    opacity: 1;
+  }
+  /* While a finger slides along the line: the name of the dot under it, above it. */
+  .bn-scrub {
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .bottom-nav:has(.bn-scrub) .bn-name {
+    opacity: 0;
   }
   /* Keep the end of the page clear of the strip. */
   body {

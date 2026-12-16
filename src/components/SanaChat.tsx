@@ -1,18 +1,20 @@
 // Sana's floating conversation, written on the page beside her spark: no box, no frame, no border. A soft round ink
 // gradient behind it (no edges) keeps it readable. Her line and the inspiration line, the whole conversation (the
 // same one as her place in the hero: src/lib/conversation.ts), the writing line with its suggestions menu, then
-// «خذني في جولة» in gold, «طابقي ملفها مع وظيفتي» and «محادثة جديدة» as links. The last two answers stay in view,
+// «محادثة جديدة» as a link. Her spark opens her menu of petals (PetalFan.tsx: «جولة», «مهمة», «اقتراحات») beside it,
+// on the side where there is room; on phones the conversation rises to make room for it. The last two answers stay in view,
 // older ones fade upward and scroll in place. Esc, a click outside the text, or «✕» closes it, and the spark goes
 // back to following. Phones: full width above the spark, over a gradient from below.
 // Opened from the spark, «المحادثة كاملة», or Ctrl/⌘ K / "/" when her place in the hero is off screen
 // (otherwise those keys take you to the writing line there).
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { resyncConversation, useConversation } from "../lib/conversation";
 import { useLang } from "../lib/i18n";
-import { closeSana, heroInView, openSana, takePending, useSana } from "../lib/sana";
-import { Answer, AskLine, PeekPic, TourButton, type Peek } from "./SanaParts";
+import { closeSana, heroInView, openSana, setChatFan, sparkEl, takePending, useSana } from "../lib/sana";
+import { Answer, AskLine, PeekPic, useSanaMenu, type Peek } from "./SanaParts";
 import { Petal } from "./Petal";
+import { PetalFan } from "./PetalFan";
 
 const WIDTH = 420;
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,12 +22,26 @@ const phone = () => matchMedia("(max-width: 760px)").matches;
 
 export function SanaChat() {
   const { s, dir } = useLang();
-  const { open, pending, anchor } = useSana();
+  const { open, pending, anchor, fan } = useSana();
   const c = useConversation();
   const [box, setBox] = useState<{ left: number; top: number; maxH: number } | null>(null);
   const [peek, setPeek] = useState<Peek>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLElement>(null);
+  const [sugg, setSugg] = useState(false);
+  const closeFan = useCallback((refocus: boolean) => {
+    setChatFan(false);
+    if (refocus) sparkEl.current?.focus();
+  }, []);
+  const closeSugg = useCallback((refocus: boolean) => {
+    setSugg(false);
+    if (refocus) sparkEl.current?.focus();
+  }, []);
+  const items = useSanaMenu(c.startTasks, () => setSugg(true));
+  useEffect(() => {
+    if (!open) setSugg(false);
+  }, [open]);
 
   // Where the text goes: beside the spark (reading direction first), inside the screen, at most 420 px wide.
   useLayoutEffect(() => {
@@ -108,7 +124,7 @@ export function SanaChat() {
     <>
       <div className="sc-catch" onClick={closeSana} aria-hidden="true" />
       <div className={box ? "sc-glow" : "sc-glow phone"} style={glow} aria-hidden="true" />
-      <section className={box ? "sana-chat" : "sana-chat phone"} style={style} role="dialog" aria-label={s.sana.label}>
+      <section ref={chatRef} className={(box ? "sana-chat" : "sana-chat phone") + (fan ? " fan" : "")} style={style} role="dialog" aria-label={s.sana.label}>
         <button type="button" className="sc-x tl" onClick={closeSana} aria-label={s.query.close}>
           ✕
         </button>
@@ -155,20 +171,25 @@ export function SanaChat() {
           )}
         </div>
 
-        <AskLine id="sc-q" prompts={[s.sana.ask]} onSubmit={c.submit} inputRef={inputRef} />
+        <AskLine id="sc-q" prompts={[s.sana.ask]} onSubmit={c.submit} inputRef={inputRef} menu={sugg} onMenuClose={closeSugg} />
 
-        <p className="sh-do">
-          <TourButton />
-          <button type="button" className="tl sh-match" onClick={c.startTasks}>
-            {s.sana.taskBtn}
-          </button>
-          {msgs.length > 0 && (
+        {msgs.length > 0 && (
+          <p className="sh-do">
             <button type="button" className="tl sh-match" onClick={c.newChat}>
               {s.sana.newChat}
             </button>
-          )}
-        </p>
+          </p>
+        )}
       </section>
+      <PetalFan
+        id="sc-fan"
+        open={fan}
+        items={items}
+        trigger={sparkEl}
+        mode="fixed"
+        onClose={closeFan}
+        avoid={() => chatRef.current?.getBoundingClientRect() ?? null}
+      />
       <PeekPic peek={peek} />
     </>
   );

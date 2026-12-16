@@ -13,11 +13,12 @@
 //   • her offers (src/lib/visitor.ts), at most twice a visit, each closed with ✕, never during a task, the tour,
 //     the conversation or a dialog (it waits for them): «يبدو أن مجال … يهمك. هل أُعدّ لك ملفًا مركّزًا عليه؟»
 //     after two works of one field, and «هل أُجهّز لك رسالة طلب مقابلة؟» at the contact section once a role is known
-// Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it.
+// Clicking it (or Ctrl/⌘ K, or «اسأل سَنا») opens the conversation (src/components/SanaChat.tsx) beside it; while
+// the conversation is open, it opens and closes her menu of petals (PetalFan.tsx) instead.
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "../lib/i18n";
-import { openSana, closeSana, sparkPos, useSana, type Point } from "../lib/sana";
+import { openSana, setChatFan, sparkEl, sparkPos, useSana, type Point } from "../lib/sana";
 import { REVEAL, useStage } from "../lib/scene";
 import { readStore, writeStore } from "../lib/storage";
 import { roleForField } from "../agent/roles";
@@ -84,13 +85,18 @@ function besideText(el: Element | null, rtl: boolean): Point | null {
 
 export function SanaSpark() {
   const { s, dir, lang } = useLang();
-  const { open, tour, anchor, hero } = useSana();
+  const { open, tour, anchor, hero, fan } = useSana();
   const stage = useStage();
   const state = useSanaState();
   const [near, setNear] = useState(false);
   const [say, setSay] = useState<Say>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const sayRef = useRef<HTMLDivElement>(null);
+  // Stable, so the button stays attached between renders (her menu in SanaChat measures it in the same commit).
+  const setBtn = useCallback((el: HTMLButtonElement | null) => {
+    btn.current = el;
+    sparkEl.current = el;
+  }, []);
   const cur = useRef<Point>({ x: -100, y: -100 });
   const fixed = useRef<Point | null>(null); // a place to fly to and stay (conversation, hint)
   const hintShown = useRef(Number(readStore("session", HINT_COUNT) ?? 0));
@@ -300,15 +306,16 @@ export function SanaSpark() {
   return (
     <>
       <button
-        ref={btn}
+        ref={setBtn}
         type="button"
         className={"sana-spark" + (shown ? "" : " off") + (near ? " near" : "") + (phone ? " dock" : "")}
-        onClick={(e) => (open ? closeSana() : openSana({}, e.currentTarget))}
-        aria-label={s.query.open}
-        aria-expanded={open}
+        onClick={(e) => (open ? setChatFan(!fan) : openSana({}, e.currentTarget))}
+        aria-label={open ? s.sana.menu.label : s.query.open}
+        aria-expanded={open ? fan : false}
+        aria-controls={open ? "sc-fan" : undefined}
         tabIndex={shown ? 0 : -1}
       >
-        <Petal state={state} size={24} />
+        <Petal state={state} size={24} beacon />
       </button>
       {say && shown && !open && (
         <div
