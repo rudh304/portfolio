@@ -581,6 +581,16 @@ body.intro .bottom-nav {
     margin-top: 10px;
   }
 }
+/* English labels are longer: tighter gaps keep the badge on the counters' row, so the tour button still fits the
+   first screen at 1024×768. */
+@media (min-width: 761px) {
+  [dir="ltr"] .stats {
+    gap: 18px;
+  }
+  [dir="ltr"] .facts {
+    column-gap: 20px;
+  }
+}
 .stats {
   display: flex;
   flex-wrap: wrap;
