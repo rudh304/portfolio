@@ -4,9 +4,11 @@
 // in the first person and of Raghd in the third person.
 // Some answers are direct actions the page runs at once (`auto`): the tour, recruiter mode, copying her email,
 // filtering the works, opening a work or a case study. Every answer comes with two follow-up questions.
-// matchJob() compares a pasted job description with her skills, all locally.
+// matchJob() compares a pasted job description with her skills, all locally. detectGoal() (at the end) finds a
+// task to carry out (recruit, brief, fit check, interview) before any of this.
 
 import { hasKeyword, isArabic, normalize, tokens } from "./normalize";
+import { detectRole, roleFromJD, type RoleId } from "./roles";
 import {
   type Action, type Bi, type Category, type Lang, type Project,
   BEYOND, CASE_STUDIES, CATEGORIES, CONTACT, CV_HREF, JOB_SYNONYMS, LEARNING_SKILLS, PROFILE, PROJECTS, SANA, SECTIONS, SKILLS,
@@ -542,4 +544,56 @@ export function matchJob(description: string, forceLang?: Lang): JobMatch {
     field,
     actions,
   };
+}
+
+// ── Goals: a task the visitor gives Sana, checked before the intents above ──────────────────────
+// A goal is a request to get something done («أبحث عن متدربة محللة بيانات», «جهّزي لي ملخصًا عنها»). Sana then
+// writes a plan and carries it out on the page (src/lib/tasks.ts). A pasted job description (25 words or more)
+// is a recruiting goal for the role it describes. Any other question goes to ask() exactly as before.
+
+export type Goal = "recruit_for_role" | "brief_for_manager" | "fit_check" | "interview_request" | "explore_interest";
+
+export interface GoalHit {
+  goal: Goal;
+  role: RoleId | null; // null: Sana asks «لأي وظيفة أو مجال؟» first (not for a brief, which can go without one)
+  lang: Lang;
+  jd?: string;         // the pasted job description
+  skills?: string[];   // the skills found in it (matchJob)
+}
+
+/** Phrases per goal (normalized, dialect included), checked in this order: the most specific first. */
+const GOAL_WORDS: [Goal, string[]][] = [
+  ["interview_request", ["مقابله", "نقابلها", "اقابلها", "نقابل رغد", "احجز موعد", "حجز موعد", "لفرصه", "interview", "schedule a call", "book a call", "set up a call", "meet her", "meeting with her"]],
+  ["fit_check", ["هل تناسب", "هل هي مناسبه", "هل رغد مناسبه", "تناسب وظيفه", "تناسب دور", "مناسبه لوظيفه", "مناسبه لدور", "تصلح لوظيفه", "تنفع لوظيفه", "تصلح ل", "تنفع ل", "a fit for", "good fit", "right fit", "is she a fit", "is she fit", "suitable for", "does she fit", "would she fit"]],
+  ["brief_for_manager", ["ملخص", "لخص", "لخصي", "لمديري", "مديري", "لمديرتي", "مديرتي", "ارسلها لمدير", "summarize", "summarise", "summary", "brief", "one pager", "for my manager", "my boss"]],
+  ["recruit_for_role", ["ابحث عن متدرب", "نبحث عن متدرب", "ادور متدرب", "ندور متدرب", "ادور على متدرب", "ندور على متدرب", "ابي متدرب", "نبي متدرب", "نحتاج متدرب", "احتاج متدرب", "مطلوب متدرب", "نوظف", "عندنا فرصه", "لدينا فرصه", "عندنا وظيفه", "لدينا وظيفه", "فرصه تدريب", "وظيفه شاغره", "hiring", "recruiting", "looking for an intern", "looking for interns", "need an intern", "vacancy", "internship opening", "intern position"]],
+];
+/** Looking for someone, with a role named: a recruiting goal too («ندور محلل بيانات», "looking for a data analyst"). */
+const SEEK_WORDS = ["ابحث عن", "نبحث عن", "ندور", "ادور", "نبي", "احتاج", "نحتاج", "looking for", "we need", "need a"];
+const JD_WORDS = 25;
+
+/** The goal in a message, with its role if one is named; null for an ordinary question. */
+export function detectGoal(text: string, forceLang?: Lang): GoalHit | null {
+  const raw = (text || "").slice(0, MAX_JOB_TEXT);
+  const lang: Lang = forceLang ?? (isArabic(raw) ? "ar" : "en");
+  const q = normalize(raw), t = tokens(raw);
+  const has = (ws: string[]) => ws.some((w) => hasKeyword(q, t, w));
+  if (q.split(" ").length >= JD_WORDS) {
+    const skills = matchJob(raw, lang).skills.map((x) => x.id);
+    return { goal: "recruit_for_role", role: roleFromJD(raw, skills)?.id ?? null, lang, jd: raw, skills };
+  }
+  const role = detectRole(raw)?.id ?? null;
+  for (const [goal, words] of GOAL_WORDS) if (has(words)) return { goal, role, lang };
+  if (role && has(SEEK_WORDS)) return { goal: "recruit_for_role", role, lang };
+  return null;
+}
+
+/** The one question Sana asks when the goal is clear but the role is not, with the roles as text choices. */
+export const ROLE_QUESTION: Record<Lang, string> = { ar: "لأي وظيفة أو مجال؟", en: "For which role or field?" };
+
+/** A goal first; otherwise the ordinary answer. */
+export type Routed = { kind: "goal"; hit: GoalHit } | { kind: "reply"; reply: AgentReply };
+export function route(text: string, forceLang?: Lang): Routed {
+  const hit = detectGoal(text, forceLang);
+  return hit ? { kind: "goal", hit } : { kind: "reply", reply: ask(text, forceLang) };
 }
