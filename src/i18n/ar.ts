@@ -72,6 +72,7 @@ export const ar = {
     typing: "سَنا تكتب…",
     newChat: "محادثة جديدة",
     tourBtn: "خذني في جولة",
+    tourMine: "جولة مخصصة لوظيفتك",
     matchBtn: "طابقي ملفها مع وظيفتي",
     matchLabel: "وصف الوظيفة أو التدريب",
     matchPlaceholder: "ألصق الوصف هنا، بالعربية أو الإنجليزية…",
@@ -92,6 +93,9 @@ export const ar = {
     hint: "هل أعرّفك على ما يكشفه هذا العمل؟",
     hintYes: "نعم",
     hintClose: "إغلاق",
+    // Her offers beside the spark (src/lib/visitor.ts)
+    offerField: "يبدو أن مجال {field} يهمك. هل أُعدّ لك ملفًا مركّزًا عليه؟",
+    offerInterview: "هل أُجهّز لك رسالة طلب مقابلة؟",
     hintQ: {
       "taif-rose": "ماذا اكتشفت في مبيعات الورد؟",
       "rasin-center": "ماذا اكتشفت في سجل مخاطر رصين؟",
@@ -116,6 +120,8 @@ export const ar = {
     },
     // Phones and touch screens: there is no hover.
     workTouch: "هنا أعمالها. المس أي اسم لتفتحه.",
+    // The tour for the role the visitor named (its works only).
+    mineHero: "هذه جولة مخصصة لوظيفة «{role}»: سأمرّ بك على أعمالها المرتبطة بها فقط، ثم التواصل.",
   },
   gold: {
     code: "dataset.goldenPoints()",

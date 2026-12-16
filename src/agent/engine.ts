@@ -8,7 +8,7 @@
 // task to carry out (recruit, brief, fit check, interview) before any of this.
 
 import { hasKeyword, isArabic, normalize, tokens } from "./normalize";
-import { detectRole, roleFromJD, type RoleId } from "./roles";
+import { detectRole, roleById, roleFromJD, type RoleId } from "./roles";
 import {
   type Action, type Bi, type Category, type Lang, type Project,
   BEYOND, CASE_STUDIES, CATEGORIES, CONTACT, CV_HREF, JOB_SYNONYMS, LEARNING_SKILLS, PROFILE, PROJECTS, SANA, SECTIONS, SKILLS,
@@ -596,4 +596,18 @@ export type Routed = { kind: "goal"; hit: GoalHit } | { kind: "reply"; reply: Ag
 export function route(text: string, forceLang?: Lang): Routed {
   const hit = detectGoal(text, forceLang);
   return hit ? { kind: "goal", hit } : { kind: "reply", reply: ask(text, forceLang) };
+}
+
+// ── Memory: once the visitor has named a role, answers that benefit from it say so ─────────────
+
+const ROLE_AWARE = new Set(["strengths", "skills_overview", "projects_overview", "coop", "about", "education", "cv", "greeting"]);
+
+/** The answer, with one line for the role the visitor named earlier («لوظيفة محلل البيانات التي ذكرتها…»)
+ * and that role's works first; unchanged when no role is known or the answer has nothing to do with it. */
+export function withRole(r: AgentReply, roleId: RoleId | null): AgentReply {
+  const role = roleById(roleId);
+  if (!role || !ROLE_AWARE.has(r.intent)) return r;
+  const names = role.works.map((id) => PROJECTS.find((p) => p.id === id)!.name[r.lang]);
+  const line = r.lang === "ar" ? `${role.ref.ar}، أقرب أعمالها إليها: ${list(names, "ar")}.` : `${role.ref.en}, her closest work is ${list(names, "en")}.`;
+  return { ...r, text: `${r.text}\n\n${line}`, projectIds: [...new Set([...role.works, ...r.projectIds])] };
 }

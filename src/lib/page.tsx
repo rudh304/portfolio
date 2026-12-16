@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CATEGORIES, SKILLS, type Category } from "../agent/knowledge";
 import { bindPage } from "../agent/tools";
+import { noteOpened } from "./visitor";
 import type { Work } from "../data/projects";
 
 /** A filter is a category id (dashboards, web…) or a skill id (powerbi, bpmn…), same as the agent's filter action. */
@@ -52,7 +53,10 @@ export function PageProvider({ children }: { children: ReactNode }) {
   const [viewing, setViewing] = useState<PageCtx["viewing"]>(null);
   const [caseStudy, setCaseStudy] = useState<string | null>(null);
 
-  const openWork = useCallback((id: string, tab: ViewerTab = "render") => setViewing({ id, tab }), []);
+  const openWork = useCallback((id: string, tab: ViewerTab = "render") => {
+    noteOpened(id);
+    setViewing({ id, tab });
+  }, []);
   const closeWork = useCallback(() => setViewing(null), []);
   const openCase = useCallback((id: string) => setCaseStudy(id), []);
   const closeCase = useCallback(() => setCaseStudy(null), []);

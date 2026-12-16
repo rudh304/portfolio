@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BottomNav } from "./components/BottomNav";
 import { BriefDialog } from "./components/BriefDialog";
 import { CaseStudyDialog } from "./components/CaseStudy";
@@ -18,10 +19,12 @@ import { WorkModal } from "./components/WorkModal";
 import { useLang } from "./lib/i18n";
 import { PageProvider } from "./lib/page";
 import { useSceneObserver } from "./lib/scene";
+import { trackVisit } from "./lib/visitor";
 
 export default function App() {
   const { s } = useLang();
   useSceneObserver();
+  useEffect(() => trackVisit(), []);
 
   return (
     <PageProvider>

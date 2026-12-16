@@ -12,6 +12,7 @@ import { detectRole, roleById, roleCase, type Role, type RoleId } from "../agent
 import { closeCaseStudy, filterWorks, highlight, inView, matchSkills, openCaseStudy, scrollToElement, briefSlug, draftEmail, type BriefCtx } from "../agent/tools";
 import { answer, conv, push, patchMsg, type Msg, type TaskStep } from "./conversation";
 import { closeSana, openBrief, openSana, setTourStep } from "./sana";
+import { noteGoal } from "./visitor";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -273,6 +274,7 @@ async function runPlan(goal: Goal, lang: Lang, role: Role | null, extra: { skill
 
 /** A goal from the visitor: the role question first when the role is needed and unknown, then the task. */
 export function startGoal(hit: GoalHit) {
+  noteGoal(hit.goal, hit.role);
   if (hit.goal === "interview_request") return startInterview(hit.role, hit.lang);
   const role = roleById(hit.role);
   if (!role && hit.goal !== "brief_for_manager") {
@@ -299,7 +301,10 @@ export function pendingRole(): Extract<Msg, { kind: "role" }> | null {
 }
 
 /** Sana's own offer (after two works of one field): a brief focused on that field. */
-export const exploreField = (field: Category, role: Role, lang: Lang) => void runPlan("explore_interest", lang, role, { field });
+export function exploreField(field: Category, role: Role, lang: Lang) {
+  noteGoal("explore_interest", role.id);
+  void runPlan("explore_interest", lang, role, { field });
+}
 
 
 // ── «اطلب مقابلة»: three short questions, one after another (each may be skipped), then a draft ──────────

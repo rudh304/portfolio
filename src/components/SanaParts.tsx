@@ -12,7 +12,8 @@ import { QUICK_COMMANDS } from "../data/commands";
 import { coverMedia, workById } from "../data/projects";
 import type { Msg } from "../lib/conversation";
 import { DICTS, useLang } from "../lib/i18n";
-import { openBrief } from "../lib/sana";
+import { openBrief, startTour } from "../lib/sana";
+import { useVisitor } from "../lib/visitor";
 import { readStore, writeStore } from "../lib/storage";
 import { answerInterview, answerRole, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
 import { canListen, listen } from "../lib/voice";
@@ -500,5 +501,16 @@ function Linkified({ text }: { text: string }) {
         ),
       )}
     </>
+  );
+}
+
+/** «خذني في جولة» in gold; once the visitor has named a role, «جولة مخصصة لوظيفتك» (that role's works only). */
+export function TourButton() {
+  const { s } = useLang();
+  const { role } = useVisitor();
+  return (
+    <button type="button" className="sh-tour" onClick={() => startTour(role)}>
+      <Petal size={20} /> {role ? s.sana.tourMine : s.sana.tourBtn}
+    </button>
   );
 }

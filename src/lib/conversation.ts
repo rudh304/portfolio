@@ -4,7 +4,7 @@
 // («أبحث عن متدربة محللة بيانات», or a pasted job description) becomes a task (src/lib/tasks.ts) before any answer.
 
 import { useSyncExternalStore } from "react";
-import { ask, detectGoal, matchJob, type AgentReply, type Goal, type JobMatch } from "../agent/engine";
+import { ask, detectGoal, matchJob, withRole, type AgentReply, type Goal, type JobMatch } from "../agent/engine";
 import type { Action, Lang } from "../agent/knowledge";
 import { detectRole, type RoleId } from "../agent/roles";
 import type { EmailDraft } from "../agent/tools";
@@ -17,6 +17,7 @@ import { filterLabel, usePage } from "./page";
 import { closeSana, startTour } from "./sana";
 import { readStore, writeStore } from "./storage";
 import { answerRole, pendingRole, startGoal } from "./tasks";
+import { visitor } from "./visitor";
 
 /** One step of a task: waiting, running, done or not possible, with a short result. */
 export type TaskStep = { label: string; state: "wait" | "run" | "ok" | "fail"; note?: string };
@@ -185,7 +186,7 @@ export function useConversation() {
       push({ from: "sana", kind: "command", label: s.query.commandFailed, ok: false });
       return;
     }
-    const reply = ask(q);
+    const reply = withRole(ask(q), visitor().role);
     answer(() => {
       const id = push({ from: "sana", kind: "reply", reply });
       if (reply.auto) reply.actions.forEach((a) => doAction(a, id));

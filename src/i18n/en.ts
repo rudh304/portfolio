@@ -67,6 +67,7 @@ export const en: Dict = {
     typing: "Sana is typing…",
     newChat: "New chat",
     tourBtn: "Take me on a tour",
+    tourMine: "A tour for your role",
     matchBtn: "Match her profile with my job",
     matchLabel: "Job or internship description",
     matchPlaceholder: "Paste the description here, in English or Arabic…",
@@ -86,6 +87,8 @@ export const en: Dict = {
     hint: "Shall I show you what this work reveals?",
     hintYes: "Yes",
     hintClose: "Close",
+    offerField: "Looks like {field} interests you. Shall I prepare a brief focused on it?",
+    offerInterview: "Shall I draft an interview request for you?",
     hintQ: {
       "taif-rose": "What did she find in the rose sales?",
       "rasin-center": "What did she find in the Rasin risk register?",
@@ -108,6 +111,7 @@ export const en: Dict = {
       contact: "And here the road ends… or begins. Ask me anything else, or write to her directly.",
     },
     workTouch: "Here is her work. Tap any name to open it.",
+    mineHero: "This is a tour for the “{role}” role: I'll take you through her related work only, then to contact.",
   },
   gold: {
     code: "dataset.goldenPoints()",

@@ -8,8 +8,8 @@
 import { useEffect, useRef, useState } from "react";
 import { FIRST_NEW_ID, useConversation } from "../lib/conversation";
 import { useLang } from "../lib/i18n";
-import { openSana, setHeroInView, startTour } from "../lib/sana";
-import { Answer, AskLine, PeekPic, type Peek } from "./SanaParts";
+import { openSana, setHeroInView } from "../lib/sana";
+import { Answer, AskLine, PeekPic, TourButton, type Peek } from "./SanaParts";
 import { Petal, useSanaState } from "./Petal";
 
 export function SanaHero({ visible }: { visible: boolean }) {
@@ -53,9 +53,7 @@ export function SanaHero({ visible }: { visible: boolean }) {
       <AskLine id="sh-q" big prompts={phone ? s.sana.promptsPhone : s.sana.prompts} onSubmit={c.submit} />
 
       <p className="sh-do">
-        <button type="button" className="sh-tour" onClick={startTour}>
-          <Petal size={20} /> {s.sana.tourBtn}
-        </button>
+        <TourButton />
         <button type="button" className="tl sh-match" onClick={c.startMatch}>
           {s.sana.matchBtn}
         </button>

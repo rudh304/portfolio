@@ -10,8 +10,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { resyncConversation, useConversation } from "../lib/conversation";
 import { useLang } from "../lib/i18n";
-import { closeSana, heroInView, openSana, startTour, takePending, useSana } from "../lib/sana";
-import { Answer, AskLine, PeekPic, type Peek } from "./SanaParts";
+import { closeSana, heroInView, openSana, takePending, useSana } from "../lib/sana";
+import { Answer, AskLine, PeekPic, TourButton, type Peek } from "./SanaParts";
 import { Petal } from "./Petal";
 
 const WIDTH = 420;
@@ -158,9 +158,7 @@ export function SanaChat() {
         <AskLine id="sc-q" prompts={[s.sana.ask]} onSubmit={c.submit} inputRef={inputRef} />
 
         <p className="sh-do">
-          <button type="button" className="sh-tour" onClick={startTour}>
-            <Petal size={20} /> {s.sana.tourBtn}
-          </button>
+          <TourButton />
           <button type="button" className="tl sh-match" onClick={c.startMatch}>
             {s.sana.matchBtn}
           </button>

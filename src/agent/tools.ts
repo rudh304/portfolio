@@ -113,7 +113,7 @@ const join = (items: string[], lang: Lang) => {
   return items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
 };
 /** A work's summary as one line: without its parentheses, up to its first «: ». */
-const oneLine = (text: string) => {
+export const oneLine = (text: string) => {
   const s = text.replace(/\s*\([^)]*\)/g, "").split(/:\s/)[0].trim();
   return /[.؟!]$/.test(s) ? s : s + ".";
 };
