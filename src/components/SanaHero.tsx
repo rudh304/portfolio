@@ -50,7 +50,7 @@ export function SanaHero({ visible }: { visible: boolean }) {
       </p>
       <p className="inspired sh-inspired">{s.sana.inspired}</p>
 
-      <AskLine id="sh-q" big prompts={phone ? s.sana.promptsPhone : s.sana.prompts} onSubmit={c.submit} />
+      <AskLine id="sh-q" big prompts={[s.sana.askOrTask, ...(phone ? s.sana.promptsPhone : s.sana.prompts)]} onSubmit={c.submit} />
 
       <p className="sh-do">
         <TourButton />

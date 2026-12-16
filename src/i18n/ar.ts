@@ -39,8 +39,9 @@ export const ar = {
       platforms: "منصات منشورة",
     },
     available: "متاحة لتدريب تعاوني · يناير 2027",
-    ctaWork: "استعرض الأعمال",
-    ctaContact: "لنصنع شيئًا معًا",
+    // The counters and the badge as one line of text (phones, and short computer screens); the GPA has no label.
+    line: { works: "أعمال", fields: "مجالات", platforms: "منصات", join: "، " },
+    lineAvailable: "متاحة لتدريب تعاوني يناير 2027",
     hint: "مرّر المؤشر فوق الوردة، ثم تابع للأسفل ↓",
     hintTouch: "المس الوردة وحرّك إصبعك، ثم تابع للأسفل ↓",
     scene: "خلف العنوان وردة من نقاط ملوّنة تتفتح باثنتي عشرة بتلة، إحداها ذهبية.",
@@ -52,6 +53,8 @@ export const ar = {
     // Inspired by, never part of: Sana belongs to no initiative or body.
     inspired: "قبل أن أكون ومضة، كنتُ فكرةً أشعلها توجيه سمو ولي العهد في 25 نوفمبر 2026: لكل مواطن ومقيم وزائر وكيلٌ ذكي.",
     ask: "اسألني… ▍",
+    // The writing line's own words, before the examples take turns.
+    askOrTask: "اسألني، أو كلّفني بمهمة…",
     // Sana's place in the hero: the example question changes every 4 s.
     prompts: ["اسألني… ما أبرز نقاط قوتها؟", "كلّفني بمهمة… جهّزي ملخصًا عنها لمديري", "اسألني… أرني لوحات البيانات", "كلّفني بمهمة… أبحث عن متدربة محللة بيانات", "اسألني… ما المنصات التي بنتها؟"],
     // Phones: the same, where the field is narrow (the English ones are shorter there).
@@ -556,6 +559,8 @@ export const ar = {
     code: "contact.send()",
     title: "لديك فكرة أو بيانات تنتظر من يفهمها؟ لنتحدث.",
     coop: "أبحث عن تدريب تعاوني يبدأ يناير 2027 لمدة 4 إلى 6 أشهر.",
+    // The button that used to be in the hero; it writes to her.
+    cta: "لنصنع شيئًا معًا",
     email: "البريد",
     cv: "السيرة الذاتية",
   },

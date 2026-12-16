@@ -1,5 +1,6 @@
 // Pieces shared by Sana's place in the hero (SanaHero.tsx) and her floating conversation (SanaChat.tsx): the writing
-// line (underline only, mic, suggestions, send arrow), the suggestions menu, an answer written as text (works as
+// line (underline only, the mic while it is in use, suggestions, Sana's small petal to send), the suggestions menu,
+// an answer written as text (works as
 // links with their picture on hover, actions as gold links, follow-ups), recruiter mode's text area, a task with
 // its plan, the role question, the goals of «كلّفني بمهمة» and the interview request.
 
@@ -16,6 +17,7 @@ import { openBrief, startTour } from "../lib/sana";
 import { useVisitor } from "../lib/visitor";
 import { readStore, writeStore } from "../lib/storage";
 import { answerInterview, answerRole, chooseGoal, INTERVIEW_FIELDS, interviewCopy, stopTask, taskCopy } from "../lib/tasks";
+import { flashEl } from "../lib/flash";
 import { canListen, listen } from "../lib/voice";
 import { Petal } from "./Petal";
 import { WorkImage } from "./WorkImage";
@@ -53,7 +55,7 @@ export function AskLine({
   onSubmit: (text: string) => void;
   inputRef?: React.RefObject<HTMLInputElement | null>;
 }) {
-  const { s, lang, dir } = useLang();
+  const { s, lang } = useLang();
   const [text, setText] = useState("");
   const [n, setN] = useState(0);
   const [listening, setListening] = useState(false);
@@ -64,6 +66,7 @@ export function AskLine({
   const ref = inputRef ?? ownRef;
   const wrap = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
+  const sendBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (prompts.length < 2) return;
@@ -81,6 +84,7 @@ export function AskLine({
   }, [menu]);
 
   const send = (q: string) => {
+    if (q.trim()) flashEl(sendBtn.current?.querySelector("svg"), "beat");
     stopMic.current();
     setMenu(false);
     setText("");
@@ -112,7 +116,14 @@ export function AskLine({
         </label>
         <input id={id} ref={ref} autoComplete="off" maxLength={6000} value={text} onChange={(e) => setText(e.target.value)} placeholder={prompts[n]} />
         {canListen() && (
-          <button type="button" className={listening ? "sc-mic on" : "sc-mic"} onClick={toggleMic} aria-pressed={listening} aria-label={listening ? s.sana.micStop : s.sana.mic}>
+          <button
+            type="button"
+            className={listening ? "sc-mic on" : "sc-mic"}
+            onMouseDown={(e) => e.preventDefault() /* the line keeps focus, so the mic stays shown */}
+            onClick={toggleMic}
+            aria-pressed={listening}
+            aria-label={listening ? s.sana.micStop : s.sana.mic}
+          >
             <MicIcon />
           </button>
         )}
@@ -127,8 +138,8 @@ export function AskLine({
         >
           <SuggestIcon />
         </button>
-        <button type="submit" className="sc-send" aria-label={s.sana.send}>
-          {dir === "rtl" ? "←" : "→"}
+        <button ref={sendBtn} type="submit" className="sc-send" aria-label={s.sana.send}>
+          <Petal size={18} />
         </button>
       </form>
       {menu && (

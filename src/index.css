@@ -248,6 +248,12 @@ body:has(dialog[open]) {
   gap: 12px;
   margin-top: 28px;
 }
+.contact-cta {
+  margin: 22px 0 0;
+}
+.contact-cta + .links {
+  margin-top: 14px;
+}
 .links a {
   min-height: 52px;
   padding: 0 22px;
@@ -533,7 +539,7 @@ body.intro .bottom-nav {
 .sub,
 .stats,
 .avail,
-.cta {
+.facts-line {
   opacity: 0;
   translate: 0 16px;
   transition:
@@ -545,7 +551,7 @@ body.intro .bottom-nav {
 .sub.on,
 .stats.on,
 .avail.on,
-.cta.on {
+.facts-line.on {
   opacity: 1;
   translate: 0 0;
 }
@@ -649,11 +655,60 @@ body.intro .bottom-nav {
   border-radius: 50%;
   background: var(--teal);
 }
-.cta {
-  display: flex;
-  gap: 12px;
-  margin-top: 28px;
-  flex-wrap: wrap;
+/* The same facts as one line of text (Hero.tsx → FactsLine): phones, and computer screens too short for the big
+   counters. Numbers in paper, labels grey, the badge's dot blinking slowly; wrapped, the badge alone goes down. */
+.facts-line {
+  display: none;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--mut);
+}
+@media (max-width: 760px), (max-height: 819px) {
+  .facts {
+    display: none;
+  }
+  .facts-line {
+    display: block;
+  }
+}
+@media (min-width: 761px) {
+  .facts-line {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+}
+.facts-line b {
+  color: var(--paper);
+  font-weight: 700;
+}
+.ln-nums {
+  white-space: nowrap;
+}
+.ln-sep {
+  font-style: normal;
+  color: #ffffff59;
+}
+.facts-line.wrapped .ln-last {
+  display: none;
+}
+.ln-avail {
+  display: inline-block;
+}
+.ln-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  vertical-align: 0.08em;
+  animation: ln-blink 2.4s ease-in-out infinite;
+}
+@keyframes ln-blink {
+  50% {
+    opacity: 0.25;
+  }
 }
 .hint {
   position: absolute;
@@ -1623,8 +1678,20 @@ body.intro .bottom-nav {
   font-size: 20px;
   cursor: pointer;
 }
+/* Sending is Sana's small petal (18 px, in a 44 px target); it flashes as the question goes. The mic shows only
+   while the line is in use. */
 .sc-send {
-  color: var(--teal);
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+}
+.sc-mic {
+  display: none;
+  place-items: center;
+}
+.sc-form:focus-within .sc-mic,
+.sc-mic.on {
+  display: grid;
 }
 .sc-mic.on {
   color: var(--rose);
