@@ -457,6 +457,85 @@ body:has(dialog[open]) {
   transform: scale(0.97);
   pointer-events: none;
 }
+/* The greeting after the code (Intro.tsx → GreetLine): typed grey (morning) or faint (evening); a point of light runs
+   along it, the letters it passes glow, then settle in paper; Sana's petal at its end. */
+#code .gl {
+  position: relative;
+}
+.gl-base.gl-morning {
+  color: #6b7480;
+}
+.gl-base.gl-evening {
+  color: var(--paper);
+  opacity: 0.25;
+}
+.gl-layer {
+  position: absolute;
+  inset: 0;
+  color: var(--paper);
+  pointer-events: none;
+}
+.gl-ghost {
+  color: transparent;
+}
+.gl-glow.gl-morning {
+  color: #ffe6a8;
+  text-shadow:
+    0 0 8px #e2b04a,
+    0 0 18px #e2b04a;
+}
+.gl-glow.gl-evening {
+  color: #c4fff8;
+  text-shadow:
+    0 0 8px #00b3a4,
+    0 0 18px #00b3a4;
+}
+.gl-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.gl-dot.gl-morning {
+  background: #fff3d1;
+  box-shadow:
+    0 0 10px 3px #e2b04a,
+    0 0 24px 6px #e2b04a80;
+}
+.gl-dot.gl-evening {
+  background: #d9fffb;
+  box-shadow:
+    0 0 10px 3px #00b3a4,
+    0 0 24px 6px #00b3a480;
+}
+.gl-petal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  line-height: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.gl-petal.on {
+  opacity: 1;
+}
+/* Reduced motion: the greeting alone fades in, stays, and fades out; no blur, no shrink. */
+@media (prefers-reduced-motion: reduce) {
+  #intro.still {
+    animation: fade-in 0.7s ease-out !important;
+    transition: opacity 0.7s !important;
+  }
+  #intro.still.out {
+    filter: none;
+    transform: none;
+  }
+}
 #code {
   margin: 0;
   padding: 0;
