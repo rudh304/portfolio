@@ -67,7 +67,7 @@ export function RoseIndex() {
   const scene = useScene();
   const stage = useStage();
   const ready = useReady();
-  const { geom, focus } = useRose();
+  const { geom, focus, pulse } = useRose();
   const on = scene === "hero" && stage >= REVEAL.rose && geom !== null;
   const [hint, setHint] = useState(false);
   const [roving, setRoving] = useState(0);
@@ -81,29 +81,32 @@ export function RoseIndex() {
     if (!on) setRoseFocus(null);
   }, [on]);
 
-  // Once a session, a second after the intro: the petals light one after another, then the hint.
+  // Once a session, a second after the intro: the petals light one after another, then the hint. Started once and
+  // left to run to its end (the rose's place may be measured again meanwhile, as the fonts arrive).
   const hasGeom = geom !== null;
+  const started = useRef(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   useEffect(() => {
-    if (!ready || !hasGeom) return;
+    if (!ready || !hasGeom || started.current) return;
+    started.current = true;
     if (readStore("session", INTRO_KEY) === "1" || reducedMotion()) return setHint(true);
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    timers.push(
-      setTimeout(() => {
-        writeStore("session", INTRO_KEY, "1");
-        PETALS.forEach((_, k) => timers.push(setTimeout(() => getRose().focus === null && setRosePulse(k), k * STEP)));
-        timers.push(
-          setTimeout(() => {
-            setRosePulse(null);
-            setHint(true);
-          }, PETALS.length * STEP + 160),
-        );
-      }, 1000),
-    );
-    return () => {
-      timers.forEach(clearTimeout);
-      setRosePulse(null);
-    };
+    const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+    later(1000, () => {
+      writeStore("session", INTRO_KEY, "1");
+      PETALS.forEach((_, k) => later(k * STEP, () => getRose().focus === null && setRosePulse(k)));
+      later(PETALS.length * STEP + 160, () => {
+        setRosePulse(null);
+        setHint(true);
+      });
+    });
   }, [ready, hasGeom]);
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+      setRosePulse(null);
+    },
+    [],
+  );
 
   const open = useCallback(
     (k: number) => {
@@ -160,7 +163,7 @@ export function RoseIndex() {
   };
 
   const layer = (
-    <svg ref={svg} className={`rose-ix ${g.frame}`}>
+    <svg ref={svg} className={`rose-ix ${g.frame}`} data-pulse={pulse ?? undefined}>
       <g role="group" aria-label={s.rose.label}>
         {PETALS.map((_, k) => (
           <a
