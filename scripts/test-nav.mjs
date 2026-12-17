@@ -11,6 +11,12 @@
 //     the strip
 //   • links opened directly: #work, #certs, #brief-data-analyst, #work-taif-rose
 //   • Back returns to the previous section
+//   • the rose (at 390, 430, 1024, 1440): each of its 12 petals reaches its place by pointer (mouse; on phones a
+//     first touch lights it, a second opens it) and by keyboard (Tab in, arrows round, Enter); the lit petal's name
+//     and picture cross no heading or paragraph; a slide round it moves the light; a touch outside puts it out; Esc
+//     leaves it
+//   • «النقاط التي وجدتُها»: a carousel region; four 44×44 dots; each finding opens its story; a swipe (phones);
+//     turning by itself and stopping when pointed at (computers)
 // Prints each failure and the count of passed and failed cases; exits with 1 if any failed.
 
 import { chromium } from "playwright-core";
@@ -117,7 +123,10 @@ async function freshPage(browser, w, h, lang, { introSeen = true } = {}) {
     ({ lang, introSeen }) => {
       try {
         localStorage.setItem("lang", lang);
-        if (introSeen) sessionStorage.setItem("intro-seen", "1");
+        if (introSeen) {
+          sessionStorage.setItem("intro-seen", "1");
+          sessionStorage.setItem("rose-introduced", "1"); // no running light round the rose under the tests
+        }
       } catch {}
     },
     { lang, introSeen },
@@ -125,6 +134,197 @@ async function freshPage(browser, w, h, lang, { introSeen = true } = {}) {
   await ctx.addInitScript(HELPERS);
   const page = await ctx.newPage();
   return { ctx, page, phone };
+}
+
+// ── V8: the rose as the site's index, and «النقاط التي وجدتُها» ─────────────────────────────
+const ROSE_SIZES = [390, 430, 1024, 1440];
+
+/** Seen heading or paragraph text that a box crosses (the rose's own panel, line and hint excepted). */
+const crossesText = (page, boxSel) =>
+  page.evaluate((boxSel) => {
+    const boxes = [...document.querySelectorAll(boxSel)].map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height);
+    const meet = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+    const out = new Set();
+    const range = document.createRange();
+    for (const el of document.querySelectorAll("h1, h2, h3, p")) {
+      if (el.closest(".rose-panel, .rose-cap, .rose-hint, .sr-only, #intro, .fd-sizer, .bottom-nav")) continue;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walker.nextNode()); ) {
+        const p = n.parentElement;
+        if (!n.textContent.trim() || p.closest(".sr-only, .fd-sizer")) continue;
+        const cs = getComputedStyle(p);
+        if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) for (const b of boxes) if (r.width && meet(r, b)) out.add(n.textContent.trim().slice(0, 30));
+      }
+    }
+    for (const b of boxes) if (b.left < 0 || b.right > innerWidth) out.add("off screen");
+    return [...out];
+  }, boxSel);
+
+/** Back to the hero with nothing open, the rose laid out. */
+async function toRose(page) {
+  await page.evaluate(() => document.querySelectorAll("dialog[open]").forEach((d) => d.close()));
+  await page.keyboard.press("Escape").catch(() => {});
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelectorAll("a[data-petal]").length === 12, null, { timeout: 4000 }).catch(() => {});
+  await page.waitForTimeout(350);
+}
+
+/** Where a petal leads, read from its link: a work (#work-<id>), a section (#skills, #certs) or Sana's menu (#hero). */
+const petalDest = (page, k) => page.$eval(`a[data-petal="${k}"]`, (a) => ({ href: a.getAttribute("href"), label: a.getAttribute("aria-label") }));
+
+/** Whether the petal reached its place, with a short note. */
+async function reached(page, dest) {
+  if (dest.href.startsWith("#work-")) {
+    const t = await page
+      .waitForFunction(() => document.querySelector("dialog.work-modal[open] #wm-title")?.textContent, null, { timeout: 2000 })
+      .then((h) => h.jsonValue())
+      .catch(() => null);
+    return { ok: !!t && dest.label.includes(t.trim()), note: `viewer: ${t}` };
+  }
+  if (dest.href === "#hero") {
+    // The fan is a 0×0 anchor for its petals: attached and open is what counts.
+    const ok = await page.waitForSelector("#sh-fan.open", { state: "attached", timeout: 1500 }).then(() => true).catch(() => false);
+    const why = ok ? "" : await page.evaluate(() => JSON.stringify({ fan: document.querySelector("#sh-fan")?.className, exp: document.querySelector(".sh-petal")?.getAttribute("aria-expanded"), act: document.activeElement?.tagName, hash: location.hash, scene: window.__nav.current() }));
+    return { ok, note: ok ? "Sana's menu open" : `no menu ${why}` };
+  }
+  const id = dest.href.slice(1);
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate((id) => ({ off: window.__nav.off(id), cur: window.__nav.current() }), id);
+  return { ok: Math.abs(r.off) <= 4 && r.cur === id, note: `off ${r.off.toFixed(1)}, current ${r.cur}` };
+}
+
+const touchSession = async (ctx, page) => {
+  const cdp = await ctx.newCDPSession(page);
+  return (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(x), y: Math.round(y) }] });
+};
+
+async function roseCases(page, ctx, tag, phone, lang) {
+  // Pointer: computers point then click; phones touch once (lit, with its line), then again (open).
+  for (let k = 0; k < 12; k++) {
+    await toRose(page);
+    const dest = await petalDest(page, k);
+    const sel = `a[data-petal="${k}"] .rx-hit`;
+    if (phone) await page.tap(sel);
+    else await page.hover(sel);
+    await page.waitForTimeout(350);
+    const lit = await page.evaluate(() => document.querySelector("a[data-petal].on")?.getAttribute("data-petal"));
+    const name = await page.evaluate((ph) => document.querySelector(ph ? ".rc-text b" : ".rp-name")?.textContent ?? null, phone);
+    check(`${tag}: petal ${k} lights on ${phone ? "a first touch" : "pointing"} and shows its name`, lit === String(k) && !!name, `lit ${lit}, name ${name}`);
+    const hits = await crossesText(page, phone ? ".rc-line, .rc-line > *" : ".rose-panel, .rose-panel > *");
+    check(`${tag}: petal ${k}'s name and picture cross no heading or paragraph`, hits.length === 0, hits.join(" | "));
+    if (phone) {
+      const opened = await page.evaluate(() => !!document.querySelector("dialog[open], #sh-fan.open"));
+      check(`${tag}: petal ${k}: a first touch does not open it`, !opened);
+      await page.tap(sel);
+    } else await page.click(sel);
+    const r = await reached(page, dest);
+    check(`${tag}: petal ${k} (${dest.href}) by ${phone ? "touch" : "mouse"} reaches its place`, r.ok, r.note);
+  }
+
+  // Keyboard: Tab comes into the rose (one stop), the arrows go round it, Enter opens, Esc leaves.
+  await toRose(page);
+  await page.evaluate(() => document.activeElement?.blur?.());
+  let stops = 0, inRose = false;
+  for (let n = 0; n < 80 && !inRose; n++) {
+    await page.keyboard.press("Tab");
+    stops++;
+    inRose = await page.evaluate(() => !!document.activeElement?.matches?.("a[data-petal]"));
+  }
+  check(`${tag}: Tab comes into the rose`, inRose, `after ${stops} stops`);
+  const tabStops = await page.evaluate(() => [...document.querySelectorAll("a[data-petal]")].filter((a) => a.tabIndex === 0).length);
+  check(`${tag}: the rose is one Tab stop`, tabStops === 1, `${tabStops} stops`);
+  const next = lang === "ar" ? "ArrowLeft" : "ArrowRight";
+  for (let k = 0; k < 12; k++) {
+    await toRose(page);
+    await page.focus(`a[data-petal="0"]`);
+    for (let j = 0; j < k; j++) await page.keyboard.press(next);
+    const at = await page.evaluate(() => document.activeElement?.getAttribute("data-petal"));
+    const dest = await petalDest(page, k);
+    await page.keyboard.press("Enter");
+    const r = await reached(page, dest);
+    check(`${tag}: petal ${k} by keyboard (arrows, Enter) reaches its place`, at === String(k) && r.ok, `focused ${at}; ${r.note}`);
+  }
+  await toRose(page);
+  await page.focus(`a[data-petal="3"]`);
+  await page.keyboard.press("Escape");
+  const out = await page.evaluate(() => ({ el: document.activeElement?.id, lit: !!document.querySelector("a[data-petal].on") }));
+  check(`${tag}: Esc leaves the rose`, out.el === "hero" && !out.lit, JSON.stringify(out));
+
+  if (phone) {
+    // A finger sliding round the rose carries the light; lifting it opens nothing.
+    await toRose(page);
+    const touch = await touchSession(ctx, page);
+    const box = (k) => page.locator(`a[data-petal="${k}"] .rx-hit`).boundingBox();
+    const [a, b] = [await box(2), await box(4)];
+    const p0 = { x: a.x + a.width / 2, y: a.y + a.height / 2 }, p1 = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    await touch("touchStart", p0.x, p0.y);
+    for (let s = 1; s <= 8; s++) await touch("touchMove", p0.x + ((p1.x - p0.x) * s) / 8, p0.y + ((p1.y - p0.y) * s) / 8);
+    await touch("touchEnd", p1.x, p1.y);
+    await page.waitForTimeout(300);
+    const st = await page.evaluate(() => ({ lit: document.querySelector("a[data-petal].on")?.getAttribute("data-petal") ?? null, open: !!document.querySelector("dialog[open]") }));
+    check(`${tag}: a slide round the rose moves the light and opens nothing`, st.lit !== null && st.lit !== "2" && !st.open, JSON.stringify(st));
+    // A touch outside the rose puts the light out.
+    await page.tap("#nm");
+    await page.waitForTimeout(200);
+    check(`${tag}: a touch outside the rose puts the light out`, !(await page.evaluate(() => !!document.querySelector("a[data-petal].on"))));
+  }
+}
+
+async function findingsCases(page, ctx, tag, phone, lang) {
+  await toRose(page);
+  const current = () => page.evaluate(() => [...document.querySelectorAll(".fd-dots button")].findIndex((b) => b.getAttribute("aria-current") === "true"));
+  const region = await page.$eval(".finds", (r) => `${r.getAttribute("role")} ${r.getAttribute("aria-roledescription")}`);
+  check(`${tag}: the findings are a carousel region`, region === "region carousel", region);
+  // The four dots: 44×44 buttons with a name, and they choose the finding.
+  const dots = await page.$$eval(".fd-dots button", (bs) => bs.map((b) => [b.getAttribute("aria-label"), b.getBoundingClientRect().width, b.getBoundingClientRect().height]));
+  check(`${tag}: the findings have four dots`, dots.length === 4, `${dots.length}`);
+  for (const [label, bw, bh] of dots) check(`${tag}: findings dot «${label}» is a 44×44 target`, !!label && bw >= 44 && bh >= 44, `${bw}×${bh}`);
+  // Each finding opens its story.
+  const stories = [
+    { sel: "dialog.cs-dialog[open] #cs-taif-rose" },
+    { sel: "dialog.work-modal[open]", title: lang === "ar" ? "رحلة الذكاء" : "AI Journey" },
+    { sel: "dialog.cs-dialog[open] #cs-rasin-center" },
+    { sel: "dialog.work-modal[open]", title: lang === "ar" ? "جرير" : "Jarir" },
+  ];
+  for (let n = 0; n < 4; n++) {
+    await toRose(page);
+    await page.click(`.fd-dots button:nth-child(${n + 1})`);
+    check(`${tag}: findings dot ${n + 1} shows finding ${n + 1}`, (await current()) === n);
+    if (phone) await page.tap(".fd-slide:not(.fd-sizer)");
+    else await page.click(".fd-slide:not(.fd-sizer)");
+    const ok = await page.waitForSelector(stories[n].sel, { timeout: 2000 }).then(() => true).catch(() => false);
+    const t = ok && stories[n].title ? await page.$eval("dialog.work-modal[open] #wm-title", (e) => e.textContent) : null;
+    check(`${tag}: finding ${n + 1} opens its story`, ok && (!stories[n].title || t.includes(stories[n].title)), t ?? (ok ? "" : "not opened"));
+  }
+  await toRose(page);
+  if (phone) {
+    // A swipe goes to the next one (in reading direction) and opens nothing.
+    await page.click(".fd-dots button:nth-child(1)");
+    const touch = await touchSession(ctx, page);
+    const b = await page.locator(".fd-slide:not(.fd-sizer)").boundingBox();
+    const y = b.y + b.height / 2, x0 = b.x + b.width * (lang === "ar" ? 0.2 : 0.8), x1 = b.x + b.width * (lang === "ar" ? 0.8 : 0.2);
+    await touch("touchStart", x0, y);
+    for (let s = 1; s <= 6; s++) await touch("touchMove", x0 + ((x1 - x0) * s) / 6, y);
+    await touch("touchEnd", x1, y);
+    await page.waitForTimeout(300);
+    const st = { cur: await current(), open: await page.evaluate(() => !!document.querySelector("dialog[open]")) };
+    check(`${tag}: a swipe on the findings goes to the next one`, st.cur === 1 && !st.open, JSON.stringify(st));
+  } else {
+    // Turning by itself every 5 s; pointing at it stops that.
+    await page.mouse.move(5, 300);
+    await page.waitForTimeout(4300); // a dot press pauses it for 4 s
+    const a = await current();
+    await page.waitForTimeout(5600);
+    const b2 = await current();
+    check(`${tag}: the findings turn by themselves`, a !== b2, `${a} → ${b2}`);
+    await page.hover(".fd-slide:not(.fd-sizer)");
+    const c = await current();
+    await page.waitForTimeout(5600);
+    check(`${tag}: pointing at the findings stops them turning`, (await current()) === c);
+    await page.mouse.move(5, 300);
+  }
 }
 
 // ── The cases ──────────────────────────────────────────────────────────────────────────
@@ -265,6 +465,11 @@ try {
       await page.waitForTimeout(1500);
       back = await page.evaluate(() => ({ y: scrollY, cur: window.__nav.current() }));
       check(`${tag}: Back again returns to the hero`, back.y <= 1 && back.cur === "hero", JSON.stringify(back));
+      // V8: the rose and the findings (at 390, 430, 1024 and 1440).
+      if (ROSE_SIZES.includes(w)) {
+        await roseCases(page, ctx, tag, phone, lang);
+        await findingsCases(page, ctx, tag, phone, lang);
+      }
       await ctx.close();
 
       // Links opened directly (a new visitor: no intro seen).

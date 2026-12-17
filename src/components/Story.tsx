@@ -72,7 +72,6 @@ export function DataSection() {
         {n}
       </p>
       <p className="lead rv">{s.data.lead}</p>
-      <p className="rv note">{s.data.note}</p>
       <div className="scene-slot" aria-hidden="true" />
       <div className="sr-only">
         <p>{s.data.scene}</p>
