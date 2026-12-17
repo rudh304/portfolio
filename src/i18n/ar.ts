@@ -29,6 +29,14 @@ export const ar = {
     builds: ["منصات تفاعلية", "وكيل ذكي"],
     // const sana = new Agent({ name: "سَنا", light: "ومضة" });
     light: "ومضة",
+    // The greeting after the code, by the visitor's clock (src/lib/greeting.ts): greet(now < 12 ? morning : evening),
+    // then the line itself as a comment.
+    greet: {
+      morning: "صباح الخير",
+      evening: "مساء الخير",
+      lineMorning: "صباح الخير؛ سبقكَ الضوء إلى هنا.",
+      lineEvening: "مساء الخير؛ في العتمة تتّضح الومضة.",
+    },
   },
   // The hero's rose as the site's index (RoseIndex.tsx): the kind line under each petal's name.
   rose: {

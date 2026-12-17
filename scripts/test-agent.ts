@@ -5,6 +5,7 @@ import { briefFromSlug, briefSlug, buildBrief, draftEmail, mailtoLink } from "..
 import { WORKS } from "../src/data/projects";
 import { QUICK_COMMANDS } from "../src/data/commands";
 import { parseCommand } from "../src/lib/commands";
+import { dayPart, type DayPart } from "../src/lib/greeting";
 
 // ── 1. Broad sample (printed for review) ───────────────────
 const qs = [
@@ -328,6 +329,14 @@ for (const c of DRAFTS) {
   const fields = (["dashboards", "systems", "web", "security"] as const).every((f) => roleForField(f));
   console.log(`${fields ? "✓" : "✗"} each field of her work (but AI) leads to a role for Sana's offer`);
   if (!fields) failed++;
+}
+
+// The intro's greeting: morning from 04:00 to 11:59 on the visitor's clock, evening otherwise.
+{
+  const cases: [number, DayPart][] = [[3, "evening"], [4, "morning"], [11, "morning"], [12, "evening"], [23, "evening"]];
+  const wrong = cases.filter(([h, want]) => dayPart(h) !== want);
+  console.log(`${wrong.length ? "✗" : "✓"} greeting by the hour: ${cases.map(([h]) => `${h}→${dayPart(h)}`).join(", ")}`);
+  if (wrong.length) failed++;
 }
 
 console.log(failed ? `\n${failed} problem(s)` : `\n✓ all ${CHECKS.length} checked questions and ${GOALS.length} goals understood correctly, all Arabic replies in Modern Standard Arabic`);

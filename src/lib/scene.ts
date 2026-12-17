@@ -7,7 +7,8 @@
 // line, and keeps the address on the current section (replaced, never pushed, while the visitor scrolls). A section gets the class "in" (its entrance, .rv in
 // index.css) once 12% of it is visible. Also holds the intro's progress (src/components/
 // Intro.tsx): once its code has gone, `stage` walks through REVEAL, showing the site part by part, and `ready`
-// once all of it is shown. Returning visitors this session, reduced motion and a shared brief link start at the end.
+// once all of it is shown. Returning visitors this session and a shared link (a brief, a section, a work) start at
+// the end; with reduced motion the intro is only its greeting (Intro.tsx).
 
 import { useEffect, useSyncExternalStore } from "react";
 import { onScrollEnd, pinnedScene } from "./scroller";
@@ -23,7 +24,6 @@ export const INTRO_KEY = "intro-seen";
 let scene: Scene = "hero";
 const skipIntro =
   readStore("session", INTRO_KEY) === "1" ||
-  (typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches) ||
   // A shared brief, a section or a work opens at once.
   (typeof location !== "undefined" && /^#(brief-|work-|gold$|data$|work$|skills$|certs$|contact$)/.test(location.hash));
 let stage = skipIntro ? STAGES : 0;
