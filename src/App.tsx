@@ -7,6 +7,7 @@ import { Credentials } from "./components/Credentials";
 import { Hero } from "./components/Hero";
 import { Intro } from "./components/Intro";
 import { ParticleField } from "./components/ParticleField";
+import { RoseIndex } from "./components/RoseIndex";
 import { SanaChat } from "./components/SanaChat";
 import { SanaSpark } from "./components/SanaSpark";
 import { SanaTask } from "./components/SanaTask";
@@ -34,6 +35,7 @@ export default function App() {
         {s.nav.skipToContent}
       </a>
       <ParticleField />
+      <RoseIndex />
       <TopBar />
       <BottomNav />
       <main id="main">

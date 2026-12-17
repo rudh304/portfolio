@@ -3,7 +3,7 @@
 //   hero → a 12-petal rose blooming (petal 9 gold) · gold → a teal cluster of 845 + 5 far gold points
 //   data → five columns: works per field (computed from the data) · work/certs → faint drifting dust
 //   skills → three orbiting rings · contact → the rose again, smaller
-// The mouse pushes points away, a click (or a touch) bursts them (Sana's spark, not a dot, follows the cursor:
+// The mouse pushes points away (not while a petal of the rose is lit), a click (or a touch) bursts them (Sana's spark, not a dot, follows the cursor:
 // src/components/SanaSpark.tsx). The rose stays unseen until the intro has gone (it is the first thing to appear).
 // Paused while the tab is hidden; DPR ≤ 2; reduced motion draws each scene's final state.
 // Phones (< 760 px): the hero, golden points, data and contact scenes are laid out inside their section's
@@ -11,16 +11,19 @@
 // sits on the text or under the bottom strip.
 // In English (LTR) the layout mirrors so the rose stays opposite the text. The rose and the golden points are
 // fitted into the space beside each section's text (measured with getBoundingClientRect), never over it.
+// The hero's rose is also the site's index (src/lib/rose.ts, src/components/RoseIndex.tsx): its place is published
+// each time it is laid out (on phones it leaves a band under it for the lit petal's line), and the lit petal's points
+// grow and glow in its colour while the others fade to 40% (with reduced motion, only the colour changes).
 
 import { useEffect, useRef, useState } from "react";
 import { BEYOND, CATEGORIES, type Category } from "../agent/knowledge";
 import { WORKS } from "../data/projects";
 import { useLang } from "../lib/i18n";
 import { textEdge } from "../lib/layout";
+import { getRose, PET, PETALS, REACH, setRoseGeom, subscribeRose } from "../lib/rose";
 import { getScene, getStage, isReady, REVEAL, subscribeScene, type Scene } from "../lib/scene";
 
 const N = 850;
-const PET = [0.72, 0.9, 0.6, 0.82, 1, 0.68, 0.78, 0.88, 0.64, 1.15, 0.74, 0.84];
 const PC = ["#F4A6C1", "#E77FA6", "#D9578A", "#C23B72", "#F7C6D7"];
 const GOLD = "#E2B04A";
 const TEAL = "#00B3A4";
@@ -43,6 +46,7 @@ interface P {
   s: number; ts: number; c: string; k: number; a: number; ta: number;
   r1: number; r2: number; g1: number; g2: number;
   ang?: number; R?: number; g?: number;
+  pk?: number; // the rose's petal this point belongs to
 }
 
 type Label = { x: number; y: number; text: string; kind: "gold" | "data"; count?: number; width?: number };
@@ -54,7 +58,8 @@ const gauss = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 
-const REACH = 1.18; // the longest petal (1.15) plus its drift
+/** Phones: the band under the hero's rose for the lit petal's line (or the hint). */
+export const ROSE_CAPTION = 52;
 const MIN_ROSE = 110; // below this radius the rose would be a smudge: it moves behind the text, faded
 
 export function ParticleField() {
@@ -77,6 +82,7 @@ export function ParticleField() {
     let bloom = RM ? 1 : 0;
     let t = 0;
     let raf = 0;
+    let lastLit: number | null = null, quick = 0;
 
     const P: P[] = Array.from({ length: N }, () => ({
       x: Math.random() * innerWidth, y: Math.random() * innerHeight, vx: 0, vy: 0, tx: 0, ty: 0,
@@ -104,6 +110,7 @@ export function ParticleField() {
         p.c = k === 9 ? GOLD : PC[(k * 7) % 5];
         p.ts = k === 9 ? 1.8 : 1.5;
         p.ta = getStage() >= REVEAL.rose ? 1 : 0;
+        p.pk = k;
       });
     }
 
@@ -113,8 +120,14 @@ export function ParticleField() {
       slot.el = mob() && SLOT_SCENES.has(scene) ? document.querySelector<HTMLElement>(`#${scene} .scene-slot`) : null;
       const sr = slot.el?.getBoundingClientRect();
       if (sr) slot.top = sr.top;
-      if (sr && (scene === "hero" || scene === "contact")) {
-        // Phone: the rose fills its place under the text, at full strength.
+      P.forEach((p) => (p.pk = undefined));
+      let geom: Parameters<typeof setRoseGeom>[0] = null;
+      if (sr && scene === "hero") {
+        // Phone: the rose fills its place under the text, at full strength, above a band for the lit petal's line.
+        const hh = sr.height - ROSE_CAPTION, R = (Math.min(sr.width, hh) / 2 - 6) / REACH;
+        rose(sr.left + sr.width / 2, sr.top + hh / 2, R);
+        geom = { frame: "slot", x: sr.width / 2, y: hh / 2, R, mirror: dir === "ltr" };
+      } else if (sr && scene === "contact") {
         rose(sr.left + sr.width / 2, sr.top + sr.height / 2, (Math.min(sr.width, sr.height) / 2 - 6) / REACH);
       } else if (sr && scene === "gold") {
         // Phone: five rows inside the place, labels alternating sides, each label above its point and inside the
@@ -174,6 +187,11 @@ export function ParticleField() {
           }
         } else if (m) alpha = contact ? 0.3 : 0.35; // narrow screens: behind the text, faded
         rose(c0, m ? h * 0.32 : h * 0.52, R);
+        // Only a rose of its own, clear of the text, is an index (a faded one behind the text is not).
+        if (!contact && !m && alpha === 1 && edge !== null) {
+          const ltr = dir === "ltr", freeHi = edge - 24;
+          geom = { frame: "fixed", x: ltr ? w - c0 : c0, y: h * 0.52, R, mirror: ltr, free: ltr ? { lo: w - freeHi, hi: w } : { lo: 0, hi: freeHi } };
+        }
         if (alpha < 1) P.forEach((p) => (p.ta = alpha));
       } else if (scene === "gold") {
         const out = [[0.62, -0.7], [-0.85, -0.35], [0.9, 0.45], [-0.55, 0.8], [0.2, 1]];
@@ -247,6 +265,7 @@ export function ParticleField() {
         items.forEach((l) => (l.x = w - l.x));
       }
       if (scene !== "skills") P.forEach((p) => (p.R = undefined));
+      setRoseGeom(geom);
       setLabels({ scene, items });
     }
 
@@ -255,11 +274,18 @@ export function ParticleField() {
       const l = labelsEl();
       if (l) l.style.transform = dy ? `translateY(${dy}px)` : "";
     };
+    /** The lit petal (hero only): pointed at, touched or focused (the others fade), or the introduction's light. */
+    const lit = () => {
+      if (scene !== "hero") return { k: null as number | null, dim: false };
+      const r = getRose();
+      return r.focus !== null ? { k: r.focus, dim: true } : { k: r.pulse, dim: false };
+    };
+    // Reduced motion: still points, so a lit petal only changes colour.
     const draw = () => {
-      const dy = shift();
+      const dy = shift(), hl = lit().k;
       cx.clearRect(0, 0, w, h);
       for (const p of P) {
-        cx.globalAlpha = p.a; cx.fillStyle = p.c;
+        cx.globalAlpha = p.a; cx.fillStyle = hl !== null && p.pk === hl ? PETALS[hl].color : p.c;
         cx.beginPath(); cx.arc(p.x, p.y + dy, p.s, 0, 6.283); cx.fill();
       }
       cx.globalAlpha = 1;
@@ -292,7 +318,11 @@ export function ParticleField() {
           });
         }
       }
-      const dy = shift();
+      const dy = shift(), { k: hl, dim } = lit();
+      // A petal lights up quickly (and goes back as quickly); scenes change slowly.
+      if (hl !== lastLit) { lastLit = hl; quick = 24; }
+      const ks = quick > 0 ? 0.2 : 0.06, ka = quick > 0 ? 0.2 : 0.05;
+      if (quick > 0) quick--;
       cx.clearRect(0, 0, w, h);
       for (const p of P) {
         let tx = p.tx, ty = p.ty;
@@ -300,11 +330,15 @@ export function ParticleField() {
         else { tx += Math.sin(t * 0.02 + p.r1 * 30) * 1.5; ty += Math.cos(t * 0.02 + p.r2 * 30) * 1.5; }
         p.vx += (tx - p.x) * p.k; p.vy += (ty - p.y) * p.k;
         const ex = p.x - mouse.x, ey = p.y + dy - mouse.y, d2 = ex * ex + ey * ey;
-        if (d2 < 12000) { const f = ((12000 - d2) / 12000) * 2.2, d = Math.sqrt(d2) || 1; p.vx += (ex / d) * f; p.vy += (ey / d) * f; }
+        if (d2 < 12000 && !dim) { const f = ((12000 - d2) / 12000) * 2.2, d = Math.sqrt(d2) || 1; p.vx += (ex / d) * f; p.vy += (ey / d) * f; }
         p.vx *= 0.86; p.vy *= 0.86; p.x += p.vx; p.y += p.vy;
-        p.s += (p.ts - p.s) * 0.06; p.a += (p.ta - p.a) * 0.05;
-        cx.globalAlpha = p.a; cx.fillStyle = p.c;
+        const on = hl !== null && p.pk === hl;
+        const ts = on ? p.ts * 1.9 : p.ts, ta = dim && !on && p.pk !== undefined ? p.ta * 0.4 : p.ta;
+        p.s += (ts - p.s) * ks; p.a += (ta - p.a) * ka;
+        cx.globalAlpha = p.a; cx.fillStyle = on ? PETALS[hl].color : p.c;
+        if (on) { cx.shadowColor = PETALS[hl].color; cx.shadowBlur = 8; }
         cx.beginPath(); cx.arc(p.x, p.y + dy, p.s, 0, 6.283); cx.fill();
+        if (on) cx.shadowBlur = 0;
       }
       cx.globalAlpha = 1;
       moveLabels(dy);
@@ -334,6 +368,7 @@ export function ParticleField() {
       if (RM && isReady()) { bloom = 1; targets(); snap(); draw(); }
     });
     retarget.current = () => { targets(); if (RM) { snap(); draw(); } };
+    const unsubRose = subscribeRose(() => RM && draw());
 
     const onScroll = () => { if (RM && slot.el) draw(); };
     addEventListener("scroll", onScroll, { passive: true });
@@ -353,6 +388,7 @@ export function ParticleField() {
       cancelAnimationFrame(raf);
       clearTimeout(tt);
       unsub();
+      unsubRose();
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", size);
       removeEventListener("pointermove", onMove);

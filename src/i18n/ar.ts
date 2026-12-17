@@ -30,6 +30,14 @@ export const ar = {
     // const sana = new Agent({ name: "سَنا", light: "ومضة" });
     light: "ومضة",
   },
+  // The hero's rose as the site's index (RoseIndex.tsx): the kind line under each petal's name.
+  rose: {
+    label: "الوردة: فهرس الموقع، كل بتلة باب",
+    skills: "أدواتها في ثلاث مدارات",
+    certs: "شهاداتها وتطوعها",
+    sana: "جولة، ومهمة، واقتراحات",
+    open: "افتح ←",
+  },
   hero: {
     tagline: "في كل بيانات نقطة تغيّر القصة… أبحث عنها، وأحيانًا أكونها.",
     taglineGold: "أكونها",

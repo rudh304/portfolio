@@ -28,6 +28,13 @@ export const en: Dict = {
     builds: ["interactive platforms", "an AI agent"],
     light: "flash",
   },
+  rose: {
+    label: "The rose: the site's index, each petal a door",
+    skills: "Her tools in three orbits",
+    certs: "Her certificates and volunteering",
+    sana: "A tour, a task, ideas",
+    open: "Open →",
+  },
   hero: {
     tagline: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",
     taglineGold: "I am it",

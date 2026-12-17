@@ -8,7 +8,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
-import { REVEAL, useScene, useStage } from "../lib/scene";
+import { REVEAL, useStage } from "../lib/scene";
 import { Findings } from "./Findings";
 import { SanaHero } from "./SanaHero";
 
@@ -40,8 +40,6 @@ function useFirstScreenSlot(slot: React.RefObject<HTMLDivElement | null>, above:
 export function Hero() {
   const { s, t } = useLang();
   const stage = useStage();
-  const scene = useScene();
-  const [touch] = useState(() => matchMedia("(hover: none)").matches);
   const on = (n: number, cls: string) => (stage >= n ? `${cls} on` : cls);
   const [phone, setPhone] = useState(() => matchMedia(PHONE).matches);
   useEffect(() => {
@@ -117,10 +115,9 @@ export function Hero() {
 
         <SanaHero visible={stage >= REVEAL.stats} />
       </div>
-      <div ref={slot} className="scene-slot" aria-hidden="true" />
+      <div ref={slot} className="scene-slot" />
       {phone && <Findings className={on(REVEAL.stats, "rise")} />}
       <p className="sr-only">{s.hero.scene}</p>
-      <div className={scene === "hero" && stage >= REVEAL.spark ? "hint" : "hint off"} aria-hidden="true">{touch ? s.hero.hintTouch : s.hero.hint}</div>
     </section>
   );
 }

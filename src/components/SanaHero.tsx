@@ -59,6 +59,16 @@ export function SanaHero({ visible }: { visible: boolean }) {
     if (refocus) petal.current?.focus();
   }, []);
   const items = useSanaMenu(c.startTasks, () => setSugg(true));
+  // The rose's gold petal (RoseIndex.tsx) opens her menu too.
+  useEffect(() => {
+    const on = () => {
+      setFan(true);
+      setHint(false);
+      writeStore("session", HINT_KEY, "1");
+    };
+    addEventListener("sana-menu-open", on);
+    return () => removeEventListener("sana-menu-open", on);
+  }, []);
 
   const nameAt = s.sana.line.indexOf(s.sana.lineName);
   const lastSana = [...c.msgs].reverse().find((m) => m.from === "sana" && m.id >= FIRST_NEW_ID);

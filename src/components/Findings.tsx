@@ -20,7 +20,7 @@ const TARGETS: { kind: "case" | "work"; id: string }[] = [
   { kind: "case", id: "taif-rose" },
   { kind: "work", id: "ai-journey" },
   { kind: "case", id: "rasin-center" },
-  { kind: "work", id: "jarir" },
+  { kind: "work", id: "jarir-loyalty" },
 ];
 
 const TURN = 5000;
