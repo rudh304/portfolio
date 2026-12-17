@@ -28,8 +28,6 @@ export const en: Dict = {
     builds: ["interactive platforms", "an AI agent"],
     light: "flash",
     greet: {
-      morning: "Good morning",
-      evening: "Good evening",
       lineMorning: "Good morning; the light got here before you.",
       lineEvening: "Good evening; in the dark, the flash shows the way.",
     },
