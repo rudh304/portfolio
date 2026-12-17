@@ -32,17 +32,8 @@ export const en: Dict = {
     tagline: "Every dataset has a point that changes the story. I look for it, and sometimes I am it.",
     taglineGold: "I am it",
     sub: "From numbers to meaning, and from meaning to platforms that work.",
-    stats: {
-      gpa: "GPA out of 4",
-      works: "works",
-      fields: "fields",
-      platforms: "live platforms",
-    },
-    available: "Open to a co-op internship · January 2027",
-    line: { works: "works", fields: "fields", platforms: "platforms", join: ", " },
-    lineAvailable: "Open to a co-op internship, January 2027",
-    hint: "Move your cursor over the rose, then scroll down ↓",
-    hintTouch: "Touch the rose and drag your finger, then scroll down ↓",
+    hint: "Hover over the rose's petals… each one is a door.",
+    hintTouch: "Touch a petal… each one is a door.",
     scene: "Behind the title, a rose of colored points opens into twelve petals, one of them gold.",
   },
   sana: {
@@ -127,7 +118,7 @@ export const en: Dict = {
     steps: {
       hero: "This is Raghd: she turns numbers into meaning, and meaning into platforms that work. And I'm Sana, her flash that guides you to what you're looking for.",
       gold: "This cluster is her major, and the five distant points are skills from outside it: they are what makes her work different.",
-      data: "Nine works across five fields, and a single work can sit in more than one.",
+      data: "Nine works across five fields, and some stand on more than one shore.",
       work: "Here is her work. Hover over any name to see its picture, or click to open it.",
       skills: "Her tools in three orbits: analysis, systems and security, and web and design.",
       certs: "Her certificates and volunteering, each with a link to the original.",
@@ -153,11 +144,10 @@ export const en: Dict = {
   },
   data: {
     code: "SELECT field, COUNT(*) FROM works",
-    lead: "works across five fields, from data dashboards to systems analysis, information security, and interactive platforms.",
-    note: "A single work can belong to more than one field.",
+    lead: "Nine works across five fields, and some stand on more than one shore.",
     fields: {
-      dashboards: "Dashboards",
-      web: "Platforms & web",
+      dashboards: "Data analysis",
+      web: "Web development",
       ai: "AI",
       systems: "Systems analysis",
       security: "Information security",
@@ -229,7 +219,7 @@ export const en: Dict = {
     "taif-rose": {
       title: "Taif Rose Farm Sales",
       label: "Dashboard · Power BI",
-      desc: "SAR 411,730 in revenue at a 59.5% profit margin across five farms.",
+      desc: "Five farms, and one short season that makes nearly half the year's revenue: two dashboards that show when roses sell, and where they pay.",
       build: ["A 3-sheet Excel model: sales (828 rows before cleaning), products (9), farms (5).", "Cleaned with Power Query: 8 duplicate orders removed, leaving 820.", "DAX measures and two Power BI pages: “Overall performance” and “Farms and customers”.", "Recommendations: prepare stock and marketing before March, offers in slow months, strengthen the online store, expand in Riyadh and Jeddah."],
       metrics: ["SAR revenue", "SAR profit", "profit margin", "orders", "avg. rating", "of revenue in harvest season", "SAR in April alone", "of revenue from wholesale", "Taif's share (SAR 160,230)"],
       media: {
@@ -247,7 +237,7 @@ export const en: Dict = {
     bosla: {
       title: "Bosla",
       label: "AI agent",
-      desc: "A bilingual conversational agent that guides MIS students toward the right career path.",
+      desc: "An agent that talks with information systems students, in Arabic and English, until they find their career path.",
       build: ["A bilingual (Arabic/English) chat agent running in the browser.", "Guides MIS students to a suitable career path."],
       metrics: ["languages"],
       media: {
@@ -261,7 +251,7 @@ export const en: Dict = {
     "under-the-light": {
       title: "Under the Light",
       label: "Interactive platform",
-      desc: "A theater-themed course review: 21 “shows” covering HTML, CSS, and JavaScript.",
+      desc: "A whole course reviewed on a theater stage: 21 shows, and every show a lesson.",
       build: ["21 “shows” in 4 units: theory, HTML, CSS, JavaScript.", "A “show booklet”, a “prompter’s box”, and an “opening night”."],
       metrics: ["shows", "units"],
       media: {
@@ -275,7 +265,7 @@ export const en: Dict = {
     "bi-order": {
       title: "One Order",
       label: "Interactive platform",
-      desc: "A café story in Taif where the visitor follows a single order through six analytics stations.",
+      desc: "A coffee order at a café in Taif, followed by the visitor through 6 stations until it becomes a number on a dashboard.",
       build: ["The story of a Taif café with three branches; the visitor is a data analyst following one order.", "6 stations that unlock in order: BI intro, storage, descriptive, predictive 1 and 2, prescriptive.", "A closing chapter on BPM and BSC."],
       metrics: ["stations", "branches in the story"],
       media: {
@@ -289,7 +279,7 @@ export const en: Dict = {
     "rasin-night": {
       title: "A Night in Rasin",
       label: "Interactive platform",
-      desc: "Seven chapters of rooms and clues, with doors that open only to the right answer.",
+      desc: "A night in a secure building, with doors that open only to the right answer: information security reviewed in 7 chapters.",
       build: ["7 chapters in 75 sections.", "A story mode with rooms, clues, and doors that open when you answer.", "An “investigation room” with quizzes, flashcards, and comparisons."],
       metrics: ["chapters", "sections"],
       media: {
@@ -303,7 +293,7 @@ export const en: Dict = {
     "rasin-center": {
       title: "Rasin Center + Risk Register",
       label: "Security & risk",
-      desc: "Security design for a three-floor building with 144 devices, plus a risk register built on the National Cybersecurity Authority template.",
+      desc: "A three-floor building whose security was designed from scratch, then its risks were assessed and treated until they fell by 59%.",
       build: ["A 3-floor, 54-room building split into 5 security zones (Z0–Z4).", "144 security devices including 46 cameras, and an access matrix for 9 roles.", "A risk register on the NCA template: 5 risks with treatment plans."],
       metrics: ["floors", "rooms", "security zones", "security devices", "cameras", "roles in the access matrix", "avg. risk score before → after", "avg. risk reduction"],
       media: {
@@ -325,7 +315,7 @@ export const en: Dict = {
     "jarir-loyalty": {
       title: "Jarir Loyalty System",
       label: "Systems analysis & design",
-      desc: "A manager interview and a 72-customer survey, use case, class, and BPMN models, and a 9-table database.",
+      desc: "A loyalty program redesigned from the customers' own voice: an interview and 72 respondents, then diagrams and a 9-table database.",
       build: ["An interview with the Taif branch manager and a 72-customer survey.", "Use case, class, and BPMN diagrams.", "A 9-table database, with Bronze, Silver, and Gold tiers, points, and rewards."],
       metrics: ["customers surveyed", "database tables", "membership tiers"],
       media: {
@@ -367,7 +357,7 @@ export const en: Dict = {
     sanadak: {
       title: "Sanadak Tech",
       label: "Project plan",
-      desc: "A complete PMI plan for a technical-support platform.",
+      desc: "A technical-support platform planned end to end on the PMI method: 32 weeks, SAR 500,000, and 8 assessed risks.",
       build: ["A PMI plan: charter, scope, WBS, critical path.", "A platform connecting small businesses with technicians."],
       metrics: ["weeks", "SAR budget", "risks", "stakeholders"],
       media: {
@@ -617,9 +607,9 @@ export const en: Dict = {
     close: "Close",
   },
   commands: {
-    dashboards: "Filter: dashboards",
+    dashboards: "Filter: data analysis",
     security: "Filter: security",
-    web: "Filter: web platforms",
+    web: "Filter: web development",
     ai: "Filter: AI",
     systems: "Filter: systems",
     all: "Clear filter",

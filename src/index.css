@@ -661,10 +661,7 @@ body.intro .bottom-nav {
 /* Each part of the hero appears when the intro types its line (.on, see Hero.tsx). */
 .name span,
 .tag,
-.sub,
-.stats,
-.avail,
-.facts-line {
+.sub {
   opacity: 0;
   translate: 0 16px;
   transition:
@@ -673,10 +670,7 @@ body.intro .bottom-nav {
 }
 .name.on span,
 .tag.on,
-.sub.on,
-.stats.on,
-.avail.on,
-.facts-line.on {
+.sub.on {
   opacity: 1;
   translate: 0 0;
 }
@@ -718,122 +712,6 @@ body.intro .bottom-nav {
   margin: 0;
   color: var(--teal);
   font-size: clamp(17px, 1.9vw, 21px);
-}
-/* The counters and the co-op badge: one compact row right under the two lines (the badge wraps under the counters
-   on phones), so they, Sana's writing line and the tour button all fit the first screen. */
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 32px;
-  margin-top: 14px;
-}
-@media (max-width: 760px) {
-  .facts {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    margin-top: 10px;
-  }
-}
-/* English labels are longer: tighter gaps keep the badge on the counters' row, so the tour button still fits the
-   first screen at 1024×768. */
-@media (min-width: 761px) {
-  [dir="ltr"] .stats {
-    gap: 18px;
-  }
-  [dir="ltr"] .facts {
-    column-gap: 20px;
-  }
-}
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(18px, 2.6vw, 32px);
-}
-.stats div {
-  display: grid;
-}
-.stats b {
-  font-size: clamp(26px, 2.8vw, 36px);
-  font-weight: 800;
-  line-height: 1.1;
-}
-.stats small {
-  color: var(--mut);
-  font-size: 13px;
-}
-.avail {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 6px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--mut);
-  font-size: 13px;
-}
-.avail i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--teal);
-}
-/* The same facts as one line of text (Hero.tsx → FactsLine): phones, and computer screens too short for the big
-   counters. Numbers in paper, labels grey, the badge's dot blinking slowly; wrapped, the badge alone goes down. */
-.facts-line {
-  display: none;
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--mut);
-}
-@media (max-width: 760px), (max-height: 819px) {
-  .facts {
-    display: none;
-  }
-  .facts-line {
-    display: block;
-  }
-}
-@media (min-width: 761px) {
-  .facts-line {
-    font-size: 14px;
-    margin-top: 16px;
-  }
-}
-.facts-line b {
-  color: var(--paper);
-  font-weight: 700;
-}
-.ln-nums {
-  white-space: nowrap;
-}
-.ln-sep {
-  font-style: normal;
-  color: #ffffff59;
-}
-.facts-line.wrapped .ln-last {
-  display: none;
-}
-.ln-avail {
-  display: inline-block;
-}
-.ln-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 7px;
-  border-radius: 50%;
-  background: var(--teal);
-  vertical-align: 0.08em;
-  animation: ln-blink 2.4s ease-in-out infinite;
-}
-@keyframes ln-blink {
-  50% {
-    opacity: 0.25;
-  }
 }
 .hint {
   position: absolute;
@@ -905,10 +783,6 @@ body.intro .bottom-nav {
   }
   .hero .tag {
     margin-top: 0.25em;
-  }
-  .hero .facts-line {
-    margin-top: 6px;
-    line-height: 1.6;
   }
   .hint {
     display: none;

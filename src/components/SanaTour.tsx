@@ -22,7 +22,7 @@ export const TOUR = ["hero", "gold", "data", "work", "skills", "certs", "contact
 export const TOUR_READ: Record<(typeof TOUR)[number], string> = {
   hero: "#hero .name, #hero .tag, #hero .sub",
   gold: "#gold .k, #gold h2, #gold .lead",
-  data: "#data .k, #data .big, #data .lead, #data .note",
+  data: "#data .k, #data .big, #data .lead",
   work: "#work .k, #work h2, #work .w-filters",
   skills: "#skills .k, #skills h2",
   certs: "#certs .k, #certs h2",
