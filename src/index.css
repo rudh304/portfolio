@@ -873,6 +873,20 @@ body.intro .bottom-nav {
   opacity: 1;
   translate: 0 0;
 }
+.fd-stage {
+  display: grid;
+}
+.fd-stage > * {
+  grid-area: 1 / 1;
+}
+.fd-sizer {
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+}
+.fd-sizer .fd-dot {
+  animation: none;
+}
 .fd-slide {
   display: grid;
   grid-template-columns: auto 1fr;

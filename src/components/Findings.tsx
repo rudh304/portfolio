@@ -81,7 +81,20 @@ export function Findings({ className = "" }: { className?: string }) {
       }}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && leave()}
     >
-      <div aria-live={turning ? "off" : "polite"}>
+      {/* Every finding laid in the same place, unseen, so the tallest one sets the height: turning never moves the
+          page below it. */}
+      <div className="fd-stage" aria-live={turning ? "off" : "polite"}>
+        {f.items.map((it, n) => (
+          <div key={`size-${n}`} className="fd-slide fd-sizer" aria-hidden="true">
+            <span className="fd-head">
+              <i className="fd-dot" />
+              <b className="fd-num num">{it.num}</b>
+            </span>
+            <span className="fd-body">
+              <span className="fd-text">{it.text}</span> <span className="fd-more">{f.more}</span>
+            </span>
+          </div>
+        ))}
         <button
           key={i}
           type="button"
