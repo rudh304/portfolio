@@ -35,6 +35,17 @@ export const en: Dict = {
     hint: "Hover over the rose's petals… each one is a door.",
     hintTouch: "Touch a petal… each one is a door.",
     scene: "Behind the title, a rose of colored points opens into twelve petals, one of them gold.",
+    findings: {
+      label: "The points I found",
+      more: "Reveal the story →",
+      dot: "Finding {n} of {total}",
+      items: [
+        { num: "43%", text: "of a year of rose sales was made in just three months.", goes: "Open the rose farms case study" },
+        { num: "431", text: "of 850 AI models were born in 2020 or later.", goes: "Open the AI Journey viewer" },
+        { num: "59%", text: "drop in average risk after treatment.", goes: "Open the Rasin case study" },
+        { num: "72", text: "customer voices redesigned a loyalty program.", goes: "Open the Jarir viewer" },
+      ],
+    },
   },
   sana: {
     name: "Sana",

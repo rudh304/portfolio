@@ -1,13 +1,41 @@
 // The hero, from design/prototype-v3.html: the name word by word (never letter by letter, so connected Arabic
-// letters stay whole), the two lines, and Sana's place (SanaHero.tsx). No counters, no buttons: the GPA and the
-// co-op line live in Sana's answers, the brief and the contact section; «لنصنع شيئًا معًا» is in the contact section.
-// Each part appears in turn once the intro has gone (REVEAL in src/lib/scene.ts).
+// letters stay whole), the two lines, «النقاط التي وجدتُها» (Findings.tsx), and Sana's place (SanaHero.tsx). No
+// counters, no buttons: the GPA and the co-op line live in Sana's answers, the brief and the contact section;
+// «لنصنع شيئًا معًا» is in the contact section. Each part appears in turn once the intro has gone (REVEAL in
+// src/lib/scene.ts). Phones: the rose takes the rest of the first screen under Sana's place (measured here), and the
+// findings come under it.
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROFILE } from "../data/profile";
 import { useLang } from "../lib/i18n";
 import { REVEAL, useScene, useStage } from "../lib/scene";
+import { Findings } from "./Findings";
 import { SanaHero } from "./SanaHero";
+
+const PHONE = "(max-width: 760px)";
+const STRIP = 56; // the bottom strip
+const MIN_SLOT = 180;
+
+/** Phones: the rose's place is what is left of the first screen above the bottom strip (at least 180 px). */
+function useFirstScreenSlot(slot: React.RefObject<HTMLDivElement | null>, above: React.RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const el = slot.current;
+    if (!el) return;
+    const fit = () => {
+      if (!matchMedia(PHONE).matches) return void (el.style.height = "");
+      const top = el.getBoundingClientRect().top + scrollY;
+      el.style.height = `${Math.max(MIN_SLOT, Math.floor(innerHeight - top - STRIP - 6))}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (above.current) ro.observe(above.current);
+    addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      removeEventListener("resize", fit);
+    };
+  }, [slot, above]);
+}
 
 export function Hero() {
   const { s, t } = useLang();
@@ -15,6 +43,16 @@ export function Hero() {
   const scene = useScene();
   const [touch] = useState(() => matchMedia("(hover: none)").matches);
   const on = (n: number, cls: string) => (stage >= n ? `${cls} on` : cls);
+  const [phone, setPhone] = useState(() => matchMedia(PHONE).matches);
+  useEffect(() => {
+    const mq = matchMedia(PHONE);
+    const on = () => setPhone(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const who = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  useFirstScreenSlot(slot, who);
 
   const name = t(PROFILE.name);
   const nameRef = useRef<HTMLHeadingElement>(null);
@@ -57,7 +95,7 @@ export function Hero() {
 
   return (
     <section id="hero" data-s="hero" className="sec hero" aria-labelledby="nm" tabIndex={-1}>
-      <div className="who">
+      <div ref={who} className="who">
         <h1 ref={nameRef} className={on(REVEAL.name, "name")} id="nm" aria-label={name}>
           {name.split(" ").map((word, j) => (
             <span key={j} aria-hidden="true">
@@ -75,10 +113,12 @@ export function Hero() {
           )}
         </p>
         <p className={on(REVEAL.lines, "sub")}>{s.hero.sub}</p>
+        {!phone && <Findings className={on(REVEAL.stats, "rise")} />}
 
         <SanaHero visible={stage >= REVEAL.stats} />
       </div>
-      <div className="scene-slot" aria-hidden="true" />
+      <div ref={slot} className="scene-slot" aria-hidden="true" />
+      {phone && <Findings className={on(REVEAL.stats, "rise")} />}
       <p className="sr-only">{s.hero.scene}</p>
       <div className={scene === "hero" && stage >= REVEAL.spark ? "hint" : "hint off"} aria-hidden="true">{touch ? s.hero.hintTouch : s.hero.hint}</div>
     </section>
