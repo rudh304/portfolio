@@ -457,10 +457,35 @@ body:has(dialog[open]) {
   transform: scale(0.97);
   pointer-events: none;
 }
-/* The greeting after the code (Intro.tsx → GreetLine): typed grey (morning) or faint (evening); a point of light runs
-   along it, the letters it passes glow, then settle in paper; Sana's petal at its end. */
-#code .gl {
+/* The greeting's screen (Intro.tsx → Greeting): the sentence alone in the middle of the ink, in the code's mono, typed
+   grey (morning) or faint (evening) with the teal caret; the rest of it laid out unseen, so the lines never move. A
+   point of light runs along it, the letters it passes glow, then settle in paper; Sana's petal at its end. */
+#intro .greet {
   position: relative;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+@media (max-width: 760px) {
+  #intro .greet {
+    font-size: 22px;
+  }
+}
+.greet .caret {
+  /* No width of its own, so nothing moves while it blinks along. */
+  border-inline-start: 0.5em solid var(--teal);
+  margin-inline-end: -0.5em;
+  animation: caret 1s steps(1) infinite;
+}
+.greet .caret.busy {
+  animation: none;
+}
+.gl-rest {
+  color: transparent;
 }
 .gl-base.gl-morning {
   color: #6b7480;
@@ -474,9 +499,6 @@ body:has(dialog[open]) {
   inset: 0;
   color: var(--paper);
   pointer-events: none;
-}
-.gl-ghost {
-  color: transparent;
 }
 .gl-glow.gl-morning {
   color: #ffe6a8;
@@ -546,6 +568,16 @@ body:has(dialog[open]) {
   line-height: 1.75;
   color: var(--paper);
   text-align: left;
+  /* After the last line it fades with a blur and a slight shrink; the ink stays, for the greeting. */
+  transition:
+    opacity 0.7s,
+    filter 0.7s,
+    transform 0.7s;
+}
+#code.out {
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(0.97);
 }
 #code li {
   display: grid;

@@ -29,11 +29,8 @@ export const ar = {
     builds: ["منصات تفاعلية", "وكيل ذكي"],
     // const sana = new Agent({ name: "سَنا", light: "ومضة" });
     light: "ومضة",
-    // The greeting after the code, by the visitor's clock (src/lib/greeting.ts): greet(now < 12 ? morning : evening),
-    // then the line itself as a comment.
+    // The greeting on its own screen after the code, by the visitor's clock (src/lib/greeting.ts).
     greet: {
-      morning: "صباح الخير",
-      evening: "مساء الخير",
       lineMorning: "صباح الخير؛ سبقكَ الضوء إلى هنا.",
       lineEvening: "مساء الخير؛ في العتمة تتّضح الومضة.",
     },
