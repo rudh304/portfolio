@@ -331,9 +331,9 @@ for (const c of DRAFTS) {
   if (!fields) failed++;
 }
 
-// The intro's greeting: morning from 04:00 to 11:59 on the visitor's clock, evening otherwise.
+// The intro's greeting: morning from 00:00 to 11:59 on the visitor's clock, evening from 12:00 to 23:59.
 {
-  const cases: [number, DayPart][] = [[3, "evening"], [4, "morning"], [11, "morning"], [12, "evening"], [23, "evening"]];
+  const cases: [number, DayPart][] = [[0, "morning"], [1, "morning"], [3, "morning"], [11, "morning"], [12, "evening"], [23, "evening"]];
   const wrong = cases.filter(([h, want]) => dayPart(h) !== want);
   console.log(`${wrong.length ? "✗" : "✓"} greeting by the hour: ${cases.map(([h]) => `${h}→${dayPart(h)}`).join(", ")}`);
   if (wrong.length) failed++;
