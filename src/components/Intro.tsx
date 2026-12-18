@@ -4,7 +4,7 @@
 // Then a screen of its own on the same ink: a greeting by the visitor's own clock (src/lib/greeting.ts), alone in the
 // middle, no code around it, only the code's look: IBM Plex Mono (30 px, 22 px on phones), typed at the same pace
 // with the teal caret at its end (steady while it types, blinking while it waits).
-//   morning (04:00–11:59): «صباح الخير؛ سبقكَ الضوء إلى هنا.»      evening: «مساء الخير؛ في العتمة تتّضح الومضة.»
+//   morning (00:00–11:59):«صباح الخير؛ سبقكَ الضوء إلى هنا.»      evening: «مساء الخير؛ في العتمة تتّضح الومضة.»
 // Once typed, the caret blinks once and goes, and a point of light runs along the sentence from its start to its end (right to left in
 // Arabic, line by line where it wraps) in 0.9 s; the letters it passes glow, then settle in paper. Morning: a gold
 // light over grey letters. Evening: the letters start faint and come out behind a teal light. Then Sana's petal shows
